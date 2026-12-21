@@ -57,3 +57,14 @@ def test_toda_regla_tiene_fuente_y_fecha_de_verificacion():
             assert isinstance(r["verificado_en"], date), (nac, pais)
             assert r["transito"] in ESTADOS, (nac, pais)
             assert r["entrada"] in ESTADOS, (nac, pais)
+
+
+def test_hubs_permitidos_excluyen_paises_que_exigen_visa():
+    hubs = Evaluador(SIN_VISAS).hubs("CLO", "NRT")
+    assert {"MAD", "IST", "BOG", "HND"} <= set(hubs)
+    assert "PTY" in hubs  # sin regla = sin_dato: se busca y se marca para verificar
+    assert not {"MIA", "JFK", "YYZ"} & set(hubs)
+
+
+def test_hubs_incluyen_eeuu_si_el_perfil_tiene_visa():
+    assert "MIA" in Evaluador(Perfil(nacionalidad="CO", visas=["US"])).hubs("CLO", "NRT")

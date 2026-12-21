@@ -1,0 +1,8 @@
+# Aeropuertos de conexión candidatos (IATA). El país sale de aeropuertos.csv.
+# La matriz solo pide a Google escalas en los países cuyo tránsito no exige visa al perfil.
+BOG MDE CLO CTG BAQ
+PTY SAL SJO LIM GRU SCL EZE CCS SDQ PUJ MEX CUN
+MIA FLL JFK EWR IAH ATL DFW LAX SFO ORD YYZ YVR YUL
+MAD BCN LIS CDG AMS FRA MUC FCO ZRH HEL LHR IST
+DOH DXB AUH ADD ICN PEK PVG HKG TPE SIN
+NRT HND KIX

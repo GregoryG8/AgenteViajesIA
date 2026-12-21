@@ -94,3 +94,8 @@ def test_pagina_real_sin_itinerarios_no_es_bloqueo():
     # real: CLO→NRT 20-oct / 5-nov 2027, consultado el 21-dic-2026; página normal con payload[3] = null
     html = gzip.decompress((FIXTURES / "clo_nrt_sin_itinerarios.html.gz").read_bytes()).decode("utf-8")
     assert fuente(html=html).buscar(CONSULTA) == []
+
+
+def test_construir_query_pasa_conexiones_permitidas_en_ambos_tramos():
+    q = construir_query(CONSULTA.model_copy(update={"conexiones": ["MAD", "IST"]}))
+    assert [list(t.connecting_airports) for t in q.flight_data] == [["MAD", "IST"], ["MAD", "IST"]]

@@ -70,6 +70,7 @@ class ConsultaVuelo(BaseModel):
     maletas_bodega: int = Field(0, ge=0, le=2)
     moneda: str = "COP"
     max_escalas: int | None = None
+    conexiones: list[str] | None = None  # aeropuertos de escala permitidos; None = cualquiera
 
 
 class Perfil(BaseModel):

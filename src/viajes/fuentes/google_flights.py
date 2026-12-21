@@ -41,10 +41,11 @@ def descargar_primp(q: Query) -> Respuesta:
 
 
 def construir_query(c: ConsultaVuelo) -> Query:
-    tramos = [FlightQuery(date=c.fecha_ida.isoformat(), from_airport=c.origen, to_airport=c.destino)]
+    tramos = [FlightQuery(date=c.fecha_ida.isoformat(), from_airport=c.origen, to_airport=c.destino,
+                          connecting_airports=c.conexiones)]
     if c.fecha_regreso:
         tramos.append(FlightQuery(date=c.fecha_regreso.isoformat(), from_airport=c.destino,
-                                  to_airport=c.origen))
+                                  to_airport=c.origen, connecting_airports=c.conexiones))
     return create_query(
         flights=tramos,
         trip="round-trip" if c.fecha_regreso else "one-way",

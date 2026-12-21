@@ -39,6 +39,9 @@ def buscar_matriz(s: SolicitudMatriz, fuente: FuenteVuelos, repo: RepoSQLite, *,
 
     def buscar(c):
         nonlocal descartados
+        if evaluador and not incluir_con_visa:
+            # Google devuelve ~12 opciones: sin el filtro, las que exigen visa ocupan los cupos baratos
+            c = c.model_copy(update={"conexiones": evaluador.hubs(c.origen, c.destino)})
         try:
             vuelos = protegida.buscar(c)
         finally:

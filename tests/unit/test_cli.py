@@ -17,12 +17,14 @@ class FuenteFalsa:
     nombre = "google_flights"
     bloquear_en: int | None = None
     via: str | None = None  # aeropuerto de escala; None = directo
+    consultas: list = []
 
     def __init__(self, **_):
         self.n = 0
 
     def buscar(self, c):
         self.n += 1
+        FuenteFalsa.consultas.append(c)
         if self.bloquear_en and self.n >= self.bloquear_en:
             raise FuenteBloqueada(self.nombre, "CAPTCHA (google.com/sorry)")
         salida = datetime.combine(c.fecha_ida, datetime.min.time())
@@ -41,6 +43,7 @@ def entorno(tmp_path, monkeypatch):
     (tmp_path / "perfil.json").write_text('{"nacionalidad": "CO", "visas": []}', encoding="utf-8")
     FuenteFalsa.bloquear_en = None
     FuenteFalsa.via = None
+    FuenteFalsa.consultas = []
     monkeypatch.setattr(cli, "GoogleFlights", FuenteFalsa)
     return CliRunner()
 
@@ -137,3 +140,14 @@ def test_desbloquear_levanta_el_cortacircuito(entorno):
     r = entorno.invoke(cli.app, ["desbloquear", "google_flights"])
     assert r.exit_code == 0, r.output
     assert entorno.invoke(cli.app, [*ARGS, "--json", "--sin-cache"]).exit_code == 0
+
+
+def test_pide_solo_escalas_viables_para_el_pasaporte(entorno):
+    entorno.invoke(cli.app, [*ARGS, "--json"])
+    conexiones = FuenteFalsa.consultas[0].conexiones
+    assert "MAD" in conexiones and "MIA" not in conexiones
+
+
+def test_incluir_con_visa_no_restringe_escalas(entorno):
+    entorno.invoke(cli.app, [*ARGS, "--json", "--incluir-con-visa"])
+    assert FuenteFalsa.consultas[0].conexiones is None

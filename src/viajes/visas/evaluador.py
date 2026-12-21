@@ -32,6 +32,12 @@ def cargar_paises() -> dict[str, str]:
         return {r["iata"]: r["pais"] for r in csv.DictReader(f)}
 
 
+@cache
+def cargar_hubs() -> list[str]:
+    texto = (RAIZ / "datos" / "hubs.txt").read_text(encoding="utf-8")
+    return [c for linea in texto.splitlines() if not linea.startswith("#") for c in linea.split()]
+
+
 class Evaluador:
     def __init__(self, perfil: Perfil, reglas: dict | None = None, paises: dict[str, str] | None = None):
         self.perfil = perfil
@@ -63,6 +69,12 @@ class Evaluador:
             if GRAVEDAD[m.estado] > GRAVEDAD[resultado.estado]:
                 resultado.estado = m.estado
         return resultado
+
+    def hubs(self, origen: str, destino: str) -> list[str]:
+        """Escalas que se pueden pedir a la fuente: las de países sin `requiere_visa` en tránsito."""
+        extremos = {self.paises.get(origen), self.paises.get(destino)}
+        return [h for h in cargar_hubs() if self.paises.get(h) in extremos
+                or self._regla(self.paises.get(h, "?"), "transito").estado != "requiere_visa"]
 
     def destino(self, iata: str) -> Migracion:
         return self._regla(self.paises.get(iata, f"¿{iata}?"), "entrada")
