@@ -26,11 +26,19 @@ def fuente(status=200, url=URL_OK, html=""):
     return GoogleFlights(descargar=lambda q: Respuesta(status, url, html), ahora=lambda: AHORA)
 
 
+def test_lee_tambien_el_bloque_de_mejores_vuelos():
+    # Google separa "mejores vuelos" (payload[2], 4 aquí) y "otros" (payload[3], 8);
+    # fast-flights solo lee el segundo y se perdía el más barato (7.556.860)
+    vuelos = fuente(html=html_real()).buscar(CONSULTA)
+    assert len(vuelos) == 12
+    assert min(v.precio for v in vuelos) == Decimal(7556860)
+
+
 def test_mapea_respuesta_real_a_vuelos():
     vuelos = fuente(html=html_real()).buscar(CONSULTA)
 
-    assert len(vuelos) == 8
-    v = vuelos[0]
+    v = next(x for x in vuelos if x.precio == Decimal(8115200) and x.ida[1].origen == "MIA"
+             and x.ida[1].destino == "SFO")
     assert v.precio == Decimal(8115200)
     assert v.moneda == "COP"
     assert v.aerolineas == ["American", "JAL"]

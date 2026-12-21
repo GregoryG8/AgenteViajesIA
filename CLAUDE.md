@@ -26,4 +26,4 @@ Agente de viajes personal (Python 3.12, `uv`, Windows). El diseño completo, las
 - En ida y vuelta, Google solo detalla los tramos de ida; `precio` es el total ida+vuelta y `regreso` queda vacío.
 - Fixtures de respuestas reales en `tests/fixtures/` (HTML comprimido `.gz`); los sintéticos se marcan como tales en el test.
 - Migración: `visas/evaluador.py` + `visas/reglas.toml` (curado, cada regla con `fuente` y `verificado_en`; un test lo exige) + `datos/aeropuertos.csv` (IATA→país). Tránsito con el mismo tiquete usa `transito`; stopover o tiquetes separados usan `entrada`.
-- Google Flights: una página válida sin itinerarios (`payload[3] = null`) significa "sin resultados", no bloqueo (fast-flights 3.1 lanza TypeError ahí; `_sin_itinerarios` lo detecta). `connecting_airports` es una lista de PERMITIDOS (verificado).
+- Google Flights: una página válida sin itinerarios (ambos bloques null) significa "sin resultados", no bloqueo. `parsear()` lee los DOS bloques: payload[2] "mejores" y payload[3] "otros" (fast-flights solo lee el [3]). `connecting_airports` es una lista de PERMITIDOS (verificado).

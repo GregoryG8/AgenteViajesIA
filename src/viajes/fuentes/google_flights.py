@@ -14,7 +14,7 @@ from pathlib import Path
 
 from fast_flights import FlightQuery, FlightsNotFound, Passengers, Query, create_query
 from fast_flights.model import SimpleDatetime
-from fast_flights.parser import parse
+from fast_flights.parser import parse_js
 from selectolax.lexbor import LexborHTMLParser
 
 from viajes.dominio.errores import FuenteBloqueada
@@ -57,16 +57,26 @@ def construir_query(c: ConsultaVuelo) -> Query:
     )
 
 
-def _sin_itinerarios(html: str) -> bool:
-    """Página de vuelos válida pero sin resultados: payload[3] es null (fast-flights 3.1 falla ahí)."""
+def parsear(html: str) -> list:
+    """Lee los dos bloques de itinerarios de Google: "mejores" (payload[2]) y "otros" (payload[3]).
+
+    fast-flights 3.1 solo lee payload[3] (y falla si es null); reutilizamos su parser bloque por bloque.
+    Una página válida con ambos bloques vacíos devuelve [] (sin resultados, no es bloqueo).
+    """
     script = LexborHTMLParser(html).css_first(r"script.ds\:1")
     if script is None:
-        return False
-    try:
-        payload = json.loads(script.text().split("data:", 1)[1].rsplit(",", 1)[0])
-    except (IndexError, ValueError):
-        return False
-    return isinstance(payload, list) and len(payload) > 3 and payload[3] is None
+        raise ValueError("sin script ds:1")
+    data = script.text().split("data:", 1)[1].rsplit(",", 1)[0]
+    if data.endswith("errorHasStatus: true"):
+        raise FlightsNotFound("Google: sin vuelos")
+    payload = json.loads(data)
+    resultados = []
+    for i in (2, 3):
+        if payload[i] and payload[i][0]:
+            copia = list(payload)
+            copia[3] = payload[i]
+            resultados += parse_js("data:" + json.dumps(copia) + ", sideChannel: {}")
+    return resultados
 
 
 def _dt(s: SimpleDatetime) -> datetime:
@@ -101,12 +111,10 @@ class GoogleFlights:
         if motivo := detectar_bloqueo(r):
             raise FuenteBloqueada(NOMBRE, motivo)
         try:
-            resultados = parse(r.html)
+            resultados = parsear(r.html)
         except FlightsNotFound:
             return []
         except (AttributeError, IndexError, KeyError, TypeError, ValueError) as e:
-            if _sin_itinerarios(r.html):
-                return []
             # sin el payload esperado: puede ser un muro anti-bots o un cambio de Google; paramos
             # y guardamos el HTML para diagnosticar (y convertirlo en fixture si sirve)
             if self._depuracion:
