@@ -10,6 +10,7 @@ Agente de viajes personal (Python 3.12, `uv`, Windows). El diseño completo, las
 - Lint: `uv run ruff check src tests`
 - Perfil (obligatorio antes de buscar): `uv run viajes perfil --nacionalidad CO [--visa US]` → `data/perfil.json`
 - CLI: `uv run viajes matriz CLO NRT --desde 2027-11-01 --hasta 2028-01-10 --dias 15,20,30 --max-consultas 40 [--json] [--sin-cache] [--bodega 1] [--adultos 2] [--incluir-con-visa]`
+- **Lo más barato entre fechas** (lo que se usa normalmente): `uv run viajes mejor CLO,BOG NRT --desde 2027-11-01 --hasta 2028-01-10 --dias 15,20,30 [--dias-hub 1-4] [--top-fechas 2] [--max-consultas 60] [--pausa 8]`. `servicios.buscar_mejor`: matriz directa con 40 % del presupuesto y stopovers en los `top_fechas` pares más baratos con el resto, sobre una sola `FuenteProtegida`. Repetirlo dentro de las 6 h de caché retoma sin repetir peticiones.
 - Stopover con tiquetes separados (origen⇄hub + hub⇄destino, 1–4 días en el hub, compara con el directo): `uv run viajes escalas BOG NRT --ida 2027-03-07 --regreso 2027-03-22 [--dias 1-4] [--hubs MAD,CDG] [--top-hubs 3] [--max-consultas 40] [--json]`. Motor en `motor/escalas.py`; descarta hubs cuya `entrada` exige visa y combinaciones con menos de 12 h reales en el hub a la ida.
   - Código de salida 3 = la fuente se bloqueó (se imprimen resultados parciales).
   - BD en `data/viajes.db` (o `VIAJES_DB`); HTML inesperado se guarda en `data/depuracion/`.

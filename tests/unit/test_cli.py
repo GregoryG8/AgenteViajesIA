@@ -18,9 +18,13 @@ class FuenteFalsa:
     bloquear_en: int | None = None
     via: str | None = None  # aeropuerto de escala; None = directo
     consultas: list = []
+    precio_ruta: dict = {}  # (origen, destino) -> precio base; por defecto 5.000.000
 
     def __init__(self, **_):
         self.n = 0
+
+    def base(self, c):
+        return self.precio_ruta.get((c.origen, c.destino), 5_000_000)
 
     def buscar(self, c):
         self.n += 1
@@ -31,7 +35,7 @@ class FuenteFalsa:
         puntos = [c.origen, *([self.via] if self.via else []), c.destino]
         tramos = [Tramo(origen=a, destino=b, salida=salida, llegada=salida, duracion_min=750)
                   for a, b in zip(puntos, puntos[1:], strict=False)]
-        return [Vuelo(aerolineas=["Avianca"], precio=Decimal(5_000_000 + c.fecha_ida.day * 1000),
+        return [Vuelo(aerolineas=["Avianca"], precio=Decimal(self.base(c) + c.fecha_ida.day * 1000),
                       moneda="COP", ida=tramos, escalas=len(tramos) - 1, duracion_min=1500,
                       url_reserva="https://g.test", fuente=self.nombre,
                       consultado_en=datetime(2026, 12, 21))]
@@ -44,6 +48,7 @@ def entorno(tmp_path, monkeypatch):
     FuenteFalsa.bloquear_en = None
     FuenteFalsa.via = None
     FuenteFalsa.consultas = []
+    FuenteFalsa.precio_ruta = {}
     monkeypatch.setattr(cli, "GoogleFlights", FuenteFalsa)
     return CliRunner()
 
@@ -167,3 +172,23 @@ def test_escalas_compara_con_el_directo_y_omite_hubs_con_visa_de_entrada(entorno
     c = datos["combinaciones"][0]
     assert c["precio"] == c["tiquete1"]["precio"] + c["tiquete2"]["precio"]
     assert datos["directo"]["precio"] == 5_007_000
+
+
+MEJOR = ["mejor", "BOG", "NRT", "--desde", "2027-03-01", "--hasta", "2027-03-31", "--dias", "15",
+         "--dias-hub", "1-2", "--hubs", "MAD,JFK", "--max-consultas", "30", "--pausa", "0", "--json"]
+
+
+def test_mejor_mezcla_directos_y_stopovers_ordenados_por_precio(entorno):
+    FuenteFalsa.precio_ruta = {("BOG", "MAD"): 1_000_000, ("MAD", "NRT"): 1_500_000}
+    r = entorno.invoke(cli.app, MEJOR)
+    assert r.exit_code == 0, r.output
+    datos = json.loads(r.output)
+    opciones = datos["opciones"]
+    precios = [o["precio"] for o in opciones]
+    assert precios == sorted(precios)
+    assert opciones[0]["tipo"] == "stopover" and opciones[0]["hub"] == "MAD"
+    assert any(o["tipo"] == "directo" for o in opciones)
+    # el stopover se prueba en la fecha más barata de la matriz (la primera ida)
+    assert opciones[0]["tiquete1"]["ida"] == "2027-03-01"
+    assert datos["hubs_con_visa"] == ["JFK"]
+    assert datos["consultas_red"] <= 30

@@ -4,10 +4,10 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from viajes.almacen.sqlite_repo import RepoSQLite
-from viajes.dominio.modelos import SolicitudEscalas, SolicitudMatriz
+from viajes.dominio.modelos import SolicitudEscalas, SolicitudMatriz, Vuelo
 from viajes.dominio.puertos import FuenteVuelos
 from viajes.fuentes.base import FuenteProtegida
-from viajes.motor.escalas import ResultadoEscalas, ejecutar_escalas
+from viajes.motor.escalas import Combinacion, ResultadoEscalas, ejecutar_escalas
 from viajes.motor.matriz import ResultadoMatriz, ejecutar_matriz, generar_pares
 from viajes.visas.evaluador import Evaluador
 
@@ -102,13 +102,94 @@ def buscar_escalas(
     incluir_con_visa: bool = False,
     al_avanzar: Callable[[], None] | None = None,
 ) -> BusquedaEscalas:
-    con_visa = []
-    if evaluador and not incluir_con_visa:
-        con_visa = [h for h in s.hubs if evaluador.destino(h).estado == "requiere_visa"]
-        s = s.model_copy(update={"hubs": [h for h in s.hubs if h not in con_visa]})
+    viables, con_visa = _hubs_viables(s.hubs, evaluador, incluir_con_visa)
+    s = s.model_copy(update={"hubs": viables})
     protegida = FuenteProtegida(fuente, repo, usar_cache=usar_cache, pausa=pausa)
     buscar, descartados = _filtrada(protegida, evaluador, incluir_con_visa, al_avanzar)
     resultado = ejecutar_escalas(s, buscar)
     return BusquedaEscalas(
         resultado, protegida.consultas_red, protegida.desde_cache, descartados[0], con_visa
+    )
+
+
+def _hubs_viables(hubs: list[str], evaluador: Evaluador | None, incluir_con_visa: bool):
+    """Un stopover es entrar al país: se omiten los hubs cuya `entrada` exige visa."""
+    if evaluador is None or incluir_con_visa:
+        return hubs, []
+    con_visa = [h for h in hubs if evaluador.destino(h).estado == "requiere_visa"]
+    return [h for h in hubs if h not in con_visa], con_visa
+
+
+@dataclass
+class BusquedaMejor:
+    directos: list[Vuelo]  # top de la matriz
+    stopovers: list[Combinacion]  # la mejor por (hub, fechas), de todas las fechas probadas
+    consultas_red: int
+    desde_cache: int
+    descartados_por_visa: int
+    hubs_con_visa: list[str]
+    detenido_por: str | None = None
+    motivo: str | None = None
+
+
+def buscar_mejor(
+    s: SolicitudMatriz,
+    hubs: list[str],
+    dias_hub: list[int],
+    fuente: FuenteVuelos,
+    repo: RepoSQLite,
+    *,
+    top_fechas: int = 2,
+    top_hubs: int = 3,
+    usar_cache: bool = True,
+    pausa: tuple[float, float] = (6.0, 10.0),
+    evaluador: Evaluador | None = None,
+    incluir_con_visa: bool = False,
+    al_avanzar: Callable[[], None] | None = None,
+) -> BusquedaMejor:
+    """Etapa 1: matriz directa (40 % del presupuesto) para hallar las fechas baratas.
+    Etapa 2: stopovers en los `top_fechas` mejores pares de fechas con el resto, repartido.
+    Una sola fuente protegida: la caché y el cortacircuito valen para las dos etapas.
+    """
+    protegida = FuenteProtegida(fuente, repo, usar_cache=usar_cache, pausa=pausa)
+    buscar, descartados = _filtrada(protegida, evaluador, incluir_con_visa, al_avanzar)
+    viables, con_visa = _hubs_viables(hubs, evaluador, incluir_con_visa)
+
+    total = s.max_consultas
+    matriz = ejecutar_matriz(s.model_copy(update={"max_consultas": max(1, total * 2 // 5)}), buscar)
+    usadas, stopovers = matriz.consultas, []
+    detenido_por, motivo = matriz.detenido_por, matriz.motivo
+    fechas = matriz.top[:top_fechas]
+    for i, v in enumerate(fechas):
+        if detenido_por or usadas >= total:
+            break
+        cupo = (total - usadas) // (len(fechas) - i)  # lo que sobre de un par pasa al siguiente
+        se = SolicitudEscalas(
+            origen=v.origen,
+            destino=v.destino,
+            ida=v.fecha_ida,
+            regreso=v.fecha_regreso,
+            hubs=viables,
+            dias=dias_hub,
+            top_hubs=top_hubs,
+            max_consultas=max(1, cupo),
+            adultos=s.adultos,
+            cabina=s.cabina,
+            maletas_bodega=s.maletas_bodega,
+            moneda=s.moneda,
+        )
+        r = ejecutar_escalas(se, buscar)
+        usadas += r.consultas
+        stopovers += r.combinaciones
+        detenido_por, motivo = r.detenido_por, r.motivo
+    stopovers.sort(key=lambda c: c.precio)
+    return BusquedaMejor(
+        matriz.top,
+        stopovers,
+        protegida.consultas_red,
+        protegida.desde_cache,
+        descartados[0],
+        con_visa,
+        detenido_por,
+        motivo,
     )
