@@ -80,7 +80,28 @@ class Perfil(BaseModel):
     visas: list[str] = []
 
 
-class SolicitudMatriz(BaseModel):
+class _Viajeros(BaseModel):
+    """Quiénes viajan y cómo; sabe armar la consulta a la fuente."""
+
+    adultos: int = Field(1, ge=1, le=9)
+    cabina: Cabina = "economy"
+    maletas_bodega: int = Field(0, ge=0, le=2)
+    moneda: str = "COP"
+
+    def consulta(self, origen: str, destino: str, ida: date, regreso: date) -> ConsultaVuelo:
+        return ConsultaVuelo(
+            origen=origen,
+            destino=destino,
+            fecha_ida=ida,
+            fecha_regreso=regreso,
+            adultos=self.adultos,
+            cabina=self.cabina,
+            maletas_bodega=self.maletas_bodega,
+            moneda=self.moneda,
+        )
+
+
+class SolicitudMatriz(_Viajeros):
     origenes: list[str] = Field(min_length=1)
     destinos: list[str] = Field(min_length=1)
     fecha_desde: date
@@ -88,10 +109,6 @@ class SolicitudMatriz(BaseModel):
     duraciones: list[int] = Field(min_length=1)  # días de viaje a probar, ej. [15, 20, 30]
     max_consultas: int = Field(60, ge=1)
     top: int = Field(5, ge=1)
-    adultos: int = Field(1, ge=1, le=9)
-    cabina: Cabina = "economy"
-    maletas_bodega: int = Field(0, ge=0, le=2)
-    moneda: str = "COP"
 
     @model_validator(mode="after")
     def _rangos(self):
@@ -102,7 +119,24 @@ class SolicitudMatriz(BaseModel):
         self.duraciones = sorted(set(self.duraciones))
         return self
 
-    def consulta(self, origen: str, destino: str, ida: date, regreso: date) -> ConsultaVuelo:
-        return ConsultaVuelo(origen=origen, destino=destino, fecha_ida=ida, fecha_regreso=regreso,
-                             adultos=self.adultos, cabina=self.cabina,
-                             maletas_bodega=self.maletas_bodega, moneda=self.moneda)
+
+class SolicitudEscalas(_Viajeros):
+    """Tiquetes separados: origen⇄hub y hub⇄destino, con `dias` de stopover en el hub."""
+
+    origen: str
+    destino: str
+    ida: date
+    regreso: date
+    hubs: list[str]
+    dias: list[int] = Field(min_length=1)  # días en el hub a probar, ej. [1, 2, 3, 4]
+    top_hubs: int = Field(3, ge=1)  # hubs que se amplían con todos los días
+    max_consultas: int = Field(40, ge=1)
+
+    @model_validator(mode="after")
+    def _rangos(self):
+        if self.regreso <= self.ida:
+            raise ValueError("el regreso debe ser posterior a la ida")
+        if any(d < 1 for d in self.dias):
+            raise ValueError("los días de stopover deben ser al menos 1")
+        self.dias = sorted(set(self.dias))
+        return self

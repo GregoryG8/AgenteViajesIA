@@ -96,6 +96,8 @@ def detectar_bloqueo(r: Respuesta) -> str | None:
         return "página de consentimiento de cookies"
     if r.status >= 400:
         return f"HTTP {r.status}"
+    if "<title>Verifying" in r.html[:5000]:
+        return "verificación anti-bots (página «Verifying...»)"
     return None
 
 

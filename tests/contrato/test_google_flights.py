@@ -59,6 +59,8 @@ def test_mapea_respuesta_real_a_vuelos():
     (200, "https://www.google.com/sorry/index?continue=x", "", "CAPTCHA"),
     (200, "https://consent.google.com/ml?continue=x", "", "consentimiento"),
     (200, URL_OK, "<html><body>nada</body></html>", "respuesta inesperada"),
+    # sintético, con el <title> de la página real que llegó el 21-dic-2026
+    (200, URL_OK, "<html><head><title>Verifying...</title></head></html>", "verificación anti-bots"),
 ])
 def test_detecta_bloqueo(status, url, html, motivo):
     with pytest.raises(FuenteBloqueada) as e:

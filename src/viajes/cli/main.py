@@ -11,9 +11,9 @@ from rich.progress import Progress
 from rich.table import Table
 
 from viajes.almacen.sqlite_repo import RepoSQLite
-from viajes.dominio.modelos import Perfil, SolicitudMatriz, Vuelo
+from viajes.dominio.modelos import Perfil, SolicitudEscalas, SolicitudMatriz, Vuelo
 from viajes.fuentes.google_flights import GoogleFlights
-from viajes.servicios.busqueda import buscar_matriz, estimar_segundos, total_consultas
+from viajes.servicios.busqueda import buscar_escalas, buscar_matriz, estimar_segundos, total_consultas
 from viajes.visas.evaluador import Evaluador
 
 app = typer.Typer(
@@ -89,8 +89,12 @@ def _codigos(valor: str) -> list[str]:
     return [c.strip().upper() for c in valor.split(",") if c.strip()]
 
 
+def _monto(valor, moneda: str) -> str:
+    return f"{int(valor):,}".replace(",", ".") + f" {moneda}"
+
+
 def _cop(v: Vuelo) -> str:
-    return f"{int(v.precio):,}".replace(",", ".") + f" {v.moneda}"
+    return _monto(v.precio, v.moneda)
 
 
 def _duracion(minutos: int) -> str:
@@ -261,3 +265,143 @@ def _imprimir_tabla(top: list[Vuelo], b, destinos) -> None:
         f"{b.descartados_por_visa} opciones descartadas por escalas que exigen visa "
         "(--incluir-con-visa para verlas). Escalas del regreso: revísalas en el enlace.[/]"
     )
+
+
+HUBS_STOPOVER = "MAD,CDG,AMS,FRA,IST,MEX,DOH,DXB,ICN,HKG"
+
+
+@app.command()
+def escalas(
+    origen: Annotated[str, typer.Argument(help="IATA de salida, ej. BOG")],
+    destino: Annotated[str, typer.Argument(help="IATA de llegada, ej. NRT")],
+    ida: Annotated[datetime, typer.Option(formats=["%Y-%m-%d"], help="Salida desde tu ciudad")],
+    regreso: Annotated[datetime, typer.Option(formats=["%Y-%m-%d"], help="Salida desde el destino")],
+    dias: Annotated[str, typer.Option(help="Días de stopover en el hub: 1-4 o 2,3")] = "1-4",
+    hubs: Annotated[str, typer.Option(help="Ciudades de stopover (IATA)")] = HUBS_STOPOVER,
+    top_hubs: Annotated[int, typer.Option(help="Hubs que se prueban con todos los días")] = 3,
+    adultos: int = 1,
+    bodega: Annotated[int, typer.Option(help="Maletas de bodega")] = 0,
+    max_consultas: Annotated[int, typer.Option(help="Límite de peticiones a la fuente")] = 40,
+    pausa: Annotated[float, typer.Option(help="Pausa media entre peticiones, en segundos")] = 3.0,
+    sin_cache: Annotated[bool, typer.Option("--sin-cache", help="Ignora la caché al leer")] = False,
+    incluir_con_visa: Annotated[
+        bool, typer.Option("--incluir-con-visa", help="Prueba también hubs y escalas que exigen visa")
+    ] = False,
+    como_json: Annotated[bool, typer.Option("--json", help="Salida JSON estable")] = False,
+) -> None:
+    """Tiquetes separados con días de stopover en un hub (ej. BOG⇄MAD + MAD⇄NRT) frente al directo."""
+    evaluador = Evaluador(_cargar_perfil())
+    try:
+        s = SolicitudEscalas(
+            origen=origen.upper(),
+            destino=destino.upper(),
+            ida=ida.date(),
+            regreso=regreso.date(),
+            hubs=_codigos(hubs),
+            dias=_duraciones(dias),
+            top_hubs=top_hubs,
+            max_consultas=max_consultas,
+            adultos=adultos,
+            maletas_bodega=bodega,
+        )
+    except ValueError as e:
+        raise typer.BadParameter(str(e)) from None
+    ruta_db = _ruta_db()
+    kwargs = dict(
+        usar_cache=not sin_cache,
+        pausa=(pausa * 2 / 3, pausa * 4 / 3),
+        evaluador=evaluador,
+        incluir_con_visa=incluir_con_visa,
+    )
+    fuente = GoogleFlights(carpeta_depuracion=ruta_db.parent / "depuracion")
+    if como_json:
+        b = buscar_escalas(s, fuente, RepoSQLite(ruta_db), **kwargs)
+    else:
+        consola = Console(stderr=True)
+        consola.print(f"Hasta {s.max_consultas} consultas (lo que ya esté en caché no cuenta).")
+        with Progress(console=consola, transient=True) as prog:
+            tarea = prog.add_task("Buscando", total=s.max_consultas)
+            b = buscar_escalas(
+                s, fuente, RepoSQLite(ruta_db), al_avanzar=lambda: prog.advance(tarea), **kwargs
+            )
+    r = b.resultado
+    entradas = {c.hub: evaluador.destino(c.hub) for c in r.combinaciones}
+    if como_json:
+        typer.echo(
+            json.dumps(
+                {
+                    "combinaciones": [
+                        {
+                            "hub": c.hub,
+                            "precio": int(c.precio),
+                            "dias_ida": c.dias_ida,
+                            "dias_regreso": c.dias_regreso,
+                            "horas_en_hub_ida": c.horas_en_hub_ida,
+                            "entrada_hub": {"estado": entradas[c.hub].estado, "notas": entradas[c.hub].notas},
+                            "tiquete1": _a_dict(c.tiquete1),
+                            "tiquete2": _a_dict(c.tiquete2),
+                        }
+                        for c in r.combinaciones
+                    ],
+                    "directo": _a_dict(r.directo) if r.directo else None,
+                    "hubs_con_visa": b.hubs_con_visa,
+                    "consultas_red": b.consultas_red,
+                    "desde_cache": b.desde_cache,
+                    "descartados_por_visa": b.descartados_por_visa,
+                    "detenido_por": r.detenido_por,
+                    "motivo": r.motivo,
+                },
+                ensure_ascii=False,
+            )
+        )
+    else:
+        _imprimir_escalas(s, b, entradas)
+    if r.detenido_por == "bloqueo":
+        raise typer.Exit(EXIT_BLOQUEO)
+
+
+def _imprimir_escalas(s: SolicitudEscalas, b, entradas) -> None:
+    consola, r = Console(), b.resultado
+    base = r.directo.precio if r.directo else None
+    if r.directo:
+        consola.print(
+            f"Directo {s.origen}⇄{s.destino} ({s.ida:%d-%b} → {s.regreso:%d-%b}): "
+            f"[bold]{_cop(r.directo)}[/] · {', '.join(r.directo.aerolineas)}"
+        )
+    if not r.combinaciones:
+        consola.print("Sin combinaciones con stopover.")
+    else:
+        t = Table(title=f"{s.origen}→{s.destino} con stopover (2 tiquetes ida y vuelta, precio estimado)")
+        for col in ("#", "Hub", "Precio", "Ahorro", "Días hub ida/vuelta"):
+            t.add_column(col, no_wrap=True)
+        for col in ("Tiquete 1", "Tiquete 2", "Entrada hub"):
+            t.add_column(col)
+        for i, c in enumerate(r.combinaciones, 1):
+            a, b2 = c.tiquete1, c.tiquete2
+            t.add_row(
+                str(i),
+                c.hub,
+                _monto(c.precio, a.moneda),
+                _monto(base - c.precio, a.moneda) if base else "-",
+                f"{c.horas_en_hub_ida / 24:.1f} / {c.dias_regreso}",
+                f"{a.origen}⇄{a.destino} {a.fecha_ida:%d-%b}/{a.fecha_regreso:%d-%b} {_cop(a)} "
+                f"{', '.join(a.aerolineas)}",
+                f"{b2.origen}⇄{b2.destino} {b2.fecha_ida:%d-%b}/{b2.fecha_regreso:%d-%b} {_cop(b2)} "
+                f"{', '.join(b2.aerolineas)}",
+                entradas[c.hub].estado.replace("_", " "),
+            )
+        consola.print(t)
+        for i, c in enumerate(r.combinaciones, 1):
+            consola.print(f"{i}. T1 {c.tiquete1.url_reserva}\n   T2 {c.tiquete2.url_reserva}", soft_wrap=True)
+            for n in [*entradas[c.hub].notas, *c.tiquete1.notas_migracion, *c.tiquete2.notas_migracion]:
+                consola.print(f"   [yellow]⚠ {n}[/]", soft_wrap=True)
+    consola.print(
+        "[yellow]Tiquetes separados: si el primero se retrasa, la aerolínea del segundo no responde. "
+        "Pasas migración y recoges maletas en el hub. Al regreso solo se conoce la fecha: revisa que el "
+        "tiquete 2 llegue al hub antes de que salga el tiquete 1.[/]"
+    )
+    if b.hubs_con_visa:
+        consola.print(f"[dim]Hubs omitidos porque entrar exige visa: {', '.join(b.hubs_con_visa)}.[/]")
+    consola.print(f"[dim]{b.consultas_red} consultas de red, {b.desde_cache} desde caché.[/]")
+    if r.detenido_por:
+        consola.print(f"[bold red]Búsqueda detenida:[/] {r.motivo}. Resultados parciales arriba.")

@@ -151,3 +151,19 @@ def test_pide_solo_escalas_viables_para_el_pasaporte(entorno):
 def test_incluir_con_visa_no_restringe_escalas(entorno):
     entorno.invoke(cli.app, [*ARGS, "--json", "--incluir-con-visa"])
     assert FuenteFalsa.consultas[0].conexiones is None
+
+
+ESCALAS = ["escalas", "BOG", "NRT", "--ida", "2027-03-07", "--regreso", "2027-03-22",
+           "--dias", "1-3", "--hubs", "MAD,JFK", "--pausa", "0", "--json"]
+
+
+def test_escalas_compara_con_el_directo_y_omite_hubs_con_visa_de_entrada(entorno):
+    r = entorno.invoke(cli.app, ESCALAS)
+    assert r.exit_code == 0, r.output
+    datos = json.loads(r.output)
+    assert [c["hub"] for c in datos["combinaciones"]] == ["MAD"]
+    assert datos["hubs_con_visa"] == ["JFK"]
+    assert not any("JFK" in (c.origen, c.destino) for c in FuenteFalsa.consultas)
+    c = datos["combinaciones"][0]
+    assert c["precio"] == c["tiquete1"]["precio"] + c["tiquete2"]["precio"]
+    assert datos["directo"]["precio"] == 5_007_000
