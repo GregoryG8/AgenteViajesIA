@@ -62,7 +62,7 @@ def test_toda_regla_tiene_fuente_y_fecha_de_verificacion():
 def test_hubs_permitidos_excluyen_paises_que_exigen_visa():
     hubs = Evaluador(SIN_VISAS).hubs("CLO", "NRT")
     assert {"MAD", "IST", "BOG", "HND"} <= set(hubs)
-    assert "PTY" in hubs  # sin regla = sin_dato: se busca y se marca para verificar
+    assert {"PTY", "DOH", "LHR", "PEK"} <= set(hubs)  # libres o sin_dato: se buscan y se marcan
     assert not {"MIA", "JFK", "YYZ"} & set(hubs)
 
 

@@ -40,10 +40,10 @@ verificado_en = 2026-12-21
 
 [CO.TR]
 transito = "libre"
-entrada = "tramite"
+entrada = "libre"
 exime_con = []
-nota = "Tránsito en Estambul sin visa (Colombia no está en la lista de visa de tránsito de 2024). Entrar exige e-Visa."
-fuente = "https://www.evisa.gov.tr/"
+nota = "Sin visa hasta 90 días en 180 (lista de la Cancillería, mayo 2026, y Embajada de Colombia en Turquía)."
+fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
 verificado_en = 2026-12-21
 
 # Schengen: colombianos sin visa hasta 90 días; ETIAS (permiso en línea) podría exigirse en 2027.
@@ -109,4 +109,150 @@ entrada = "libre"
 exime_con = []
 nota = "Schengen sin visa hasta 90 días. Revisa si ETIAS ya está vigente en la fecha del viaje."
 fuente = "https://travel-europe.europa.eu/etias_en"
+verificado_en = 2026-12-21
+
+# Según la lista de la Cancillería de Colombia (mayo 2026). Cuando la entrada es libre, el tránsito también.
+
+[CO.PA]
+transito = "libre"
+entrada = "libre"
+exime_con = []
+nota = "Panamá no exige visa a colombianos (Cancillería, mayo 2026)."
+fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
+verificado_en = 2026-12-21
+
+[CO.SV]
+transito = "libre"
+entrada = "libre"
+exime_con = []
+nota = "El Salvador no exige visa a colombianos (Cancillería, mayo 2026)."
+fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
+verificado_en = 2026-12-21
+
+[CO.PE]
+transito = "libre"
+entrada = "libre"
+exime_con = []
+nota = "Perú no exige visa a colombianos (Cancillería, mayo 2026)."
+fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
+verificado_en = 2026-12-21
+
+[CO.BR]
+transito = "libre"
+entrada = "libre"
+exime_con = []
+nota = "Brasil no exige visa a colombianos (Cancillería, mayo 2026)."
+fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
+verificado_en = 2026-12-21
+
+[CO.CL]
+transito = "libre"
+entrada = "libre"
+exime_con = []
+nota = "Chile no exige visa a colombianos (Cancillería, mayo 2026)."
+fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
+verificado_en = 2026-12-21
+
+[CO.AR]
+transito = "libre"
+entrada = "libre"
+exime_con = []
+nota = "Argentina no exige visa a colombianos (Cancillería, mayo 2026)."
+fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
+verificado_en = 2026-12-21
+
+[CO.VE]
+transito = "libre"
+entrada = "libre"
+exime_con = []
+nota = "Venezuela no exige visa a colombianos (Cancillería, mayo 2026)."
+fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
+verificado_en = 2026-12-21
+
+[CO.DO]
+transito = "libre"
+entrada = "libre"
+exime_con = []
+nota = "República Dominicana no exige visa a colombianos (Cancillería, mayo 2026)."
+fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
+verificado_en = 2026-12-21
+
+[CO.SG]
+transito = "libre"
+entrada = "libre"
+exime_con = []
+nota = "Singapur no exige visa a colombianos (Cancillería, mayo 2026)."
+fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
+verificado_en = 2026-12-21
+
+[CO.QA]
+transito = "libre"
+entrada = "libre"
+exime_con = []
+nota = "Sin visa hasta 30 días, prorrogables por 30 (Cancillería, mayo 2026)."
+fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
+verificado_en = 2026-12-21
+
+[CO.AE]
+transito = "libre"
+entrada = "libre"
+exime_con = []
+nota = "Sin visa hasta 90 días (Cancillería, mayo 2026)."
+fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
+verificado_en = 2026-12-21
+
+[CO.HK]
+transito = "libre"
+entrada = "libre"
+exime_con = []
+nota = "Hong Kong: sin visa hasta 90 días (Cancillería, mayo 2026). China continental sí exige visa."
+fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
+verificado_en = 2026-12-21
+
+[CO.KR]
+transito = "sin_dato"
+entrada = "tramite"
+exime_con = []
+nota = "Sin visa, pero exige autorización electrónica K-ETA antes de viajar. Confirma si una conexión sin salir del aeropuerto la exige."
+fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
+verificado_en = 2026-12-21
+
+[CO.ET]
+transito = "sin_dato"
+entrada = "tramite"
+exime_con = []
+nota = "Entrar exige eVisa (30 o 90 días). Tránsito sin salir del aeropuerto: confirma con la aerolínea."
+fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
+verificado_en = 2026-12-21
+
+[CO.CN]
+transito = "sin_dato"
+entrada = "requiere_visa"
+exime_con = []
+nota = "China continental exige visa previa en consulado. Tránsito sin salir del aeropuerto: confirma con la aerolínea."
+fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
+verificado_en = 2026-12-21
+
+[CO.CR]
+transito = "sin_dato"
+entrada = "requiere_visa"
+exime_con = []
+nota = "Costa Rica exige visa a colombianos (Cancillería, mayo 2026). Tránsito: confirma con la aerolínea."
+fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
+verificado_en = 2026-12-21
+
+[CO.TW]
+transito = "sin_dato"
+entrada = "requiere_visa"
+exime_con = []
+nota = "Taiwán exige visa; hay eVisa especial si tienes visa o residencia de EE. UU. o Schengen. Tránsito: confirma con la aerolínea."
+fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
+verificado_en = 2026-12-21
+
+[CO.GB]
+transito = "libre"
+entrada = "requiere_visa"
+exime_con = []
+nota = "Desde el 3-jul-2025 el tránsito sin salir del aeropuerto no exige visa (DATV); entrar o cambiar de aeropuerto sí exige visa."
+fuente = "https://www.gov.uk/government/news/no-airside-transit-visa-requiered-for-colombians-travelling-through-the-uk"
 verificado_en = 2026-12-21
