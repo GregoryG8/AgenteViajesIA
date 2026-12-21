@@ -80,3 +80,9 @@ def test_guarda_html_inesperado_para_diagnostico(tmp_path):
     guardados = list(tmp_path.glob("*.html"))
     assert len(guardados) == 1
     assert guardados[0].read_text(encoding="utf-8") == "<html>raro</html>"
+
+
+def test_pagina_real_sin_itinerarios_no_es_bloqueo():
+    # real: CLO→NRT 20-oct / 5-nov 2027, consultado el 21-dic-2026; página normal con payload[3] = null
+    html = gzip.decompress((FIXTURES / "clo_nrt_sin_itinerarios.html.gz").read_bytes()).decode("utf-8")
+    assert fuente(html=html).buscar(CONSULTA) == []

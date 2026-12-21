@@ -447,6 +447,7 @@ dependencies = [
     { name = "fast-flights" },
     { name = "pydantic" },
     { name = "rich" },
+    { name = "selectolax" },
     { name = "typer" },
 ]
 
@@ -461,6 +462,7 @@ requires-dist = [
     { name = "fast-flights", specifier = ">=3.1.0" },
     { name = "pydantic", specifier = ">=2.14.4" },
     { name = "rich", specifier = ">=15.0.0" },
+    { name = "selectolax", specifier = ">=1.0.2" },
     { name = "typer", specifier = ">=0.29.5" },
 ]
 

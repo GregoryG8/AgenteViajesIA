@@ -126,3 +126,14 @@ def test_perfil_guarda_nacionalidad_y_visas(entorno, tmp_path):
     assert r.exit_code == 0, r.output
     assert json.loads((tmp_path / "perfil.json").read_text(encoding="utf-8")) == {
         "nacionalidad": "CO", "visas": ["US"]}
+
+
+def test_desbloquear_levanta_el_cortacircuito(entorno):
+    FuenteFalsa.bloquear_en = 1
+    assert entorno.invoke(cli.app, [*ARGS, "--json", "--sin-cache"]).exit_code == 3
+    FuenteFalsa.bloquear_en = None
+    assert entorno.invoke(cli.app, [*ARGS, "--json", "--sin-cache"]).exit_code == 3  # sigue bloqueada
+
+    r = entorno.invoke(cli.app, ["desbloquear", "google_flights"])
+    assert r.exit_code == 0, r.output
+    assert entorno.invoke(cli.app, [*ARGS, "--json", "--sin-cache"]).exit_code == 0

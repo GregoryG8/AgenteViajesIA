@@ -64,6 +64,13 @@ def _cargar_perfil() -> Perfil:
 
 
 @app.command()
+def desbloquear(fuente: Annotated[str, typer.Argument(help="Fuente, ej. google_flights")]) -> None:
+    """Levanta a mano el cortacircuito de una fuente (úsalo solo si el bloqueo fue un falso positivo)."""
+    hubo = RepoSQLite(_ruta_db()).desbloquear(fuente)
+    typer.echo(f"{fuente}: {'desbloqueada' if hubo else 'no estaba bloqueada'}.")
+
+
+@app.command()
 def perfil(
     nacionalidad: Annotated[str, typer.Option(help="País de tu pasaporte (ISO alfa-2), ej. CO")],
     visa: Annotated[

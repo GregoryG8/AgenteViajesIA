@@ -4,6 +4,7 @@ Descargamos nosotros (mismo cliente primp que la librería) para ver el código 
 y la URL final, y así detectar bloqueos; el HTML lo parsea fast-flights.
 """
 
+import json
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
@@ -14,6 +15,7 @@ from pathlib import Path
 from fast_flights import FlightQuery, FlightsNotFound, Passengers, Query, create_query
 from fast_flights.model import SimpleDatetime
 from fast_flights.parser import parse
+from selectolax.lexbor import LexborHTMLParser
 
 from viajes.dominio.errores import FuenteBloqueada
 from viajes.dominio.modelos import ConsultaVuelo, Tramo, Vuelo
@@ -55,6 +57,18 @@ def construir_query(c: ConsultaVuelo) -> Query:
     )
 
 
+def _sin_itinerarios(html: str) -> bool:
+    """Página de vuelos válida pero sin resultados: payload[3] es null (fast-flights 3.1 falla ahí)."""
+    script = LexborHTMLParser(html).css_first(r"script.ds\:1")
+    if script is None:
+        return False
+    try:
+        payload = json.loads(script.text().split("data:", 1)[1].rsplit(",", 1)[0])
+    except (IndexError, ValueError):
+        return False
+    return isinstance(payload, list) and len(payload) > 3 and payload[3] is None
+
+
 def _dt(s: SimpleDatetime) -> datetime:
     return datetime(*s.date, *s.time)
 
@@ -91,6 +105,8 @@ class GoogleFlights:
         except FlightsNotFound:
             return []
         except (AttributeError, IndexError, KeyError, TypeError, ValueError) as e:
+            if _sin_itinerarios(r.html):
+                return []
             # sin el payload esperado: puede ser un muro anti-bots o un cambio de Google; paramos
             # y guardamos el HTML para diagnosticar (y convertirlo en fixture si sirve)
             if self._depuracion:

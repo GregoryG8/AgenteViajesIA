@@ -75,6 +75,10 @@ class RepoSQLite:
         ).fetchone()
         return fila[0] if fila else None
 
+    def desbloquear(self, fuente: str) -> bool:
+        with self.db:
+            return self.db.execute("DELETE FROM estado_fuentes WHERE fuente = ?", (fuente,)).rowcount > 0
+
     def bloquear(self, fuente: str, hasta: datetime, motivo: str) -> None:
         with self.db:
             self.db.execute("INSERT OR REPLACE INTO estado_fuentes VALUES (?, ?, ?)",
