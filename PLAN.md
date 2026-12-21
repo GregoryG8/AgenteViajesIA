@@ -1,0 +1,320 @@
+# PLAN: Agente de viajes personal (AgenteViajesIA)
+
+Herramienta personal, local y gratuita. El agente **nunca** paga, emite tiquetes ni envía formularios oficiales: prepara todo y el usuario confirma.
+
+## 0. Verificación de la documentación (dic-2026): qué cambió
+
+| Pieza | Lo que asumías | Lo que dice la documentación actual | Impacto en el plan |
+|---|---|---|---|
+| `fast-flights` | Librería de Google Flights | **v3.1.0** (ago-2026, Python ≥3.10). La API cambió frente a 2.x: ahora es `create_query(flights=[FlightQuery(date, from_airport, to_airport)], trip, seat, passengers=Passengers(adults=…), currency="COP", max_stops, checked_bags, carry_on_bags, hide_separate_and_self_transfer)` → `get_flights(query)` → `ResultList` de `Flights` (`price: int\|None`, `airlines`, `flights[]` con `from_airport.code`, `departure`, `duration` en min). Lanza `FlightsNotFound`. `query.url()` da el enlace a Google Flights. | Los tutoriales con `FlightData`/`fetch_mode` están obsoletos. **No devuelve la franquicia de equipaje**: `checked_bags=1` suma al precio la tarifa *estimada* de la maleta. **No hay URL de reserva directa**: se usa `query.url()`. |
+| `fast-flights`: cómo descarga | Petición normal | El fetcher por defecto usa `primp`, que **imita la huella TLS de un navegador**. Acepta `proxy=`. | ✅ **Aceptado por el usuario.** Sin proxies, con pausas, y se detiene si hay bloqueo. Respaldo: Playwright con tu propio navegador (sección 1b). |
+| SerpApi | 250 búsquedas/mes gratis | Confirmado: **250/mes y máximo 50/hora**. Solo cuentan las búsquedas exitosas. El engine `google_flights` existe (`departure_id`/`arrival_id` aceptan varios códigos separados por comas, `outbound_date`, `return_date`, `type=1/2`, `currency`, `adults`, `travel_class`). | Respaldo y presupuesto: contador de cuota en SQLite. Como acepta varios aeropuertos por consulta, abarata la Fase 2. |
+| Travel Buddy | API gratuita de visas | **API v2 vía RapidAPI** (`X-RapidAPI-Key`). `POST /v2/visa/check` con body `{"passport":"CO","destination":"JP"}` (ISO alfa-2). El plan gratuito da **120 peticiones/mes** (según travel-buddy.ai; la página de precios de RapidAPI no cargó). Campos: `data.visa_rules.primary_rule{name,duration,color}`, `exception_rules[]`, `destination.passport_validity`, `mandatory_registration`. Los errores de pareja llegan como HTTP 200 con `"error": true`. Los datos son **"unofficial"**. | **No cubre visas de tránsito**: hace falta una tabla local curada de reglas de tránsito (con fuente y fecha). Caché de 30 días. Siempre se muestra un aviso con enlace a la fuente oficial. |
+| Ollama | Modelo local con tool calling | La librería `ollama` 0.6.5 funciona como lo describes: `chat(model, messages, tools=[func])`. Acepta funciones Python con docstring estilo Google o un esquema JSON. Lees `response.message.tool_calls` y devuelves `{'role':'tool','content':…,'tool_name':…}`. **Ollama no está instalado** en tu PC. | Con tu hardware (CPU de 4 núcleos, iGPU Vega 8 que probablemente Ollama no acelera, ~10 GB de RAM) solo es realista un modelo de **≤4B parámetros en CPU**: lento (varios segundos por turno) y menos fiable eligiendo herramientas. Ver riesgos y Fase 5. |
+| Python | — | Tienes Python 3.14.5 y uv 0.13.7. | Fijar **Python 3.12** en `uv` (`.python-version`) hasta confirmar que `primp`/`protobuf` tienen wheels para 3.14 en Windows. |
+
+## 1. Arquitectura
+
+Hexagonal ligera: `dominio` y `motor` no importan nada de infraestructura (ni SQLite, ni HTTP, ni Ollama). Las fuentes, el almacenamiento y el LLM son adaptadores detrás de `Protocol`s.
+
+```mermaid
+flowchart LR
+  subgraph Interfaces
+    CLI[CLI Typer + Rich]
+    ST[Streamlit - Fase 8]
+    AG[Agente LLM]
+    TS[Programador de tareas de Windows] --> CLIA[viajes alertas revisar]
+  end
+  AG -->|tool calls| TOOLS[agente/herramientas.py]
+  CLI --> SVC
+  TOOLS --> SVC
+  CLIA --> SVC
+  subgraph Núcleo["Núcleo (Python puro, sin I/O)"]
+    SVC[servicios: casos de uso] --> MAT[motor/matriz]
+    SVC --> CMP[motor/comparador]
+    SVC --> EST[motor/estrategias]
+    SVC --> VIS[visas/evaluador]
+    DOM[(dominio: modelos + puertos)]
+  end
+  MAT --> PF{{Puerto FuenteVuelos}}
+  PF --> GF[fuentes/google_flights]
+  PF --> SA[fuentes/serpapi]
+  PF --> AV[fuentes/avianca... Playwright - futuro]
+  SVC --> PR{{Puerto Repositorio}}
+  PR --> SQL[(almacen/sqlite)]
+  VIS --> TB[visas/travelbuddy] & TR[visas/transito.yaml]
+  AG --> PL{{Puerto ProveedorLLM}}
+  PL --> OL[llm/ollama] & CL[llm/claude]
+  GF & SA --> GUARD[fuentes/base: limitador, caché, cortacircuito]
+```
+
+## 1b. Fuentes de datos
+
+Verificado en dic-2026. "Sin confirmar" quiere decir que no se pudo comprobar en la fuente oficial.
+
+| Fuente | Estado | Uso en el plan |
+|---|---|---|
+| `fast-flights` 3.1 (`primp`) | Fuente principal, aceptada. Trae `FetchIntegration` para cambiar solo la descarga y conservar el parser. | Principal (Fase 1) |
+| Playwright + `FetchIntegration` propio | Chromium real, visible, con perfil persistente: abre `query.url()` y devuelve `page.content()` al parser de fast-flights. Si Google pide consentimiento, lo aceptas tú una vez a mano. | Respaldo de `primp` (Fase 2) |
+| Playwright: calendario de precios de Google Flights | La página llama a RPC internos de calendario o rejilla de fechas (nombres **sin confirmar**; se buscan en DevTools). Una carga trae muchas combinaciones de fechas. | Prefiltro de la matriz: unas 2–4 cargas en vez de ~150 (Fase 2b) |
+| Travelpayouts / Aviasales Data API (`/aviasales/v3/prices_for_dates`, calendarios) | Gratis para afiliados registrados (`X-Access-Token`). Precios en caché de búsquedas de usuarios de las últimas 48 h. **Sin confirmar:** cobertura desde CLO/BOG y si exigen un sitio web. | Prefiltro sin scraping, nunca precio final (Fase 2) |
+| SerpApi `google_flights` | 250/mes, 50/h. | Respaldo (Fase 2) |
+| Aerolíneas directas (Avianca, LATAM, Wingo, JetSMART, Copa, Arajet) con Playwright y `page.on("response")` | Varias tienen protección antibots. Sus términos suelen prohibir el scraping. | Fase 9, una por una y con diagnóstico previo |
+| ❌ Amadeus Self-Service | Cerrado el 17-jul-2026; solo queda Enterprise. | — |
+| ❌ Skyscanner API | Solo para socios con reservas. | — |
+| ⏸ Kiwi Tequila | Estado de los registros sin confirmar. | Revisar a mano |
+| ❌ Duffel / SearchApi.io | Duffel es para vender (cobra por orden). SearchApi.io solo da 100 búsquedas de prueba y luego cuesta $40/mes. | — |
+| ❌ Kayak / Skyscanner web | Antibots fuerte y términos que lo prohíben. | — |
+
+**Orden de uso:** `cache → travelpayouts (prefiltro) → google_calendario → google_flights (primp) → google_navegador → serpapi`. Los prefiltros solo **ordenan candidatos**; el precio que se muestra siempre sale de una `FuenteVuelos`.
+
+**Nota legal:** los términos de Google (30-jul-2026) prohíben el acceso automatizado contra robots.txt y el scraping. fast-flights y Playwright sobre Google Flights caen ahí. Es un riesgo aceptado por el usuario: uso personal y de bajo volumen.
+
+### Estructura de carpetas
+```
+AgenteViajesIA/
+  pyproject.toml  .python-version  .env.example  PLAN.md  CLAUDE.md
+  src/viajes/
+    dominio/      modelos.py (pydantic)  puertos.py (Protocols)  errores.py
+    motor/        matriz.py  comparador.py  estrategias.py  aeropuertos.py
+    servicios/    busqueda.py  alertas.py  itinerario.py  visas.py   # casos de uso; el único lugar que une núcleo y puertos
+    fuentes/      base.py (FuenteProtegida: pausa, caché, detección de bloqueo)  google_flights.py  google_navegador.py  google_calendario.py  travelpayouts.py  serpapi.py  aerolineas/ (Fase 9)
+    visas/        travelbuddy.py  transito.yaml  evaluador.py
+    almacen/      sqlite_repo.py  migraciones/001_inicial.sql ...  cifrado.py
+    exportar/     markdown.py  ics.py
+    agente/       herramientas.py  bucle.py  llm/ollama.py  llm/claude.py
+    cli/          main.py
+    config.py     # pydantic-settings: .env + valores por defecto
+    datos/        aeropuertos.csv (subconjunto de OurAirports + grupos de ciudad)
+  tests/  unit/  contrato/  fixtures/{google_flights,serpapi,travelbuddy}/
+  data/   (gitignored) viajes.db, salidas/
+```
+
+Dependencias: `fast-flights`, `httpx`, `pydantic`, `pydantic-settings`, `typer`, `rich`, `cryptography`, `keyring`, `ollama`, `pyyaml`. Desarrollo: `pytest`, `ruff`. Más adelante: `streamlit`, `anthropic`, `playwright`, `fpdf2`. El `.ics` se escribe a mano: el formato es corto y no necesita librería.
+
+## 2. Modelo de datos
+
+### Pydantic (`dominio/modelos.py`)
+```python
+class Tramo(BaseModel):            # un segmento volado
+    origen: str; destino: str            # IATA
+    salida: datetime; llegada: datetime  # hora local del aeropuerto
+    aerolinea: str; numero_vuelo: str | None; duracion_min: int
+
+class Equipaje(BaseModel):
+    mano_incluida: bool | None; bodega_incluidas: int | None; tarifa_bodega_estimada: Decimal | None
+
+class Vuelo(BaseModel):            # una opción cotizada (sencillo o ida y vuelta)
+    aerolineas: list[str]; precio: Decimal; moneda: str  # ISO 4217
+    ida: list[Tramo]; regreso: list[Tramo] = []
+    escalas: int; duracion_min: int; equipaje: Equipaje | None
+    url_reserva: str; fuente: str; consultado_en: datetime
+    autotransbordo: bool = False        # Google lo marca "self-transfer"
+    def clave_dedupe(self) -> tuple: ... # (aerolíneas, salidas/llegadas de cada tramo)
+
+class ConsultaVuelo(BaseModel):     # una petición a una fuente; su hash es la clave de caché
+    origen: str; destino: str; fecha_ida: date; fecha_regreso: date | None
+    adultos: int = 1; cabina: Literal["economy", ...] = "economy"
+    maletas_bodega: int = 0; moneda: str = "COP"; max_escalas: int | None = None
+
+class SolicitudMatriz(BaseModel):
+    origenes: list[str]; destinos: list[str]
+    fecha_desde: date; fecha_hasta: date; dias_min: int; dias_max: int
+    max_consultas: int = 60; pausa_seg: tuple[float, float] = (2, 4); top: int = 5
+    base: ConsultaVuelo                  # pasajeros, cabina, maletas, moneda
+
+class PrecioIndicativo(BaseModel):  # de calendario o Travelpayouts; solo ordena candidatos, nunca es precio final
+    origen: str; destino: str; fecha_ida: date; fecha_regreso: date | None
+    precio: Decimal; moneda: str; fuente: str; visto_en: datetime
+
+class OpcionViaje(BaseModel):       # resultado de una estrategia: 1..n Vuelos
+    id: str; estrategia: Literal["ida_vuelta","dos_sencillos","open_jaw","autotransbordo","stopover"]
+    vuelos: list[Vuelo]; precio_total_cop: Decimal; advertencias: list[str]
+
+class RequisitoVisa(BaseModel):
+    pais: str; rol: Literal["destino","transito"]; regla: str; duracion: str | None
+    color: str | None; enlace_oficial: str | None; fuente: str; consultado_en: datetime; aviso: str
+```
+
+### Puertos (`dominio/puertos.py`)
+- `FuenteVuelos`: `nombre: str`, `buscar(c: ConsultaVuelo) -> list[Vuelo]`. Puede lanzar `FuenteBloqueada`, `SinResultados` o `CuotaAgotada`.
+- `FuenteCalendario`: `precios(origen, destino, desde, hasta, dias_min, dias_max) -> list[PrecioIndicativo]`. Usa la misma caché, con TTL de 12 h.
+- `RepoCache`: `obtener(clave)`, `guardar(clave, vuelos, ttl)`.
+- `RepoHistorial`, `RepoRutas`, `RepoPerfil`.
+- `ProveedorLLM`: `chat(mensajes, herramientas) -> RespuestaLLM(texto, llamadas)`.
+- `Reloj`: `ahora()`, para que los tests sean deterministas.
+
+### Tablas SQLite (`almacen/migraciones/001_inicial.sql`, versión en `PRAGMA user_version`)
+| Tabla | Columnas clave | Para qué |
+|---|---|---|
+| `cache_consultas` | `clave TEXT PK` (sha256 de la ConsultaVuelo + fuente), `fuente`, `consulta_json`, `vuelos_json`, `creado_en`, `expira_en` | No repetir la búsqueda en X horas (por defecto 6 h). |
+| `historial_precios` | `id`, `origen`, `destino`, `fecha_ida`, `fecha_regreso`, `fuente`, `aerolineas`, `escalas`, `precio`, `moneda`, `consultado_en`; índice (`origen`,`destino`,`fecha_ida`,`fecha_regreso`,`consultado_en`) | Tendencias y alertas. Se guarda el **mínimo** de cada consulta, no todos los resultados. |
+| `estado_fuentes` | `fuente PK`, `bloqueada_hasta`, `ultimo_error`, `consultas_mes`, `mes` | Cortacircuito y cuota (SerpApi 250/mes, Travel Buddy 120/mes). |
+| `rutas_guardadas` | `id`, `solicitud_json` (SolicitudMatriz), `umbral_precio`, `moneda`, `activa`, `ultima_revision` | Alertas. |
+| `alertas_enviadas` | `id`, `ruta_id`, `precio`, `enviado_en` | No avisar dos veces el mismo precio. |
+| `cache_visas` | (`pasaporte`,`destino`) PK, `respuesta_json`, `consultado_en` | TTL de 30 días. |
+| `perfil` | `id`, `nombre`, `nacionalidad`, `pasaporte_cifrado BLOB`, `visas_vigentes_json` | Pasaporte cifrado con Fernet. La clave va en el Administrador de credenciales de Windows (`keyring`), nunca en la BD ni en `.env`. Sin tarjetas, ni siquiera una tabla para ellas. |
+| `itinerarios` | `id`, `nombre`, `opcion_json`, `creado_en` | Para exportar. |
+
+Moneda: se guarda la moneda original. La conversión USD↔COP usa una tasa en `config` (actualizable a mano o con una API gratuita después) y se muestra como "≈".
+
+## 3. Herramientas (tools) del LLM
+Reglas: el LLM **nunca ve el número de pasaporte**. Las herramientas devuelven JSON **compacto** con `opcion_id`s; el detalle queda en memoria de la sesión, para que un modelo pequeño no tenga que copiar datos largos. Ninguna herramienta paga, reserva ni envía formularios. `crear_itinerario` solo genera archivos.
+
+| Tool | Parámetros | Devuelve |
+|---|---|---|
+| `buscar_matriz_fechas` | `origenes[]`, `destinos[]`, `fecha_desde`, `fecha_hasta`, `dias_min`, `dias_max`, `adultos=1`, `maletas_bodega=0`, `max_consultas=60`, `top=5` | `{opciones:[{opcion_id, ida, regreso, precio, moneda, aerolineas, escalas, duracion}], consultas_red, desde_cache, detenido_por:"bloqueo"\|"limite"\|null, tiempo_estimado_seg}` |
+| `buscar_vuelos` | `origen`, `destino`, `fecha_ida`, `fecha_regreso?`, `adultos`, `maletas_bodega`, `max_escalas?` | Lista corta (top N) igual a la anterior. |
+| `aeropuertos_alternativos` | `ciudad_o_codigo`, `radio_km=300` | `[{iata, ciudad, distancia_km}]` desde el CSV local. |
+| `comparar_estrategias` | `origen`, `destino`, `fecha_ida`, `fecha_regreso`, `estrategias[]`, `hubs_stopover[]?`, `dias_stopover?` | `[{opcion_id, estrategia, precio_total_cop, ahorro_vs_ida_vuelta, advertencias[]}]` |
+| `consultar_visa` | `destino`, `escalas[]` (IATA o país) | `[RequisitoVisa]` + `aviso_no_oficial` |
+| `historial_precios` | `origen`, `destino`, `fecha_ida?`, `fecha_regreso?` | `{min, max, ultimo, serie:[{fecha, precio}]}` |
+| `guardar_alerta` | `opcion_id` o la SolicitudMatriz, `umbral_precio` | `{ruta_id}` |
+| `listar_alertas` / `desactivar_alerta` | — / `ruta_id` | lista / ok |
+| `crear_itinerario` | `opcion_ids[]`, `nombre`, `formatos=["md","ics"]` | `{archivos:[ruta]}` |
+
+Las mismas funciones se exponen como subcomandos de la CLI: el LLM es una capa opcional, nunca la única vía.
+
+## 4–5. Fases (cada una con tareas, criterio de terminado y cómo probarla)
+
+### Fase 1 (≈1 semana): matriz de fechas + Google Flights + caché + tabla en terminal (sin LLM)
+- [ ] `uv init`, Python 3.12, `pyproject` con script `viajes`, ruff y pytest.
+- [ ] `dominio/modelos.py` (Tramo, Vuelo, ConsultaVuelo, SolicitudMatriz) y `puertos.py`.
+- [ ] `fuentes/google_flights.py`: ConsultaVuelo → `create_query(trip="round-trip", currency="COP", checked_bags=…)` → mapear `ResultList` → `list[Vuelo]`, con `url_reserva = query.url()`.
+- [ ] `fuentes/base.py`: pausa aleatoria entre peticiones, máximo de consultas, caché y **detección de bloqueo**. Una respuesta 429, una página de consentimiento o un CAPTCHA (o un HTML sin el payload esperado) lanzan `FuenteBloqueada`: se para toda la matriz, se guarda `bloqueada_hasta` y se devuelven los resultados parciales.
+- [ ] `motor/matriz.py`: genera los pares (ida, regreso) con `dias_min..dias_max`. Si superan `max_consultas`: primero una rejilla gruesa (cada k días) y luego refina ±1–2 días alrededor de las 3 más baratas. Calcula el tiempo estimado antes de empezar.
+- [ ] `almacen/sqlite_repo.py`: `cache_consultas` y `historial_precios`, con migración 001.
+- [ ] Bandera global `--json` (salida estable para OpenClaw y Lambda).
+- [ ] `cli/main.py`: `viajes matriz CLO NRT --desde 2027-03-01 --hasta 2027-03-31 --dias 10-14 [--adultos 2] [--bodega 1] [--max-consultas 40] [--sin-cache]`. Muestra una barra de progreso Rich y una tabla con el top 5 (fechas, precio COP, aerolíneas, escalas, duración y enlace).
+- [ ] Fixtures: guardar 3–4 HTML reales de Google Flights (resultados normales, sin resultados, página de consentimiento).
+
+**Terminado cuando:** (1) el comando real imprime el top 5 y avisa el tiempo estimado; (2) repetirlo dentro del TTL hace **0 peticiones de red** (la CLI lo indica); (3) un bloqueo simulado para limpio, con mensaje y resultados parciales; (4) `uv run pytest` pasa **sin internet**.
+**Cómo probarlo:** `uv run pytest`. Una ejecución real pequeña (`--max-consultas 6`) seguida de una segunda ejecución inmediata para ver el caché. Para el bloqueo, un test con un fixture de consentimiento.
+
+### Fase 2: aeropuertos alternativos + comparador multifuente + SerpApi de respaldo
+- [ ] `datos/aeropuertos.csv` (subconjunto de OurAirports) y grupos de ciudad (TYO = NRT, HND; OSA = KIX, ITM).
+- [ ] `motor/aeropuertos.py`: expande `origenes × destinos`. El presupuesto de consultas se reparte, y primero va una pasada barata con la ruta principal.
+- [ ] `fuentes/serpapi.py` (`engine=google_flights`): admite varios aeropuertos en una consulta. Cuenta la cuota en `estado_fuentes` y se usa **solo** si Google Flights está bloqueada o no devuelve resultados (configurable).
+- [ ] `motor/comparador.py`: une resultados, deduplica por `clave_dedupe` (queda el más barato y se anotan las fuentes) y ordena por precio; en empate, por duración y escalas.
+- [ ] `viajes historial CLO NRT`.
+
+**Terminado cuando:** `viajes matriz CLO,BOG,MDE TYO,OSA …` respeta `max_consultas` y la tabla muestra el aeropuerto de cada opción. Con Google Flights "bloqueada" (simulado) usa SerpApi y lo indica.
+- [ ] `fuentes/google_navegador.py`: `FetchIntegration` con Playwright, en modo visible y con perfil persistente en `data/navegador/`. Va detrás de `FuenteProtegida` y se detiene si ve un CAPTCHA o una URL `/sorry/`. Un solo navegador, que se cierra al terminar.
+- [ ] `fuentes/travelpayouts.py` (`FuenteCalendario`). La matriz pide primero los precios indicativos y confirma con `FuenteVuelos` **solo** las `max_consultas` combinaciones más baratas. Sin calendario, se usa la rejilla + refinado de la Fase 1.
+
+**Terminado cuando** (además): la misma consulta da resultados equivalentes por `primp` y por navegador, con un fixture HTML compartido.
+**Cómo probarlo:** tests del comparador con vuelos duplicados de dos fuentes, y tests de SerpApi y Travelpayouts con fixtures JSON.
+
+### Fase 2b (~3–4 días): calendario de precios de Google Flights con Playwright
+- [ ] Paso 0: abrir Google Flights con DevTools (o `claude-in-chrome` → `read_network_requests`), identificar el RPC del calendario o la rejilla de fechas y guardar 2 respuestas en `tests/fixtures/google_calendario/`.
+- [ ] `fuentes/google_calendario.py` (`FuenteCalendario`): carga la página, intercepta con `page.on("response")` y convierte la respuesta en `PrecioIndicativo`.
+- [ ] `viajes matriz … --calendario`.
+
+**Terminado cuando:** la matriz hace ≤4 cargas de página y el top 5 coincide (±5 %) con la confirmación de fast-flights.
+**Cómo probarlo:** test de contrato del parser con los fixtures, y una ejecución real comparada con `--sin-calendario`.
+
+### Fase 3: estrategias para abaratar
+- [ ] `motor/estrategias.py`: ida y vuelta vs. dos sencillos, open-jaw (llegar a NRT y salir de KIX) y stopover (hub elegido + N días, como dos o tres tramos).
+- [ ] Autotransbordo: tiquetes separados por un hub (CLO→MEX, MEX→NRT). La conexión mínima es configurable (por defecto 4 h, 6 h si hay que recoger la maleta). **Cada opción lleva advertencias fijas**: si pierdes la conexión la otra aerolínea no responde; debes recoger y volver a facturar la maleta; pueden pedirte visa del país del hub (enlaza con la Fase 4).
+- [ ] Se marcan las opciones `autotransbordo=True` que vienen de Google.
+- [ ] `viajes estrategias CLO NRT 2027-03-05 2027-03-18 [--hub MEX,MAD]`.
+
+**Terminado cuando:** la tabla compara las estrategias contra la ida y vuelta, con el ahorro y las advertencias visibles. Ninguna opción de autotransbordo sale sin advertencias.
+**Cómo probarlo:** tests unitarios con fuentes falsas de precios fijos, incluido un test que falla si falta una advertencia.
+
+### Fase 4: visas y requisitos (destino + tránsito)
+- [ ] `almacen/cifrado.py` (Fernet + keyring) y `viajes perfil configurar` (pasaporte cifrado, visas vigentes como la de EE. UU. o Schengen, que cambian las exenciones).
+- [ ] `visas/travelbuddy.py`: `POST /v2/visa/check`, caché de 30 días y cuota de 120/mes. Maneja `"error": true` con HTTP 200, y los códigos 401, 403, 429 y 422.
+- [ ] `visas/transito.yaml`: reglas curadas por país de escala (p. ej. EE. UU. no tiene tránsito sin visa), cada una con `fuente_url` y `verificado_en`. La CLI avisa cuando una regla tiene más de 6 meses.
+- [ ] `visas/evaluador.py`: con las escalas de una OpcionViaje → `RequisitoVisa[]` y excepciones según las visas del perfil.
+
+**Terminado cuando:** `viajes visa JP --escalas MEX,LAX` muestra el destino y cada tránsito con su enlace oficial y el aviso "información no oficial, verifica en la embajada".
+**Cómo probarlo:** fixtures JSON de Travel Buddy (normal, error de pareja, 429) y tests del evaluador con el YAML.
+
+### Fase 5: agente conversacional (Ollama, intercambiable por Claude)
+- [ ] Instalar Ollama y probar 2–3 modelos con tools de ≤4B (qwen3:4b u otros pequeños que la página de Ollama marque con "tools" en ese momento). El modelo se define en `config`.
+- [ ] `agente/herramientas.py`: esquemas JSON explícitos, no la conversión automática desde docstrings, para controlar descripciones cortas. Validación con pydantic de los argumentos que propone el LLM y reintento con el error si son inválidos.
+- [ ] `agente/bucle.py`: un bucle de tool calling independiente del proveedor, con un máximo de 5 llamadas por turno. Las fechas relativas ("en marzo") se resuelven en Python, con la fecha de hoy en el prompt de sistema.
+- [ ] `llm/ollama.py` y `llm/claude.py` implementan `ProveedorLLM`. El cambio es una línea en `.env`.
+- [ ] `viajes chat`.
+- [ ] Evaluación: 15 frases de prueba → herramienta y argumentos esperados (`tests/eval_agente.py`, se corre a mano).
+
+**Terminado cuando:** ≥80 % de las frases de evaluación eligen la herramienta correcta con el modelo local, y el mismo bucle funciona con Claude cambiando solo la configuración.
+**Cómo probarlo:** tests del bucle con un `ProveedorLLM` falso que devuelve tool calls guionizadas, más la evaluación manual.
+
+### Fase 6: alertas de precio
+- [ ] `viajes alertas agregar|listar|desactivar|revisar`. `revisar` vuelve a ejecutar cada ruta con su presupuesto de consultas y avisa si `precio < umbral` o si baja más de X % frente al mínimo histórico.
+- [ ] Aviso: notificación de Windows (toast, p. ej. `win11toast`) y registro en un archivo.
+- [ ] `viajes alertas programar` imprime y ejecuta (con tu confirmación) el `schtasks /Create` para correrlo 1–2 veces al día, en horario aleatorio.
+
+**Terminado cuando:** una tarea programada corre sola, guarda el historial y avisa una sola vez por cada precio nuevo.
+**Cómo probarlo:** tests con `Reloj` y fuente falsos; luego `schtasks /Run` manual.
+
+### Fase 7: itinerario exportable
+- [ ] `exportar/markdown.py` (vuelos, horas locales, escalas, requisitos de visa, checklist y enlaces) y `exportar/ics.py` (un VEVENT por tramo con TZID del aeropuerto).
+- [ ] PDF: imprimir a PDF el Markdown convertido a HTML desde el navegador. `fpdf2` solo si hace falta.
+
+**Terminado cuando:** el `.ics` importa bien en Google Calendar y Outlook, con las horas correctas en cada zona horaria.
+**Cómo probarlo:** test golden del `.ics` y del `.md` generados con un fixture.
+
+### Fase 8: Streamlit
+- [ ] Una página que llama a los mismos `servicios/`: formulario de la matriz, tabla, historial con gráfico y chat.
+
+**Terminado cuando:** todo lo de la CLI se hace desde la página, sin lógica duplicada.
+
+### Fase 9+ (futuro)
+Aerolíneas directas con Playwright leyendo las respuestas JSON (`page.on("response")`), con el mismo `FuenteProtegida` y la misma regla de parar ante un CAPTCHA. Van **de una en una**, cada una con un paso previo de diagnóstico de viabilidad: si aparece una barrera antibots o un CAPTCHA, esa aerolínea se descarta sin insistir. Hoteles (Booking o SerpApi `google_hotels`). Checklist de documentos de visa con datos prellenados (genera un borrador; **tú lo envías**). Seguimiento de vuelos.
+
+## 6. Riesgos y mitigación
+| Riesgo | Mitigación |
+|---|---|
+| Google cambia el HTML y `fast-flights` se rompe | Fijar la versión en `uv.lock`. Test de contrato con un HTML real guardado. Comando `viajes diagnostico` que hace una consulta real y valida campos. Respaldo SerpApi. Actualizar la librería solo cuando falle. |
+| Bloqueo o CAPTCHA | Volumen bajo, pausa aleatoria, `max_consultas` y caché de 6 h. Cortacircuito persistente (`bloqueada_hasta`, 24 h). Se para sin reintentar. Sin proxies ni stealth adicional. |
+| Huella TLS de `primp` | Aceptado por el usuario. Respaldo: `google_navegador` (Playwright) y SerpApi. |
+| Cambia el formato interno del calendario de Google | Fixture, `viajes diagnostico` y vuelta automática a la rejilla de la Fase 1. |
+| Precios en caché de Travelpayouts desactualizados | Solo ordenan candidatos; nunca se muestran como precio final. |
+| Playwright pesado con ~10 GB de RAM | Un solo navegador a la vez, que se cierra al terminar, sin pestañas en paralelo. |
+| Términos de Google y de las aerolíneas | Riesgo aceptado: uso personal, bajo volumen y parada ante bloqueos. |
+| Cuotas gratuitas (SerpApi 250/mes y 50/h, Travel Buddy 120/mes) | Contadores en `estado_fuentes`, caché larga para visas y aviso al llegar al 80 %. |
+| Modelo local débil o lento (CPU de 4 núcleos, ~10 GB de RAM) | El LLM solo enruta. Esquemas cortos, validación pydantic, pocas herramientas por turno y la CLI siempre disponible. Cambiar a Claude cuando haya presupuesto. |
+| Datos de visa incorrectos o desactualizados | Aviso permanente, enlace oficial, `verificado_en` en la tabla de tránsito y caché con TTL. |
+| Precio de Google ≠ precio final (maletas, tarifa básica) | `checked_bags` en la consulta, marcar "estimado" y siempre abrir el enlace antes de comprar. |
+| Fuga del pasaporte | Fernet con la clave en el Administrador de credenciales de Windows, `data/` en `.gitignore` y el pasaporte nunca pasa al LLM ni a los logs. |
+
+## 7. Estrategia de pruebas
+- **Unitarias (núcleo):** matriz (generación y muestreo de pares), comparador, estrategias, evaluador de visas. Usan `FuenteFalsa` y `Reloj` fijo. Sin red ni SQLite real (o SQLite `:memory:`).
+- **Contrato (adaptadores):** HTML y JSON reales guardados en `tests/fixtures/` (los HTML de Google Flights pasan por el `parse()` de fast-flights; SerpApi y Travel Buddy son JSON). Se verifica el mapeo a `Vuelo` o `RequisitoVisa` y la detección de bloqueo y errores.
+- **Red bloqueada en tests:** un `conftest.py` que falla si algo intenta abrir un socket.
+- **Golden:** salidas `.md` y `.ics`.
+- **Manual y marcado `@pytest.mark.red`:** `viajes diagnostico` y la evaluación del agente. No corren por defecto.
+- Comando: `uv run pytest`. Para uno solo: `uv run pytest tests/unit/test_matriz.py::test_muestreo -q`.
+
+## 8. Migración a AWS (qué cambia y qué no)
+**No cambia:** `dominio/`, `motor/`, `servicios/`, `agente/bucle.py`, ni los adaptadores de fuentes (solo su ubicación).
+| Local | AWS |
+|---|---|
+| CLI / Streamlit | API Gateway + Lambda (handler fino que llama a `servicios/`). La interfaz queda en Streamlit local o en S3 + CloudFront. |
+| SQLite (`almacen/sqlite_repo.py`) | `almacen/dynamo_repo.py` con los mismos puertos. Tabla única con PK/SK (`RUTA#CLO-NRT` / `PRECIO#2027-03-05#ts`), TTL nativo para la caché y las visas. |
+| Matriz en un bucle con pausas | Step Functions con un estado Map (concurrencia 1–2) y `Wait` para las pausas. Cada consulta es una Lambda, evitando el límite de 15 min. |
+| Programador de tareas de Windows | EventBridge Scheduler → Step Functions o Lambda de alertas. |
+| Toast de Windows | SNS (correo o SMS) o Telegram. |
+| `.env` + keyring | Secrets Manager / SSM Parameter Store para claves API y KMS para cifrar el pasaporte. |
+| Ollama local | Bedrock (Claude) o la API de Claude, con el mismo `ProveedorLLM`. |
+| Playwright | Imagen de contenedor para Lambda o Fargate (Chromium no cabe en un zip). |
+| Riesgo nuevo | Las IP de AWS se bloquean más que las residenciales: SerpApi y Travelpayouts pasan a ser las fuentes principales en la nube. |
+Infraestructura con CDK (Python), en `infra/`, sin tocar `src/viajes`.
+
+## 9. OpenClaw (ya instalado: v2026.7.1, con Telegram configurado)
+OpenClaw puede ser la **interfaz conversacional y el programador**, sin que el motor dependa de él:
+- **Fase 1:** cada subcomando de la CLI acepta `--json`, con salida estable. Es el contrato con OpenClaw (y después con Lambda).
+- **Fase 5 (alternativa recomendada):** en lugar de programar primero `agente/bucle.py`, crear la skill `~/.openclaw/workspace/skills/viajes/SKILL.md`. Describe los subcomandos `uv run viajes … --json`, con aprobación de exec limitada **solo** al binario `viajes`. Así el chat por Telegram sale casi gratis. El bucle propio (`agente/bucle.py` + `ProveedorLLM`) se hace después, solo si Streamlit o AWS lo necesitan.
+  - Coste: depende del modelo que OpenClaw tenga configurado. Para que siga siendo gratis, debe apuntar a Ollama local, con las mismas limitaciones de hardware.
+- **Fase 6:** `openclaw automations create "0 7,19 * * *" --name "Alertas vuelos" --command "uv run viajes alertas revisar --json" --command-cwd <repo> --announce --channel telegram`. Corre un comando, **sin LLM**, y avisa por Telegram. Reemplaza el Programador de tareas y los toasts. `schtasks` queda como respaldo si el gateway de OpenClaw no está corriendo.
+- Reglas que siguen igual: la skill nunca recibe el pasaporte, y ninguna orden de OpenClaw puede pagar ni enviar formularios (el motor no tiene esas funciones).
+
+## 10. Skills para desarrollar el proyecto
+**Ya instaladas, se usan tal cual:** `superpowers:test-driven-development` y `superpowers:executing-plans` (implementar por fases), `agent-skills:incremental-implementation`, `backend-design:data-modeling-discipline` y `backend-design:migration-safety` (SQLite y después DynamoDB), `backend-design:security-discipline` (cifrado del pasaporte), `context7-mcp` (documentación de fast-flights, Ollama y OpenClaw), `dataviz` (gráfico del historial en Streamlit) y `ponytail`.
+**Instalar solo al llegar a la fase** (fuentes oficiales, verificadas en skills.sh):
+- Fase 8: `npx skills add streamlit/agent-skills@developing-with-streamlit -g -y` (Streamlit oficial, 3,9K instalaciones).
+- Migración a AWS: `npx skills add aws/agent-toolkit-for-aws@aws-cdk -g -y` (AWS oficial, 12,5K).
+**Descartadas:** `playwright-scraping-stealth` (viola la regla de no evadir la detección de bots). Los paquetes de dominios `*.surge.sh`, con conteos de instalación inflados y autor no verificable. La skill de Typer (38 instalaciones; Context7 basta). Para Ollama no hay una skill confiable; se usa Context7.
