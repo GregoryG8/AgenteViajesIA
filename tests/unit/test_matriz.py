@@ -1,0 +1,126 @@
+from datetime import date, datetime
+from decimal import Decimal
+
+from viajes.dominio.errores import FuenteBloqueada
+from viajes.dominio.modelos import ConsultaVuelo, SolicitudMatriz, Tramo, Vuelo
+from viajes.motor.matriz import ejecutar_matriz, generar_pares, seleccionar_pares
+
+
+def solicitud(**cambios) -> SolicitudMatriz:
+    datos = dict(
+        origenes=["CLO"],
+        destinos=["NRT"],
+        fecha_desde=date(2027, 3, 1),
+        fecha_hasta=date(2027, 3, 31),
+        dias_min=10,
+        dias_max=14,
+        max_consultas=60,
+    )
+    datos.update(cambios)
+    return SolicitudMatriz(**datos)
+
+
+def vuelo(c: ConsultaVuelo, precio: int) -> Vuelo:
+    salida = datetime.combine(c.fecha_ida, datetime.min.time())
+    return Vuelo(
+        aerolineas=["X"],
+        precio=Decimal(precio),
+        moneda="COP",
+        ida=[Tramo(origen=c.origen, destino=c.destino, salida=salida, llegada=salida,
+                   aerolinea="X", duracion_min=60)],
+        escalas=0,
+        duracion_min=60,
+        url_reserva="https://example.test",
+        fuente="falsa",
+        consultado_en=datetime(2026, 12, 21),
+        fecha_regreso=c.fecha_regreso,
+    )
+
+
+def test_generar_pares_respeta_rango_y_duracion():
+    pares = generar_pares(solicitud(fecha_desde=date(2027, 3, 1), fecha_hasta=date(2027, 3, 12),
+                                    dias_min=10, dias_max=11))
+    # el regreso nunca pasa de fecha_hasta
+    assert pares == [
+        (date(2027, 3, 1), date(2027, 3, 11)),
+        (date(2027, 3, 1), date(2027, 3, 12)),
+        (date(2027, 3, 2), date(2027, 3, 12)),
+    ]
+
+
+def test_seleccionar_pares_devuelve_todos_si_caben():
+    pares = generar_pares(solicitud(fecha_hasta=date(2027, 3, 12), dias_max=11))
+    assert seleccionar_pares(pares, max_consultas=10) == pares
+
+
+def test_seleccionar_pares_muestrea_rejilla_gruesa_sin_pasar_el_limite():
+    pares = generar_pares(solicitud())  # 30 días x 5 duraciones ≈ 115 pares
+    elegidos = seleccionar_pares(pares, max_consultas=20)
+    assert 0 < len(elegidos) <= 20
+    assert len({ida for ida, _ in elegidos}) > 3  # cubre varias fechas, no solo el inicio
+
+
+def test_matriz_devuelve_top_ordenado_por_precio():
+    precios = {date(2027, 3, d): 1000 + d for d in range(1, 32)}
+
+    def buscar(c):
+        return [vuelo(c, precios[c.fecha_ida])]
+
+    r = ejecutar_matriz(solicitud(max_consultas=500, top=3), buscar)
+    assert [v.precio for v in r.top] == [1001, 1001, 1001]  # las 3 duraciones más baratas salen el 1-mar
+    assert r.top[0].fecha_ida == date(2027, 3, 1)
+    assert r.consultas == len(generar_pares(solicitud()))
+    assert r.detenido_por is None
+
+
+def test_matriz_refina_alrededor_de_la_fecha_mas_barata():
+    # elegimos una fecha barata que la rejilla gruesa (2/3 del presupuesto) no visita;
+    # los precios bajan hacia ella, así que solo el refinado puede encontrarla
+    pares = generar_pares(solicitud())
+    idas_gruesa = {ida for ida, _ in seleccionar_pares(pares, 20)}
+    barata = next(date(2027, 3, d) for d in range(3, 25) if date(2027, 3, d) not in idas_gruesa)
+
+    def buscar(c):
+        dist = abs((c.fecha_ida - barata).days)
+        return [vuelo(c, 500 if dist == 0 else 2000 - 50 * (10 - min(dist, 10)))]
+
+    r = ejecutar_matriz(solicitud(max_consultas=30, top=1), buscar)
+    assert r.consultas <= 30
+    assert r.top[0].fecha_ida == barata
+
+
+def test_matriz_se_detiene_ante_bloqueo_y_devuelve_parciales():
+    llamadas = []
+
+    def buscar(c):
+        llamadas.append(c)
+        if len(llamadas) == 3:
+            raise FuenteBloqueada("google_flights", "CAPTCHA")
+        return [vuelo(c, 1000)]
+
+    r = ejecutar_matriz(solicitud(max_consultas=20), buscar)
+    assert len(llamadas) == 3  # no siguió después del bloqueo
+    assert r.detenido_por == "bloqueo"
+    assert len(r.top) == 2
+
+
+def test_matriz_combina_origenes_y_destinos():
+    vistos = set()
+
+    def buscar(c):
+        vistos.add((c.origen, c.destino))
+        return []
+
+    ejecutar_matriz(solicitud(origenes=["CLO", "BOG"], destinos=["NRT"], max_consultas=10), buscar)
+    assert vistos == {("CLO", "NRT"), ("BOG", "NRT")}
+
+
+def test_top_muestra_una_opcion_por_combinacion_de_fechas():
+    def buscar(c):  # cada consulta trae 3 itinerarios; solo el más barato debe competir
+        base = 10_000 + 10 * c.fecha_ida.day  # las variantes (+1, +2) son más baratas que el día siguiente
+        return [vuelo(c, base), vuelo(c, base + 1), vuelo(c, base + 2)]
+
+    r = ejecutar_matriz(solicitud(dias_min=10, dias_max=10, max_consultas=500, top=5), buscar)
+    combinaciones = [(v.fecha_ida, v.fecha_regreso) for v in r.top]
+    assert len(set(combinaciones)) == 5
+

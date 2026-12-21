@@ -1,0 +1,125 @@
+"""Fuente Google Flights vía fast-flights.
+
+Descargamos nosotros (mismo cliente primp que la librería) para ver el código HTTP
+y la URL final, y así detectar bloqueos; el HTML lo parsea fast-flights.
+"""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import datetime
+from decimal import Decimal
+from itertools import pairwise
+from pathlib import Path
+
+from fast_flights import FlightQuery, FlightsNotFound, Passengers, Query, create_query
+from fast_flights.model import SimpleDatetime
+from fast_flights.parser import parse
+
+from viajes.dominio.errores import FuenteBloqueada
+from viajes.dominio.modelos import ConsultaVuelo, Tramo, Vuelo
+
+URL = "https://www.google.com/travel/flights"
+NOMBRE = "google_flights"
+
+
+@dataclass
+class Respuesta:
+    status: int
+    url: str
+    html: str
+
+
+def descargar_primp(q: Query) -> Respuesta:
+    from primp import Client
+
+    # misma configuración que fast_flights.fetcher; sin proxies (regla del proyecto)
+    client = Client(impersonate="chrome_145", impersonate_os="macos", referer=True, cookie_store=True)
+    res = client.get(URL, params=q.params())
+    return Respuesta(res.status_code, str(res.url), res.text)
+
+
+def construir_query(c: ConsultaVuelo) -> Query:
+    tramos = [FlightQuery(date=c.fecha_ida.isoformat(), from_airport=c.origen, to_airport=c.destino)]
+    if c.fecha_regreso:
+        tramos.append(FlightQuery(date=c.fecha_regreso.isoformat(), from_airport=c.destino,
+                                  to_airport=c.origen))
+    return create_query(
+        flights=tramos,
+        trip="round-trip" if c.fecha_regreso else "one-way",
+        seat=c.cabina,
+        passengers=Passengers(adults=c.adultos),
+        language="es",
+        currency=c.moneda,
+        max_stops=c.max_escalas,
+        checked_bags=c.maletas_bodega,
+    )
+
+
+def _dt(s: SimpleDatetime) -> datetime:
+    return datetime(*s.date, *s.time)
+
+
+def detectar_bloqueo(r: Respuesta) -> str | None:
+    if r.status == 429:
+        return "HTTP 429 (demasiadas peticiones)"
+    if "/sorry/" in r.url:
+        return "CAPTCHA (google.com/sorry)"
+    if "consent.google." in r.url:
+        return "página de consentimiento de cookies"
+    if r.status >= 400:
+        return f"HTTP {r.status}"
+    return None
+
+
+class GoogleFlights:
+    nombre = NOMBRE
+
+    def __init__(self, descargar: Callable[[Query], Respuesta] = descargar_primp,
+                 ahora: Callable[[], datetime] = datetime.now,
+                 carpeta_depuracion: Path | None = None):
+        self._descargar = descargar
+        self._ahora = ahora
+        self._depuracion = carpeta_depuracion
+
+    def buscar(self, c: ConsultaVuelo) -> list[Vuelo]:
+        q = construir_query(c)
+        r = self._descargar(q)
+        if motivo := detectar_bloqueo(r):
+            raise FuenteBloqueada(NOMBRE, motivo)
+        try:
+            resultados = parse(r.html)
+        except FlightsNotFound:
+            return []
+        except (AttributeError, IndexError, KeyError, TypeError, ValueError) as e:
+            # sin el payload esperado: puede ser un muro anti-bots o un cambio de Google; paramos
+            # y guardamos el HTML para diagnosticar (y convertirlo en fixture si sirve)
+            if self._depuracion:
+                self._depuracion.mkdir(parents=True, exist_ok=True)
+                nombre = f"inesperado_{self._ahora():%Y%m%d_%H%M%S}_{r.status}.html"
+                (self._depuracion / nombre).write_text(r.html, encoding="utf-8")
+            raise FuenteBloqueada(NOMBRE, f"respuesta inesperada ({type(e).__name__})") from e
+
+        ahora = self._ahora()
+        vuelos = []
+        for f in resultados:
+            if f.price is None or not f.flights:
+                continue
+            tramos = [Tramo(origen=s.from_airport.code, destino=s.to_airport.code,
+                            salida=_dt(s.departure), llegada=_dt(s.arrival), duracion_min=s.duration)
+                      for s in f.flights]
+            # escala = misma ciudad, misma zona horaria: la resta de horas locales es válida
+            esperas = sum(int((b.salida - a.llegada).total_seconds() // 60)
+                          for a, b in pairwise(tramos))
+            vuelos.append(Vuelo(
+                aerolineas=list(f.airlines),
+                precio=Decimal(f.price),
+                moneda=c.moneda,
+                ida=tramos,
+                fecha_regreso=c.fecha_regreso,
+                escalas=len(tramos) - 1,
+                duracion_min=sum(t.duracion_min for t in tramos) + esperas,
+                url_reserva=q.url(),
+                fuente=NOMBRE,
+                consultado_en=ahora,
+            ))
+        return vuelos

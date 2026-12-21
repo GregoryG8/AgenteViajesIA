@@ -2,12 +2,25 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Estado del proyecto
+Agente de viajes personal (Python 3.12, `uv`, Windows). El diseño completo, las fases y las reglas están en `PLAN.md`; síguelo al implementar. Estado: Fase 1 (matriz de fechas con Google Flights) implementada.
 
-El repositorio está vacío: solo contiene `README.md` con el título "AgenteViajesIA" (un agente de viajes con IA). Todavía no hay código, stack elegido, dependencias, comandos de build/lint/test ni arquitectura.
+## Comandos
+- Tests (sin internet; `tests/conftest.py` bloquea sockets): `uv run pytest`
+- Un test: `uv run pytest tests/unit/test_matriz.py::test_matriz_refina_alrededor_de_la_fecha_mas_barata -q`
+- Lint: `uv run ruff check src tests`
+- CLI: `uv run viajes matriz CLO NRT --desde 2027-03-01 --hasta 2027-03-31 --dias 10-14 --max-consultas 6 [--json] [--sin-cache] [--bodega 1] [--adultos 2]`
+  - Código de salida 3 = la fuente se bloqueó (se imprimen resultados parciales).
+  - BD en `data/viajes.db` (o `VIAJES_DB`); HTML inesperado se guarda en `data/depuracion/`.
 
-Actualiza este archivo con los comandos y la arquitectura en cuanto se añada el primer código.
+## Arquitectura (hexagonal ligera)
+- `dominio/` (modelos pydantic, `FuenteVuelos` Protocol, `FuenteBloqueada`) y `motor/` (lógica pura) no importan infraestructura.
+- `fuentes/google_flights.py`: descarga con `primp` propio (para ver HTTP status y URL final → detectar 429, `/sorry/`, consentimiento) y parsea con `fast_flights.parser.parse`. API de fast-flights 3.x (`create_query`/`FlightQuery`), no la 2.x.
+- `fuentes/base.py` `FuenteProtegida`: caché SQLite (TTL 6 h), pausa aleatoria solo entre peticiones de red, y cortacircuito persistente de 24 h en `estado_fuentes`. Toda fuente nueva debe ir detrás de ella.
+- `servicios/` une motor + fuente protegida + repo; la CLI (`cli/main.py`, Typer) y futuras interfaces solo llaman a `servicios/`.
+- Migraciones: archivos `almacen/migraciones/NNN_*.sql`, versión en `PRAGMA user_version`.
 
-## Diseño
-
-El diseño, las fases y el modelo de datos están en `PLAN.md`. Síguelo al implementar.
+## Reglas que el código debe respetar
+- Ante bloqueo/CAPTCHA se para y no se reintenta; nada de proxies, stealth ni resolvedores de CAPTCHA.
+- Nunca pagar, reservar ni enviar formularios. Nunca guardar tarjetas; pasaporte solo cifrado.
+- En ida y vuelta, Google solo detalla los tramos de ida; `precio` es el total ida+vuelta y `regreso` queda vacío.
+- Fixtures de respuestas reales en `tests/fixtures/` (HTML comprimido `.gz`); los sintéticos se marcan como tales en el test.

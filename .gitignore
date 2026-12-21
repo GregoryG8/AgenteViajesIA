@@ -1,0 +1,23 @@
+# Entorno y cachés
+.venv/
+__pycache__/
+*.pyc
+.ruff_cache/
+.pytest_cache/
+
+# Datos personales y sensibles: NUNCA al repo (es público)
+# data/: viajes.db, perfil.json, depuracion/, navegador/
+data/
+*.db
+*.sqlite*
+.env
+.env.*
+!.env.example
+perfil*.json
+*pasaporte*
+*.key
+*.pem
+secrets*
+credentials*
+itinerarios/
+salidas/

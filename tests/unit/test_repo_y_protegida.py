@@ -1,0 +1,122 @@
+from datetime import date, datetime, timedelta
+from decimal import Decimal
+
+import pytest
+
+from viajes.almacen.sqlite_repo import RepoSQLite
+from viajes.dominio.errores import FuenteBloqueada
+from viajes.dominio.modelos import ConsultaVuelo, Tramo, Vuelo
+from viajes.fuentes.base import FuenteProtegida
+
+T0 = datetime(2026, 12, 21, 12, 0)
+C1 = ConsultaVuelo(origen="CLO", destino="NRT", fecha_ida=date(2027, 3, 5), fecha_regreso=date(2027, 3, 17))
+C2 = C1.model_copy(update={"fecha_ida": date(2027, 3, 6)})
+
+
+def vuelo(precio: int) -> Vuelo:
+    return Vuelo(aerolineas=["X"], precio=Decimal(precio), moneda="COP",
+                 ida=[Tramo(origen="CLO", destino="NRT", salida=T0, llegada=T0, duracion_min=60)],
+                 escalas=0, duracion_min=60, url_reserva="u", fuente="falsa", consultado_en=T0)
+
+
+class Reloj:
+    def __init__(self):
+        self.t = T0
+
+    def __call__(self):
+        return self.t
+
+
+class FuenteFalsa:
+    nombre = "falsa"
+
+    def __init__(self, precios=(1000, 900), error=None):
+        self.llamadas = 0
+        self.precios = precios
+        self.error = error
+
+    def buscar(self, c):
+        self.llamadas += 1
+        if self.error:
+            raise self.error
+        return [vuelo(p) for p in self.precios]
+
+
+@pytest.fixture
+def repo():
+    return RepoSQLite(":memory:")
+
+
+def protegida(fuente, repo, reloj, dormidas=None, **kw):
+    return FuenteProtegida(fuente, repo, ahora=reloj,
+                           dormir=(dormidas.append if dormidas is not None else lambda s: None),
+                           aleatorio=lambda a, b: 3.0, **kw)
+
+
+def test_segunda_busqueda_igual_sale_de_cache_sin_red(repo):
+    f, reloj = FuenteFalsa(), Reloj()
+    p = protegida(f, repo, reloj)
+    primera = p.buscar(C1)
+    segunda = p.buscar(C1)
+    assert f.llamadas == 1
+    assert [v.precio for v in segunda] == [v.precio for v in primera]
+    assert (p.consultas_red, p.desde_cache) == (1, 1)
+
+
+def test_cache_expira_tras_ttl(repo):
+    f, reloj = FuenteFalsa(), Reloj()
+    p = protegida(f, repo, reloj, ttl=timedelta(hours=6))
+    p.buscar(C1)
+    reloj.t = T0 + timedelta(hours=7)
+    p.buscar(C1)
+    assert f.llamadas == 2
+
+
+def test_sin_cache_ignora_lectura(repo):
+    f = FuenteFalsa()
+    p = protegida(f, repo, Reloj(), usar_cache=False)
+    p.buscar(C1)
+    p.buscar(C1)
+    assert f.llamadas == 2
+
+
+def test_pausa_solo_entre_peticiones_de_red(repo):
+    dormidas = []
+    p = protegida(FuenteFalsa(), repo, Reloj(), dormidas)
+    p.buscar(C1)   # red, primera: sin pausa
+    p.buscar(C1)   # caché: sin pausa
+    p.buscar(C2)   # red: pausa
+    assert dormidas == [3.0]
+
+
+def test_bloqueo_se_recuerda_y_no_vuelve_a_llamar(repo):
+    reloj = Reloj()
+    mala = FuenteFalsa(error=FuenteBloqueada("falsa", "CAPTCHA"))
+    with pytest.raises(FuenteBloqueada):
+        protegida(mala, repo, reloj).buscar(C1)
+
+    buena = FuenteFalsa()  # misma fuente (mismo nombre), nueva ejecución
+    with pytest.raises(FuenteBloqueada) as e:
+        protegida(buena, repo, reloj).buscar(C2)
+    assert buena.llamadas == 0
+    assert "CAPTCHA" in e.value.motivo
+
+    reloj.t = T0 + timedelta(hours=25)  # pasó el bloqueo de 24 h
+    protegida(buena, repo, reloj).buscar(C2)
+    assert buena.llamadas == 1
+
+
+def test_historial_guarda_el_minimo_de_cada_consulta(repo):
+    p = protegida(FuenteFalsa(precios=(1000, 900, 950)), repo, Reloj())
+    p.buscar(C1)
+    p.buscar(C1)  # de caché: no duplica historial
+    filas = repo.historial("CLO", "NRT")
+    assert len(filas) == 1
+    assert filas[0]["precio"] == "900"
+    assert filas[0]["fecha_ida"] == "2027-03-05"
+
+
+def test_migracion_es_idempotente(tmp_path):
+    db = tmp_path / "v.db"
+    RepoSQLite(db).guardar_cache("k", "falsa", "{}", [vuelo(1)], T0, T0 + timedelta(hours=1))
+    assert RepoSQLite(db).obtener_cache("k", T0) is not None
