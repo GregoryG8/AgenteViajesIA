@@ -63,6 +63,7 @@ def parsear(html: str) -> list:
 
     fast-flights 3.1 solo lee payload[3] (y falla si es null); reutilizamos su parser bloque por bloque.
     Una página válida con ambos bloques vacíos devuelve [] (sin resultados, no es bloqueo).
+    Se omiten los itinerarios sin precio.
     """
     script = LexborHTMLParser(html).css_first(r"script.ds\:1")
     if script is None:
@@ -73,9 +74,11 @@ def parsear(html: str) -> list:
     payload = json.loads(data)
     resultados = []
     for i in (2, 3):
-        if payload[i] and payload[i][0]:
+        # a veces un itinerario llega sin precio (k[1][0] == []) y parse_js revienta con todo el bloque
+        con_precio = [k for k in (payload[i] or [None])[0] or [] if k[1] and k[1][0]]
+        if con_precio:
             copia = list(payload)
-            copia[3] = payload[i]
+            copia[3] = [con_precio, *payload[i][1:]]
             resultados += parse_js("data:" + json.dumps(copia) + ", sideChannel: {}")
     return resultados
 

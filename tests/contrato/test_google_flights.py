@@ -7,7 +7,7 @@ import pytest
 
 from viajes.dominio.errores import FuenteBloqueada
 from viajes.dominio.modelos import ConsultaVuelo
-from viajes.fuentes.google_flights import GoogleFlights, Respuesta, construir_query
+from viajes.fuentes.google_flights import GoogleFlights, Respuesta, construir_query, parsear
 
 FIXTURES = Path(__file__).parent.parent / "fixtures" / "google_flights"
 URL_OK = "https://www.google.com/travel/flights/search?tfs=abc&hl=es&curr=COP"
@@ -99,3 +99,11 @@ def test_pagina_real_sin_itinerarios_no_es_bloqueo():
 def test_construir_query_pasa_conexiones_permitidas_en_ambos_tramos():
     q = construir_query(CONSULTA.model_copy(update={"conexiones": ["MAD", "IST"]}))
     assert [list(t.connecting_airports) for t in q.flight_data] == [["MAD", "IST"], ["MAD", "IST"]]
+
+
+def test_ignora_itinerarios_sin_precio():
+    # respuesta real (CLO→NRT 26-mar/10-abr 2027): un itinerario de "otros" llega con precio []
+    html = gzip.decompress((FIXTURES / "itinerario_sin_precio.html.gz").read_bytes()).decode("utf-8")
+    vuelos = parsear(html)
+    assert len(vuelos) == 5
+    assert min(v.price for v in vuelos) == 8_303_160
