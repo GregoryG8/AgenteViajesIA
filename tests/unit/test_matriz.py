@@ -12,8 +12,7 @@ def solicitud(**cambios) -> SolicitudMatriz:
         destinos=["NRT"],
         fecha_desde=date(2027, 3, 1),
         fecha_hasta=date(2027, 3, 31),
-        dias_min=10,
-        dias_max=14,
+        duraciones=[10, 11, 12, 13, 14],
         max_consultas=60,
     )
     datos.update(cambios)
@@ -39,7 +38,7 @@ def vuelo(c: ConsultaVuelo, precio: int) -> Vuelo:
 
 def test_generar_pares_respeta_rango_y_duracion():
     pares = generar_pares(solicitud(fecha_desde=date(2027, 3, 1), fecha_hasta=date(2027, 3, 12),
-                                    dias_min=10, dias_max=11))
+                                    duraciones=[10, 11]))
     # el regreso nunca pasa de fecha_hasta
     assert pares == [
         (date(2027, 3, 1), date(2027, 3, 11)),
@@ -49,7 +48,7 @@ def test_generar_pares_respeta_rango_y_duracion():
 
 
 def test_seleccionar_pares_devuelve_todos_si_caben():
-    pares = generar_pares(solicitud(fecha_hasta=date(2027, 3, 12), dias_max=11))
+    pares = generar_pares(solicitud(fecha_hasta=date(2027, 3, 12), duraciones=[10, 11]))
     assert seleccionar_pares(pares, max_consultas=10) == pares
 
 
@@ -120,7 +119,13 @@ def test_top_muestra_una_opcion_por_combinacion_de_fechas():
         base = 10_000 + 10 * c.fecha_ida.day  # las variantes (+1, +2) son más baratas que el día siguiente
         return [vuelo(c, base), vuelo(c, base + 1), vuelo(c, base + 2)]
 
-    r = ejecutar_matriz(solicitud(dias_min=10, dias_max=10, max_consultas=500, top=5), buscar)
+    r = ejecutar_matriz(solicitud(duraciones=[10], max_consultas=500, top=5), buscar)
     combinaciones = [(v.fecha_ida, v.fecha_regreso) for v in r.top]
     assert len(set(combinaciones)) == 5
 
+
+def test_duraciones_sueltas_solo_generan_esas():
+    pares = generar_pares(solicitud(fecha_desde=date(2027, 11, 1), fecha_hasta=date(2028, 1, 10),
+                                    duraciones=[15, 20, 30]))
+    assert {(r - i).days for i, r in pares} == {15, 20, 30}
+    assert max(r for _, r in pares) <= date(2028, 1, 10)

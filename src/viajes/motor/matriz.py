@@ -29,7 +29,7 @@ def generar_pares(s: SolicitudMatriz) -> list[Par]:
     pares = []
     ida = s.fecha_desde
     while ida <= s.fecha_hasta:
-        for dias in range(s.dias_min, s.dias_max + 1):
+        for dias in s.duraciones:
             regreso = ida + timedelta(days=dias)
             if regreso <= s.fecha_hasta:
                 pares.append((ida, regreso))

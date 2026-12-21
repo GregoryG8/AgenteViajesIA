@@ -8,7 +8,8 @@ Agente de viajes personal (Python 3.12, `uv`, Windows). El diseño completo, las
 - Tests (sin internet; `tests/conftest.py` bloquea sockets): `uv run pytest`
 - Un test: `uv run pytest tests/unit/test_matriz.py::test_matriz_refina_alrededor_de_la_fecha_mas_barata -q`
 - Lint: `uv run ruff check src tests`
-- CLI: `uv run viajes matriz CLO NRT --desde 2027-03-01 --hasta 2027-03-31 --dias 10-14 --max-consultas 6 [--json] [--sin-cache] [--bodega 1] [--adultos 2]`
+- Perfil (obligatorio antes de buscar): `uv run viajes perfil --nacionalidad CO [--visa US]` → `data/perfil.json`
+- CLI: `uv run viajes matriz CLO NRT --desde 2027-11-01 --hasta 2028-01-10 --dias 15,20,30 --max-consultas 40 [--json] [--sin-cache] [--bodega 1] [--adultos 2] [--incluir-con-visa]`
   - Código de salida 3 = la fuente se bloqueó (se imprimen resultados parciales).
   - BD en `data/viajes.db` (o `VIAJES_DB`); HTML inesperado se guarda en `data/depuracion/`.
 
@@ -24,3 +25,4 @@ Agente de viajes personal (Python 3.12, `uv`, Windows). El diseño completo, las
 - Nunca pagar, reservar ni enviar formularios. Nunca guardar tarjetas; pasaporte solo cifrado.
 - En ida y vuelta, Google solo detalla los tramos de ida; `precio` es el total ida+vuelta y `regreso` queda vacío.
 - Fixtures de respuestas reales en `tests/fixtures/` (HTML comprimido `.gz`); los sintéticos se marcan como tales en el test.
+- Migración: `visas/evaluador.py` + `visas/reglas.toml` (curado, cada regla con `fuente` y `verificado_en`; un test lo exige) + `datos/aeropuertos.csv` (IATA→país). Tránsito con el mismo tiquete usa `transito`; stopover o tiquetes separados usan `entrada`.

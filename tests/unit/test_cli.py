@@ -1,5 +1,5 @@
 import json
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 
 import pytest
@@ -16,6 +16,7 @@ ARGS = ["matriz", "CLO", "NRT", "--desde", "2027-03-01", "--hasta", "2027-03-20"
 class FuenteFalsa:
     nombre = "google_flights"
     bloquear_en: int | None = None
+    via: str | None = None  # aeropuerto de escala; None = directo
 
     def __init__(self, **_):
         self.n = 0
@@ -25,17 +26,21 @@ class FuenteFalsa:
         if self.bloquear_en and self.n >= self.bloquear_en:
             raise FuenteBloqueada(self.nombre, "CAPTCHA (google.com/sorry)")
         salida = datetime.combine(c.fecha_ida, datetime.min.time())
+        puntos = [c.origen, *([self.via] if self.via else []), c.destino]
+        tramos = [Tramo(origen=a, destino=b, salida=salida, llegada=salida, duracion_min=750)
+                  for a, b in zip(puntos, puntos[1:], strict=False)]
         return [Vuelo(aerolineas=["Avianca"], precio=Decimal(5_000_000 + c.fecha_ida.day * 1000),
-                      moneda="COP", ida=[Tramo(origen=c.origen, destino=c.destino, salida=salida,
-                                               llegada=salida, duracion_min=1500)],
-                      escalas=1, duracion_min=1500, url_reserva="https://g.test", fuente=self.nombre,
+                      moneda="COP", ida=tramos, escalas=len(tramos) - 1, duracion_min=1500,
+                      url_reserva="https://g.test", fuente=self.nombre,
                       consultado_en=datetime(2026, 12, 21))]
 
 
 @pytest.fixture
 def entorno(tmp_path, monkeypatch):
     monkeypatch.setenv("VIAJES_DB", str(tmp_path / "v.db"))
+    (tmp_path / "perfil.json").write_text('{"nacionalidad": "CO", "visas": []}', encoding="utf-8")
     FuenteFalsa.bloquear_en = None
+    FuenteFalsa.via = None
     monkeypatch.setattr(cli, "GoogleFlights", FuenteFalsa)
     return CliRunner()
 
@@ -79,3 +84,45 @@ def test_tabla_muestra_precio_en_cop(entorno):
 def test_dias_invalido(entorno):
     r = entorno.invoke(cli.app, [*ARGS[:8], "diez", "--json"])
     assert r.exit_code != 0
+
+
+def test_excluye_escalas_que_requieren_visa(entorno):
+    FuenteFalsa.via = "MIA"
+    datos = json.loads(entorno.invoke(cli.app, [*ARGS, "--json"]).output)
+    assert datos["opciones"] == []
+    assert datos["descartados_por_visa"] > 0
+
+
+def test_incluir_con_visa_las_muestra_marcadas(entorno):
+    FuenteFalsa.via = "MIA"
+    datos = json.loads(entorno.invoke(cli.app, [*ARGS, "--json", "--incluir-con-visa"]).output)
+    assert datos["opciones"][0]["migracion"] == "requiere_visa"
+    assert any("US" in n for n in datos["opciones"][0]["notas_migracion"])
+
+
+def test_informa_requisito_del_destino(entorno):
+    datos = json.loads(entorno.invoke(cli.app, [*ARGS, "--json"]).output)
+    assert datos["destinos"]["NRT"]["estado"] == "requiere_visa"
+
+
+def test_dias_como_lista(entorno):
+    args = ["matriz", "CLO", "NRT", "--desde", "2027-11-01", "--hasta", "2028-01-10",
+            "--dias", "15,20,30", "--max-consultas", "200", "--pausa", "0", "--json", "--top", "50"]
+    datos = json.loads(entorno.invoke(cli.app, args).output)
+    duraciones = {(date.fromisoformat(o["regreso"]) - date.fromisoformat(o["ida"])).days
+                  for o in datos["opciones"]}
+    assert duraciones == {15, 20, 30}
+
+
+def test_sin_perfil_pide_configurarlo(entorno, tmp_path):
+    (tmp_path / "perfil.json").unlink()
+    r = entorno.invoke(cli.app, [*ARGS, "--json"])
+    assert r.exit_code == 2
+    assert "viajes perfil" in r.output
+
+
+def test_perfil_guarda_nacionalidad_y_visas(entorno, tmp_path):
+    r = entorno.invoke(cli.app, ["perfil", "--nacionalidad", "co", "--visa", "us"])
+    assert r.exit_code == 0, r.output
+    assert json.loads((tmp_path / "perfil.json").read_text(encoding="utf-8")) == {
+        "nacionalidad": "CO", "visas": ["US"]}

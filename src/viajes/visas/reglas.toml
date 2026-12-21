@@ -1,0 +1,112 @@
+# Reglas migratorias curadas a mano por nacionalidad → país (ISO alfa-2).
+# NO son oficiales. Verifica en la fuente antes de comprar; actualiza `verificado_en` al revisarlas.
+#
+# transito: conexión en el aeropuerto con el MISMO tiquete (sin salir de la zona internacional).
+# entrada:  entrar al país (stopover de días o tiquetes separados = hay que pasar migración).
+# Valores: libre | tramite (registro, e-Visa o eTA en línea) | requiere_visa | sin_dato
+# exime_con: visas o residencias del perfil que levantan el requisito.
+
+[CO.US]
+transito = "requiere_visa"
+entrada = "requiere_visa"
+exime_con = ["US"]
+nota = "EE. UU. no tiene tránsito sin visa: hace falta visa C-1 o una visa de EE. UU. vigente."
+fuente = "https://travel.state.gov/content/travel/en/us-visas/other-visa-categories/transit.html"
+verificado_en = 2026-12-21
+
+[CO.CA]
+transito = "requiere_visa"
+entrada = "requiere_visa"
+exime_con = ["CA"]
+nota = "Canadá exige visa de tránsito a colombianos; el eTA con visa de EE. UU. no está confirmado para Colombia."
+fuente = "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/transit.html"
+verificado_en = 2026-12-21
+
+[CO.JP]
+transito = "sin_dato"
+entrada = "requiere_visa"
+exime_con = []
+nota = "Japón recomienda a colombianos visa de turismo previa (nota 10 del MOFA); sin ella pueden negar la entrada."
+fuente = "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html"
+verificado_en = 2026-12-21
+
+[CO.MX]
+transito = "tramite"
+entrada = "tramite"
+exime_con = []
+nota = "Sin visa, pero con prerregistro electrónico del INM antes de volar. Confirma con la aerolínea si la conexión exige pasar migración."
+fuente = "https://www.inm.gob.mx/"
+verificado_en = 2026-12-21
+
+[CO.TR]
+transito = "libre"
+entrada = "tramite"
+exime_con = []
+nota = "Tránsito en Estambul sin visa (Colombia no está en la lista de visa de tránsito de 2024). Entrar exige e-Visa."
+fuente = "https://www.evisa.gov.tr/"
+verificado_en = 2026-12-21
+
+# Schengen: colombianos sin visa hasta 90 días; ETIAS (permiso en línea) podría exigirse en 2027.
+[CO.ES]
+transito = "libre"
+entrada = "libre"
+exime_con = []
+nota = "Schengen sin visa hasta 90 días. Revisa si ETIAS ya está vigente en la fecha del viaje."
+fuente = "https://travel-europe.europa.eu/etias_en"
+verificado_en = 2026-12-21
+
+[CO.FR]
+transito = "libre"
+entrada = "libre"
+exime_con = []
+nota = "Schengen sin visa hasta 90 días. Revisa si ETIAS ya está vigente en la fecha del viaje."
+fuente = "https://travel-europe.europa.eu/etias_en"
+verificado_en = 2026-12-21
+
+[CO.NL]
+transito = "libre"
+entrada = "libre"
+exime_con = []
+nota = "Schengen sin visa hasta 90 días. Revisa si ETIAS ya está vigente en la fecha del viaje."
+fuente = "https://travel-europe.europa.eu/etias_en"
+verificado_en = 2026-12-21
+
+[CO.DE]
+transito = "libre"
+entrada = "libre"
+exime_con = []
+nota = "Schengen sin visa hasta 90 días. Revisa si ETIAS ya está vigente en la fecha del viaje."
+fuente = "https://travel-europe.europa.eu/etias_en"
+verificado_en = 2026-12-21
+
+[CO.PT]
+transito = "libre"
+entrada = "libre"
+exime_con = []
+nota = "Schengen sin visa hasta 90 días. Revisa si ETIAS ya está vigente en la fecha del viaje."
+fuente = "https://travel-europe.europa.eu/etias_en"
+verificado_en = 2026-12-21
+
+[CO.IT]
+transito = "libre"
+entrada = "libre"
+exime_con = []
+nota = "Schengen sin visa hasta 90 días. Revisa si ETIAS ya está vigente en la fecha del viaje."
+fuente = "https://travel-europe.europa.eu/etias_en"
+verificado_en = 2026-12-21
+
+[CO.CH]
+transito = "libre"
+entrada = "libre"
+exime_con = []
+nota = "Schengen sin visa hasta 90 días. Revisa si ETIAS ya está vigente en la fecha del viaje."
+fuente = "https://travel-europe.europa.eu/etias_en"
+verificado_en = 2026-12-21
+
+[CO.FI]
+transito = "libre"
+entrada = "libre"
+exime_con = []
+nota = "Schengen sin visa hasta 90 días. Revisa si ETIAS ya está vigente en la fecha del viaje."
+fuente = "https://travel-europe.europa.eu/etias_en"
+verificado_en = 2026-12-21

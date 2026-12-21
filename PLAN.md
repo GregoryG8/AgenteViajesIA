@@ -185,11 +185,21 @@ Las mismas funciones se exponen como subcomandos de la CLI: el LLM es una capa o
 - [ ] `motor/matriz.py`: genera los pares (ida, regreso) con `dias_min..dias_max`. Si superan `max_consultas`: primero una rejilla gruesa (cada k días) y luego refina ±1–2 días alrededor de las 3 más baratas. Calcula el tiempo estimado antes de empezar.
 - [ ] `almacen/sqlite_repo.py`: `cache_consultas` y `historial_precios`, con migración 001.
 - [ ] Bandera global `--json` (salida estable para OpenClaw y Lambda).
-- [ ] `cli/main.py`: `viajes matriz CLO NRT --desde 2027-03-01 --hasta 2027-03-31 --dias 10-14 [--adultos 2] [--bodega 1] [--max-consultas 40] [--sin-cache]`. Muestra una barra de progreso Rich y una tabla con el top 5 (fechas, precio COP, aerolíneas, escalas, duración y enlace).
+- [ ] `cli/main.py`: `viajes matriz CLO NRT --desde 2027-11-01 --hasta 2028-01-10 --dias 15,20,30 [--adultos 2] [--bodega 1] [--max-consultas 40] [--sin-cache]`. Muestra una barra de progreso Rich y una tabla con el top 5 (fechas, precio COP, aerolíneas, escalas, duración y enlace).
 - [ ] Fixtures: guardar 3–4 HTML reales de Google Flights (resultados normales, sin resultados, página de consentimiento).
 
 **Terminado cuando:** (1) el comando real imprime el top 5 y avisa el tiempo estimado; (2) repetirlo dentro del TTL hace **0 peticiones de red** (la CLI lo indica); (3) un bloqueo simulado para limpio, con mensaje y resultados parciales; (4) `uv run pytest` pasa **sin internet**.
 **Cómo probarlo:** `uv run pytest`. Una ejecución real pequeña (`--max-consultas 6`) seguida de una segunda ejecución inmediata para ver el caché. Para el bloqueo, un test con un fixture de consentimiento.
+
+### Fase 1b (hecha): viabilidad migratoria según tu pasaporte
+Caso real: pasaporte colombiano sin visas de EE. UU. ni de Canadá. La primera prueba real (CLO→NRT) devolvió sobre todo rutas vía MIA, ORD, DFW o SFO, imposibles sin visa: EE. UU. no tiene tránsito sin visa.
+- [x] `viajes perfil --nacionalidad CO [--visa US ...]` → `data/perfil.json` (sin número de pasaporte; ignorado por git). La CLI no busca sin perfil.
+- [x] `visas/reglas.toml`: reglas curadas por nacionalidad → país, con `transito`, `entrada`, `exime_con`, `fuente` y `verificado_en`. No son oficiales. Por ahora: US, CA, JP, MX, TR y países Schengen hub.
+- [x] `datos/aeropuertos.csv` (OurAirports, dominio público): IATA → país.
+- [x] `visas/evaluador.py`: el peor estado de las escalas manda (`requiere_visa` > `sin_dato` > `tramite` > `libre`). Se ignoran las conexiones en el país de origen o de destino.
+- [x] La matriz **descarta** las opciones con `requiere_visa` antes de rankear (`--incluir-con-visa` las muestra marcadas) y avisa del requisito del destino (Japón: visa de turismo).
+- [x] `--dias 15,20,30` (duraciones sueltas o rangos).
+- Pendiente: las escalas del **regreso** no se conocen (Google solo detalla la ida). Ampliar las reglas: PA, GB, AE, QA, KR, CN, BR, PE, SV, DO.
 
 ### Fase 2: aeropuertos alternativos + comparador multifuente + SerpApi de respaldo
 - [ ] `datos/aeropuertos.csv` (subconjunto de OurAirports) y grupos de ciudad (TYO = NRT, HND; OSA = KIX, ITM).
@@ -199,6 +209,7 @@ Las mismas funciones se exponen como subcomandos de la CLI: el LLM es una capa o
 - [ ] `viajes historial CLO NRT`.
 
 **Terminado cuando:** `viajes matriz CLO,BOG,MDE TYO,OSA …` respeta `max_consultas` y la tabla muestra el aeropuerto de cada opción. Con Google Flights "bloqueada" (simulado) usa SerpApi y lo indica.
+- [ ] **Pedirle a Google que evite escalas imposibles.** Si Google llena sus ~8 resultados con rutas vía EE. UU., las opciones viables nunca llegan al filtro. `FlightQuery` tiene `connecting_airports` (campo 15 del protobuf). Paso 0: verificar con 1–2 consultas si es una lista de permitidos o de excluidos. Después, derivar la lista desde `reglas.toml`. Plan B: consultas dirigidas por hub (CLO→PTY/MAD/IST/MEX→NRT) o por aerolínea (`airlines`).
 - [ ] `fuentes/google_navegador.py`: `FetchIntegration` con Playwright, en modo visible y con perfil persistente en `data/navegador/`. Va detrás de `FuenteProtegida` y se detiene si ve un CAPTCHA o una URL `/sorry/`. Un solo navegador, que se cierra al terminar.
 - [ ] `fuentes/travelpayouts.py` (`FuenteCalendario`). La matriz pide primero los precios indicativos y confirma con `FuenteVuelos` **solo** las `max_consultas` combinaciones más baratas. Sin calendario, se usa la rejilla + refinado de la Fase 1.
 
@@ -215,6 +226,7 @@ Las mismas funciones se exponen como subcomandos de la CLI: el LLM es una capa o
 
 ### Fase 3: estrategias para abaratar
 - [ ] `motor/estrategias.py`: ida y vuelta vs. dos sencillos, open-jaw (llegar a NRT y salir de KIX) y stopover (hub elegido + N días, como dos o tres tramos).
+- [ ] **Stopover de hasta 3 días** (preferencia del usuario): dos o tres tramos sencillos con estancia de 1–3 días en el hub. Un stopover o tiquetes separados = **entrar al país**, así que se evalúa con `entrada` de `reglas.toml`, no con `transito`. Por ejemplo, Turquía pide e-Visa, México prerregistro, Schengen nada (¿ETIAS en 2027?) y EE. UU. o Canadá están descartados.
 - [ ] Autotransbordo: tiquetes separados por un hub (CLO→MEX, MEX→NRT). La conexión mínima es configurable (por defecto 4 h, 6 h si hay que recoger la maleta). **Cada opción lleva advertencias fijas**: si pierdes la conexión la otra aerolínea no responde; debes recoger y volver a facturar la maleta; pueden pedirte visa del país del hub (enlaza con la Fase 4).
 - [ ] Se marcan las opciones `autotransbordo=True` que vienen de Google.
 - [ ] `viajes estrategias CLO NRT 2027-03-05 2027-03-18 [--hub MEX,MAD]`.
@@ -226,7 +238,8 @@ Las mismas funciones se exponen como subcomandos de la CLI: el LLM es una capa o
 - [ ] `almacen/cifrado.py` (Fernet + keyring) y `viajes perfil configurar` (pasaporte cifrado, visas vigentes como la de EE. UU. o Schengen, que cambian las exenciones).
 - [ ] `visas/travelbuddy.py`: `POST /v2/visa/check`, caché de 30 días y cuota de 120/mes. Maneja `"error": true` con HTTP 200, y los códigos 401, 403, 429 y 422.
 - [ ] `visas/transito.yaml`: reglas curadas por país de escala (p. ej. EE. UU. no tiene tránsito sin visa), cada una con `fuente_url` y `verificado_en`. La CLI avisa cuando una regla tiene más de 6 meses.
-- [ ] `visas/evaluador.py`: con las escalas de una OpcionViaje → `RequisitoVisa[]` y excepciones según las visas del perfil.
+- [ ] **Gestión de documentos para la visa** (de turismo del destino o de tránsito si aplica; p. ej. Japón para colombianos): checklist por país con documentos, tiempos, costos y enlace oficial. Borradores prellenados con los datos del perfil (cifrados) y del itinerario elegido. El agente **prepara**; tú revisas y envías.
+- [ ] `visas/evaluador.py` (base hecha en la Fase 1b): con las escalas de una OpcionViaje → `RequisitoVisa[]` y excepciones según las visas del perfil.
 
 **Terminado cuando:** `viajes visa JP --escalas MEX,LAX` muestra el destino y cada tránsito con su enlace oficial y el aviso "información no oficial, verifica en la embajada".
 **Cómo probarlo:** fixtures JSON de Travel Buddy (normal, error de pareja, 429) y tests del evaluador con el YAML.

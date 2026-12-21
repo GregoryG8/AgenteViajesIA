@@ -42,6 +42,8 @@ class Vuelo(BaseModel):
     fuente: str
     consultado_en: datetime
     autotransbordo: bool = False
+    migracion: str | None = None  # libre | tramite | sin_dato | requiere_visa (lo pone el evaluador)
+    notas_migracion: list[str] = []
 
     @property
     def fecha_ida(self) -> date:
@@ -70,13 +72,19 @@ class ConsultaVuelo(BaseModel):
     max_escalas: int | None = None
 
 
+class Perfil(BaseModel):
+    """Lo mínimo para decidir rutas: nacionalidad y visas vigentes (ISO alfa-2). Sin número de pasaporte."""
+
+    nacionalidad: str = Field(min_length=2, max_length=2)
+    visas: list[str] = []
+
+
 class SolicitudMatriz(BaseModel):
     origenes: list[str] = Field(min_length=1)
     destinos: list[str] = Field(min_length=1)
     fecha_desde: date
     fecha_hasta: date
-    dias_min: int = Field(ge=1)
-    dias_max: int = Field(ge=1)
+    duraciones: list[int] = Field(min_length=1)  # días de viaje a probar, ej. [15, 20, 30]
     max_consultas: int = Field(60, ge=1)
     top: int = Field(5, ge=1)
     adultos: int = Field(1, ge=1, le=9)
@@ -88,8 +96,9 @@ class SolicitudMatriz(BaseModel):
     def _rangos(self):
         if self.fecha_hasta < self.fecha_desde:
             raise ValueError("fecha_hasta es anterior a fecha_desde")
-        if self.dias_max < self.dias_min:
-            raise ValueError("dias_max es menor que dias_min")
+        if any(d < 1 for d in self.duraciones):
+            raise ValueError("las duraciones deben ser de al menos 1 día")
+        self.duraciones = sorted(set(self.duraciones))
         return self
 
     def consulta(self, origen: str, destino: str, ida: date, regreso: date) -> ConsultaVuelo:

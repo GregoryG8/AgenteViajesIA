@@ -1,0 +1,3245 @@
+iata,pais,ciudad,nombre
+WKK,US,Aleknagik,Aleknagik / New Airport
+BBQ,AG,Codrington,Burton-Nibbs International Airport
+HIR,SB,Honiara,Honiara International Airport
+MUA,SB,Munda,Munda Airport
+INU,NR,Yaren,Nauru International Airport
+WSI,AU,Sydney,Western Sydney International (Nancy-Bird Walton) Airport
+AXF,CN,Bayanhot,Alxa Left Banner Bayanhot Airport
+VMU,PG,Baimuru,Baimuru Airport
+BUA,PG,Buka Island,Buka Airport
+OPU,PG,Balimo,Balimo Airport
+CMU,PG,Kundiawa,Chimbu Airport
+DAU,PG,Daru,Daru Airport
+GKA,PG,Goronka,Goroka Airport
+GUR,PG,Gurney,Gurney Airport
+PNP,PG,Popondetta,Girua Airport
+HKN,PG,Kimbe,Hoskins Airport
+KMA,PG,Kerema,Kerema Airport
+KVG,PG,Kavieng,Kavieng Airport
+MAG,PG,Madang,Madang Airport
+HGU,PG,Mount Hagen,Mount Hagen Kagamuga Airport
+MDU,PG,Mendi,Mendi Airport
+MAS,PG,Manus Island,Momote Airport
+LAE,PG,Lae,Nadzab Tomodachi International Airport
+POM,PG,Port Moresby,Port Moresby Jacksons International Airport
+RAB,PG,Kokopo,Tokua Airport
+VAI,PG,Vanimo,Vanimo Airport
+WBM,PG,Wapenamanda,Wapenamanda Airport
+WWK,PG,Wewak,Wewak International Airport
+JEG,GL,Aasiaat,Aasiaat Airport
+CNP,GL,Neerlerit Inaat,Neerlerit Inaat Airport
+GOH,GL,Nuuk,Nuuk International Airport
+JAV,GL,Ilulissat,Ilulissat Airport
+KUS,GL,Kulusuk,Kulusuk Airport
+NAQ,GL,Qaanaaq,Qaanaaq Airport
+SFJ,GL,Kangerlussuaq,Kangerlussuaq International Airport
+JHS,GL,Sisimiut,Sisimiut Airport
+AEY,IS,Akureyri,Akureyri International Airport
+EGS,IS,Egilsstaðir,Egilsstaðir Airport
+GRY,IS,Grímsey/Sandvík,Grímsey Airport
+HFN,IS,Höfn,Hornafjörður Airport
+IFJ,IS,Ísafjörður,Ísafjörður Airport
+KEF,IS,Reykjavík,Keflavik International Airport
+RKV,IS,Reykjavík,Reykjavík Domestic Airport
+VPN,IS,Vopnafjörður,Vopnafjörður Airport
+PRN,XK,Prishtina,Priština Adem Jashari International Airport
+VDC,BR,Vitória da Conquista,Glauber de Andrade Rocha Airport
+CUK,BZ,Caye Caulker,Caye Caulker Airport
+CYC,BZ,Caye Chapel,Caye Chapel Airport
+CZH,BZ,Corozal,Corozal Airport
+DGA,BZ,Dangriga,Dangriga Airport
+SPR,BZ,San Pedro,John Greif II Airport
+TZA,BZ,Belize City,Sir Barry Bowen Municipal Airport
+YAA,CA,Anahim Lake,Anahim Lake Airport
+XQU,CA,Qualicum Beach,Qualicum Beach Airport
+ZEL,CA,Bella Bella,Bella Bella (Campbell Island) Airport
+BZX,CN,Bazhong,Bazhong Enyang Airport
+HSC,CN,Shaoguan,Shaoguan Danxia Airport
+JGS,CN,Ji'an,Jinggangshan Airport
+JNH,CN,"Xiuzhou, Hangzhou",Jiaxing Nanhu Airport
+DDR,CN,Xigazê (Dingri),Shigatse Tingri Airport
+HQL,CN,Tashikuergan,Tashikuergan Hongqilafu Airport
+LSG,CN,Leshan (Wutongqiao),Leshan Airport
+HET,CN,Hohhot,Hohhot Shengle International Airport
+ZAT,CN,Zhaotong,Zhaotong Zhaoyang Airport
+BFY,CN,Bengbu,Bengbu Tenghu Airport
+YAG,CA,Fort Frances,Fort Frances Municipal Airport
+YAM,CA,Sault Ste Marie,Sault Ste Marie Airport
+XKS,CA,Kasabonika,Kasabonika Airport
+YAY,CA,St. Anthony,St. Anthony Airport
+YAZ,CA,Tofino,Tofino / Long Beach Airport
+YBC,CA,Baie-Comeau,Baie-Comeau Airport
+QBC,CA,Bella Coola,Bella Coola Airport
+YBY,CA,Bonnyville,Bonnyville Airport
+YBG,CA,Saguenay,Saguenay-Bagotville Airport
+YBK,CA,Baker Lake,Baker Lake Airport
+YBL,CA,Campbell River,Campbell River Airport
+YBR,CA,Brandon,Brandon Municipal Airport
+YBX,CA,Blanc-Sablon,Lourdes-de-Blanc-Sablon Airport
+YCB,CA,Cambridge Bay,Cambridge Bay Airport
+YCD,CA,Nanaimo,Nanaimo Airport
+YCG,CA,Castlegar,Castlegar/West Kootenay Regional Airport
+YDA,CA,Dawson City,Dawson City Airport
+YDF,CA,Deer Lake,Deer Lake Airport
+YDN,CA,Dauphin,Dauphin Barker Airport
+YEG,CA,Edmonton,Edmonton International Airport
+YEV,CA,Inuvik,Inuvik Mike Zubko Airport
+YFB,CA,Iqaluit,Iqaluit Airport
+YFC,CA,Fredericton,Fredericton International Airport
+YFS,CA,Fort Simpson,Fort Simpson Airport
+YGL,CA,La Grande Rivière,La Grande Rivière Airport
+YGP,CA,Gaspé,Michel-Pouliot Gaspé Airport
+YGR,CA,Les Îles-de-la-Madeleine,Îles-de-la-Madeleine Airport
+YGV,CA,Havre-Saint-Pierre,Havre-Saint-Pierre Airport
+YGW,CA,Kuujjuarapik,Kuujjuarapik Airport
+YHM,CA,Hamilton,John C. Munro Hamilton International Airport
+YHU,CA,Montréal,Montréal / Saint-Hubert Metropolitan Airport
+YHY,CA,Hay River,Hay River / Merlyn Carter Airport
+YHZ,CA,Halifax,Halifax / Stanfield International Airport
+YIF,CA,St-Augustin,St Augustin Airport
+YIV,CA,Island Lake,Island Lake Airport
+YKA,CA,Kamloops,Kamloops John Moose Fulton Field Regional Airport
+YKF,CA,Breslau,Region of Waterloo International Airport
+YKL,CA,Schefferville,Schefferville Airport
+YLL,CA,Lloydminster,Lloydminster Airport
+YLK,CA,Barrie,Barrie-Lake Simcoe Regional Airport
+YLW,CA,Kelowna,Kelowna International Airport
+YMM,CA,Fort McMurray,Fort McMurray International Airport
+YMO,CA,Moosonee,Moosonee Airport
+YMT,CA,Chibougamau,Chapais Airport
+YMX,CA,Montréal,Montreal Mirabel International Airport
+YNA,CA,Natashquan,Natashquan Airport
+YND,CA,Gatineau,Ottawa / Gatineau Airport
+YNL,CA,Points North Landing,Points North Landing Airport
+YOJ,CA,High Level,High Level Airport
+YOW,CA,Ottawa,Ottawa Macdonald-Cartier International Airport
+YPA,CA,Prince Albert,Prince Albert Glass Field
+YPE,CA,Peace River,Peace River Airport
+YPL,CA,Pickle Lake,Pickle Lake Airport
+YPN,CA,Port-Menier,Port-Menier Airport
+YPQ,CA,Peterborough,Peterborough Regional Airport
+YPR,CA,Prince Rupert,Prince Rupert Airport
+YPW,CA,Powell River,Powell River Airport
+YPX,CA,Puvirnituq,Puvirnituq Airport
+YPY,CA,Fort Chipewyan,Fort Chipewyan Airport
+YPZ,CA,Burns Lake,Burns Lake Airport
+YQA,CA,Gravenhurst,Muskoka Airport
+YQB,CA,Quebec,Quebec Jean Lesage International Airport
+YQD,CA,The Pas,The Pas Airport
+YQG,CA,Windsor,Windsor International Airport
+YQH,CA,Watson Lake,Watson Lake Airport
+YQK,CA,Kenora,Kenora Airport
+YQL,CA,Lethbridge,Lethbridge County Airport
+YQM,CA,Moncton,Greater Moncton Roméo LeBlanc International Airport
+YQN,CA,Nakina,Nakina Airport
+YQQ,CA,Comox,Comox Valley International Airport / CFB Comox
+YQR,CA,Regina,Regina International Airport
+YQT,CA,Thunder Bay,Thunder Bay International Airport
+YQU,CA,Grande Prairie,Grande Prairie Airport
+YQX,CA,Gander,Gander International Airport
+YQY,CA,Sydney,Sydney / J.A. Douglas McCurdy Airport
+YQZ,CA,Quesnel,Quesnel Airport
+YRB,CA,Resolute Bay,Resolute Bay Airport
+YRJ,CA,Roberval,Roberval Airport
+YRL,CA,Red Lake,Red Lake Airport
+YRT,CA,Rankin Inlet,Rankin Inlet Airport
+YSB,CA,Sudbury,Sudbury Airport
+YSF,CA,Stony Rapids,Stony Rapids Airport
+YSJ,CA,Saint John,Saint John Airport
+YSM,CA,Fort Smith,Fort Smith Airport
+YCM,CA,Niagara-on-the-Lake,Niagara District Airport
+YTH,CA,Thompson,Thompson Airport
+YTS,CA,Timmins,Timmins/Victor M. Power
+YTZ,CA,Toronto,Billy Bishop Toronto City Airport
+YUL,CA,Montréal,Montreal / Pierre Elliott Trudeau International Airport
+YUX,CA,Sanirajak,Hall Beach Airport
+YUY,CA,Rouyn-Noranda,Rouyn Noranda Airport
+YVB,CA,Bonaventure,Bonaventure Airport
+YVC,CA,La Ronge,La Ronge Airport
+YVO,CA,Val-d'Or,Val-d'Or Airport
+YVP,CA,Kuujjuaq,Kuujjuaq Airport
+YVQ,CA,Norman Wells,Norman Wells Airport
+YVR,CA,Vancouver,Vancouver International Airport
+YVV,CA,Wiarton,Wiarton Airport
+YWG,CA,Winnipeg,Winnipeg / James Armstrong Richardson International Airport
+YWK,CA,Wabush,Wabush Airport
+YWL,CA,Williams Lake,Williams Lake Airport
+YXC,CA,Cranbrook,Cranbrook/Canadian Rockies International Airport
+YXE,CA,Saskatoon,Saskatoon John G. Diefenbaker International Airport
+YXH,CA,Medicine Hat,Medicine Hat Regional Airport
+YXJ,CA,Fort Saint John,Fort St John / North Peace Regional Airport
+YXL,CA,Sioux Lookout,Sioux Lookout Airport
+YXS,CA,Prince George,Prince George (International) Airport
+YXT,CA,Terrace,Northwest Regional Airport Terrace-Kitimat
+YXU,CA,London,London International Airport
+YXX,CA,Abbotsford,Abbotsford International Airport
+YXY,CA,Whitehorse,Whitehorse / Erik Nielsen International Airport
+YYB,CA,North Bay,North Bay Jack Garland Airport
+YYC,CA,Calgary,Calgary International Airport
+YYD,CA,Smithers,Smithers Airport
+YYE,CA,Fort Nelson,Fort Nelson Airport
+YYF,CA,Penticton,Penticton Regional Airport
+YYG,CA,Charlottetown,Charlottetown Airport
+YYJ,CA,Victoria,Victoria International Airport
+YYL,CA,Lynn Lake,Lynn Lake Airport
+YYQ,CA,Churchill,Churchill Airport
+YYR,CA,Goose Bay,Goose Bay Airport
+YYT,CA,St. John's,St. John's International Airport
+YYY,CA,Mont-Joli,Mont Joli Airport
+YYZ,CA,Toronto,Toronto Pearson International Airport
+YZF,CA,Yellowknife,Yellowknife International Airport
+YZP,CA,Sandspit,Sandspit Airport
+YZS,CA,Coral Harbour,Coral Harbour Airport
+YZT,CA,Port Hardy,Port Hardy Airport
+YZU,CA,Whitecourt,Whitecourt Airport
+YZV,CA,Sept-Îles,Sept-Îles Airport
+ZBF,CA,South Tetagouche,Bathurst Airport
+ZMT,CA,Masset,Masset Airport
+ZSJ,CA,Sandy Lake,Sandy Lake Airport
+BJA,DZ,Béjaïa,Soummam–Abane Ramdane Airport
+ALG,DZ,Algiers,Houari Boumediene Airport
+DJG,DZ,Djanet,Tiska Djanet Airport
+VVZ,DZ,Illizi,Illizi Takhamalt Airport
+QSF,DZ,Sétif,Ain Arnat Airport
+TMR,DZ,Tamanrasset,Aguenar – Hadj Bey Akhamok Airport
+GJL,DZ,Tahir,Jijel Ferhat Abbas Airport
+MZW,DZ,Mecheria,Mecheria Airport
+AAE,DZ,Annaba,Annaba Rabah Bitat Airport
+CZL,DZ,Constantine,Mohamed Boudiaf International Airport
+TEE,DZ,Tébessi,Cheikh Larbi Tébessi Airport
+BLJ,DZ,Batna,Batna Mostefa Ben Boulaid Airport
+TIN,DZ,Tindouf,Tindouf Airport
+CFK,DZ,Chlef,Chlef Aboubakr Belkaid International Airport
+TLM,DZ,Zenata,Zenata – Messali El Hadj Airport
+ORN,DZ,Es-Sénia,Oran Es-Sénia (Ahmed Ben Bella) International Airport
+CBH,DZ,Béchar,Béchar Boudghene Ben Ali Lotfi Airport
+BMW,DZ,Bordj Badji Mokhtar,Bordj Badji Mokhtar Airport
+AZR,DZ,Adrar,Touat-Cheikh Sidi Mohamed Belkebir Airport
+BSK,DZ,Biskra,Biskra - Mohamed Khider Airport
+ELG,DZ,El Menia,El Golea Airport
+GHA,DZ,El Atteuf,Noumérat - Moufdi Zakaria Airport
+HME,DZ,Hassi Messaoud,Hassi Messaoud-Oued Irara Krim Belkacem Airport
+INZ,DZ,In Salah,In Salah Airport
+TGR,DZ,Touggourt,Touggourt Sidi Madhi Airport
+LOO,DZ,Laghouat,Laghouat - Molay Ahmed Medeghri Airport
+ELU,DZ,Guemar,Guemar Airport - مطار قمار بالوادي
+TMX,DZ,Timimoun,Timimoun Airport
+OGX,DZ,Ouargla,Ain Beida Airport
+IAM,DZ,In Aménas,Zarzaitine - In Aménas Airport
+COO,BJ,Cotonou,Cotonou Cadjehoun International Airport
+OUA,BF,Ouagadougou,Ouagadougou Thomas Sankara International Airport
+BOY,BF,Bobo Dioulasso,Bobo Dioulasso Airport
+ACC,GH,Accra,Kotoka International Airport
+TML,GH,Tamale,Yakubu Tali International Airport
+KMS,GH,Kumasi,Prempeh I International Airport
+NYI,GH,Sunyani,Sunyani Airport
+TKD,GH,Sekondi-Takoradi,Takoradi Airport
+ABJ,CI,Abidjan,Félix-Houphouët-Boigny International Airport
+BYK,CI,Bouaké,Bouaké Airport
+HGO,CI,Korhogo,Korhogo Airport
+SPY,CI,,San Pedro Airport
+DKA,NG,Katsina,Umaru Musa Yar'adua Airport
+ABV,NG,Abuja,Nnamdi Azikiwe International Airport
+QUO,NG,Uyo,Akwa Ibom International Airport
+AKR,NG,Akure,Akure Airport
+ABB,NG,Asaba,Asaba International Airport
+BCU,NG,Bauchi,Sir Abubakar Tafawa Balewa Bauchi State International Airport
+BNI,NG,Benin,Benin Airport
+CBQ,NG,Calabar,Margaret Ekpo International Airport
+ENU,NG,Enegu,Akanu Ibiam International Airport
+GMO,NG,Gombe,Gombe Lawanti International Airport
+IBA,NG,Ibadan,Ibadan Airport
+ILR,NG,Ilorin/Ogbomosho,General Tunde Idiagbon International Airport
+QOW,NG,Owerri,Sam Mbakwe International Cargo Airport
+JOS,NG,Jos,Yakubu Gowon Airport
+KAD,NG,Kaduna,Kaduna International Airport
+KAN,NG,Kano,Mallam Aminu Kano International Airport
+MIU,NG,Maiduguri,Maiduguri International Airport
+MDI,NG,Makurdi,Makurdi Airport
+LOS,NG,Lagos,Murtala Muhammed International Airport
+PHC,NG,Port Harcourt,Port Harcourt International Airport
+SKO,NG,Sokoto,Sadiq Abubakar III International Airport
+QRW,NG,Okpe,Warri Airport
+YOL,NG,Yola,Yola Airport
+NIM,NE,Niamey,Diori Hamani International Airport
+ZND,NE,Zinder,Zinder Airport
+TBJ,TN,Tabarka,Tabarka-Aïn Draham International Airport
+MIR,TN,Monastir,Monastir Habib Bourguiba International Airport
+NBE,TN,Enfidha,Enfidha - Hammamet International Airport
+TUN,TN,Tunis,Tunis Carthage International Airport
+DJE,TN,Mellita,Djerba Zarzis International Airport
+SFA,TN,Sfax,Sfax Thyna International Airport
+TOE,TN,Tozeur,Tozeur Nefta International Airport
+LFW,TG,Lomé,Lomé–Tokoin International Airport
+ANR,BE,Antwerp,Antwerp International Airport (Deurne)
+BRU,BE,Zaventem,Brussels Airport
+CRL,BE,Charleroi,Brussels South Charleroi Airport
+LGG,BE,Grâce-Hollogne,Liège Airport
+OST,BE,Oostende,Ostend-Bruges International Airport
+HDF,DE,Zirchow,Heringsdorf Airport
+BER,DE,Berlin,Berlin Brandenburg Airport
+DRS,DE,Dresden,Dresden Airport
+ERF,DE,Erfurt,Erfurt-Weimar Airport
+FRA,DE,Frankfurt am Main,Frankfurt Main Airport
+FMO,DE,Greven,Münster Osnabrück Airport
+HAM,DE,Hamburg,Hamburg Helmut Schmidt Airport
+CGN,DE,Köln (Cologne),Cologne Bonn Airport
+DUS,DE,Düsseldorf,Düsseldorf Airport
+MUC,DE,Munich,Munich Airport
+NUE,DE,Nuremberg,Nuremberg Airport
+LEJ,DE,Schkeuditz,Leipzig/Halle Airport
+SCN,DE,Saarbrücken,Saarbrücken Airport
+STR,DE,Stuttgart,Stuttgart Airport
+HAJ,DE,Hannover,Hannover Airport
+BRE,DE,Bremen,Bremen Airport
+HHN,DE,Frankfurt am Main (Lautzenhausen),Frankfurt-Hahn Airport
+MHG,DE,Mannheim,Mannheim-City Airport
+LBC,DE,Lübeck,Lübeck Blankensee Airport
+FMM,DE,Memmingen,Memmingen Allgau Airport
+PAD,DE,Büren,Paderborn Lippstadt Airport
+NRN,DE,Weeze,Weeze (Niederrhein) Airport
+DTM,DE,Dortmund,Dortmund Airport
+FDH,DE,Friedrichshafen,Bodensee Airport Friedrichshafen
+FKB,DE,Rheinmünster,Karlsruhe Baden-Baden Airport
+KSF,DE,Calden,Kassel Airport
+GWT,DE,Sylt,Westerland Sylt Airport
+KDL,EE,Kärdla,Kärdla Airport
+URE,EE,Kuressaare,Kuressaare Airport
+EPU,EE,Pärnu,Pärnu Airport
+TLL,EE,Tallinn,Lennart Meri Tallinn Airport
+TAY,EE,Tartu,Tartu Airport
+ENF,FI,Enontekio,Enontekio Airport
+HEL,FI,Helsinki (Vantaa),Helsinki Vantaa Airport
+IVL,FI,Ivalo,Ivalo Airport
+JOE,FI,Joensuu,Joensuu Airport
+JYV,FI,Jyväskylän Maalaiskunta,Jyväskylä Airport
+KEM,FI,Kemi / Tornio,Kemi-Tornio Airport
+KAJ,FI,Kajaani,Kajaani Airport
+KOK,FI,Kokkola / Kruunupyy,Kokkola-Pietarsaari Airport
+KAO,FI,Kuusamo,Kuusamo Airport
+KTT,FI,Kittilä,Kittilä International Airport
+KUO,FI,Kuopio / Siilinjärvi,Kuopio Airport
+LPP,FI,Lappeenranta,Lappeenranta Airport
+MHQ,FI,Mariehamn,Mariehamn Airport
+OUL,FI,Oulu / Oulunsalo,Oulu Airport
+POR,FI,Pori,Pori Airport
+RVN,FI,Rovaniemi,Rovaniemi Airport
+SVL,FI,Savonlinna,Savonlinna Airport
+TMP,FI,Tampere / Pirkkala,Tampere-Pirkkala Airport
+TKU,FI,Turku,Turku Airport
+VAA,FI,Vaasa,Vaasa Airport
+BFS,GB,Belfast,Belfast International Airport
+BHD,GB,Belfast,George Best Belfast City Airport
+LDY,GB,"Derry, Derry and Strabane",City of Derry Airport
+BHX,GB,"Birmingham, West Midlands",Birmingham Airport
+MAN,GB,"Manchester, Greater Manchester",Manchester Airport
+CAL,GB,Campbeltown,Campbeltown Airport
+EOI,GB,Eday,Eday Airport
+CWL,GB,Cardiff,Cardiff International Airport
+BRS,GB,Bristol,Bristol Airport
+LPL,GB,Liverpool,Liverpool John Lennon Airport
+LTN,GB,"Luton, Luton",London Luton Airport
+BOH,GB,Bournemouth,Bournemouth Airport
+SOU,GB,Southampton,Southampton Airport
+NQY,GB,"Newquay, Cornwall",Cornwall Airport Newquay
+ACI,GG,Saint Anne,Alderney Airport
+GCI,GG,Saint Peter Port,Guernsey Airport
+JER,JE,St. Peter,Jersey Airport
+LGW,GB,London,London Gatwick Airport
+LCY,GB,London,London City Airport
+LHR,GB,London,London Heathrow Airport
+SEN,GB,"Southend-on-Sea, Essex",London Southend Airport
+HUY,GB,"Grimsby, Lincolnshire",Humberside Airport
+LBA,GB,"Leeds, West Yorkshire",Leeds Bradford Airport
+IOM,IM,"Castletown, Rushen",Isle of Man Airport
+NCL,GB,"Newcastle upon Tyne, Tyne and Wear",Newcastle International Airport
+MME,GB,"Darlington, Durham",Teesside International Airport
+EMA,GB,"Nottingham, Leicestershire",East Midlands Airport
+KOI,GB,"Kirkwall, Orkney Islands",Kirkwall Airport
+LSI,GB,"Lerwick, Shetland",Sumburgh Airport
+WIC,GB,Wick,Wick John O'Groats Airport
+ABZ,GB,Aberdeen,Aberdeen International Airport
+INV,GB,"Inverness, Highland",Inverness Airport
+GLA,GB,Glasgow,Glasgow Airport
+EDI,GB,"Ingliston, Edinburgh",Edinburgh Airport
+ILY,GB,"Isle of Islay, Argyll and Bute",Islay Airport
+PIK,GB,"Prestwick, South Ayrshire",Glasgow Prestwick Airport
+BEB,GB,"Balivanich, Eilean Siar",Benbecula Airport
+DND,GB,Dundee,Dundee Airport
+SYY,GB,"Stornoway, Western Isles",Stornoway Airport
+BRR,GB,"Eoligarry, Eilean Siar",Barra Airport
+TRE,GB,"Balemartine, Argyll and Bute",Tiree Airport
+NWI,GB,"Norwich, Norfolk",Norwich Airport
+STN,GB,"London, Essex",London Stansted Airport
+EXT,GB,"Exeter, Devon",Exeter International Airport
+MPN,FK,Mount Pleasant,Mount Pleasant Airport / RAF Mount Pleasant
+AMS,NL,Amsterdam,Amsterdam Airport Schiphol
+MST,NL,Maastricht,Maastricht Aachen Airport
+EIN,NL,Eindhoven,Eindhoven Airport
+GRQ,NL,Groningen,Groningen Airport Eelde
+RTM,NL,Rotterdam,Rotterdam The Hague Airport
+ORK,IE,Cork,Cork International Airport
+CFN,IE,Donegal,Donegal Airport
+DUB,IE,Dublin,Dublin Airport
+NOC,IE,Charlestown,Ireland West Airport Knock
+KIR,IE,Farranfore,Kerry Airport
+SNN,IE,Shannon,Shannon Airport
+AAR,DK,Aarhus,Aarhus Airport
+BLL,DK,Billund,Billund Airport
+CPH,DK,Copenhagen,Copenhagen Kastrup Airport
+EBJ,DK,Esbjerg,Esbjerg Airport
+KRP,DK,Karup,Midtjyllands Airport / Air Base Karup
+ODE,DK,Odense,Odense Hans Christian Andersen Airport
+RKE,DK,Roskilde,Copenhagen Roskilde Airport
+RNN,DK,Rønne,Bornholm Airport
+SGD,DK,Sønderborg,Sønderborg Airport
+FAE,FO,Vágar,Vágar Airport
+AAL,DK,Aalborg,Aalborg Airport
+LUX,LU,Luxembourg,Luxembourg-Findel International Airport
+AES,NO,Ålesund,Ålesund Airport
+ANX,NO,Andenes,"Andøya Airport, Andenes"
+ALF,NO,Alta,Alta Airport
+BNN,NO,Brønnøy,"Brønnøysund Airport, Brønnøy"
+BOO,NO,Bodø,Bodø Airport
+BGO,NO,Bergen,"Bergen Airport, Flesland"
+BJF,NO,Båtsfjord,Båtsfjord Airport
+BVG,NO,Berlevåg,Berlevåg Airport
+KRS,NO,Kristiansand(Kjevik),Kristiansand Airport
+BDU,NO,Målselv,Bardufoss Airport
+EVE,NO,Evenes,Harstad/Narvik Airport
+FRO,NO,Florø,Florø Airport
+OSL,NO,Oslo (Gardermoen),Oslo Airport
+HAU,NO,Karmøy,"Haugesund Airport, Karmøy"
+HFT,NO,Hammerfest,Hammerfest Airport
+HVG,NO,Honningsvåg,"Honningsvåg Airport, Valan"
+KSU,NO,Kvernberget,"Kristiansund Airport, Kvernberget"
+KKN,NO,Kirkenes,"Kirkenes Airport, Høybuktmoen"
+LKN,NO,Leknes,Leknes Airport
+MEH,NO,Mehamn,Mehamn Airport
+MOL,NO,Årø,"Molde Airport, Årø"
+MJF,NO,Mosjøen,"Mosjøen Airport, Kjærstad"
+LKL,NO,Lakselv,"Lakselv Airport, Banak"
+OLA,NO,Ørland,Ørland Airport
+HOV,NO,Ørsta,"Ørsta-Volda Airport, Hovden"
+MQN,NO,Mo i Rana,"Mo i Rana Airport, Røssvoll"
+RVK,NO,Rørvik,"Rørvik Airport, Ryum"
+RRS,NO,Røros,Røros Airport
+LYR,NO,Longyearbyen,"Svalbard Airport, Longyear"
+SVJ,NO,Svolvær,"Svolvær Airport, Helle"
+SKN,NO,Hadsel,"Stokmarknes Airport, Skagen"
+SRP,NO,Leirvik,"Stord Airport, Sørstokken"
+SOJ,NO,Sørkjosen,Sørkjosen Airport
+VAW,NO,Vardø,"Vardø Airport, Svartnes"
+SSJ,NO,Alstahaug,"Sandnessjøen Airport, Stokka"
+TOS,NO,Tromsø,Tromsø Airport
+TRF,NO,Sandefjord(Torp),"Sandefjord Airport, Torp"
+TRD,NO,Trondheim,"Trondheim Airport, Værnes"
+VDS,NO,Vadsø,Vadsø Airport
+SVG,NO,Stavanger,"Stavanger Airport, Sola"
+BZG,PL,Bydgoszcz,Ignacy Jan Paderewski Bydgoszcz Airport
+GDN,PL,Gdańsk,Gdańsk Lech Wałęsa Airport
+KRK,PL,Balice,Kraków John Paul II International Airport
+KTW,PL,Katowice,Katowice Wojciech Korfanty International Airport
+LUZ,PL,Lublin,Lublin Airport
+LCJ,PL,Łódź,Łódź Władysław Reymont Airport
+WMI,PL,Nowy Dwór Mazowiecki,Warsaw Modlin Airport
+POZ,PL,Poznań,Poznań-Ławica Airport
+RDO,PL,Radom,Warsaw Radom Airport
+RZE,PL,Jasionka,Rzeszów-Jasionka Airport
+SZZ,PL,Szczecin(Glewice),Solidarity Szczecin–Goleniów Airport
+SZY,PL,Szymany,Olsztyn-Mazury Airport
+WAW,PL,Warsaw,Warsaw Chopin Airport
+WRO,PL,Wrocław,Copernicus Wrocław Airport
+IEG,PL,Nowe Kramsko,Zielona Góra-Babimost Airport
+RNB,SE,Ronneby,Ronneby Airport
+GOT,SE,Göteborg,Göteborg Landvetter Airport
+JKG,SE,Jönköping,Jönköping Airport
+THN,SE,Trollhättan,Trollhättan-Vänersborg Airport
+MXX,SE,Mora,Mora Airport
+NYO,SE,Nyköping,Stockholm Skavsta Airport
+SCR,SE,Malung-Sälen,Scandinavian Mountains Airport
+KLR,SE,Kalmar,Kalmar Airport
+MMX,SE,Malmö,Malmö Sturup Airport
+HAD,SE,Halmstad,Halmstad Airport
+VXO,SE,Växjö,Växjö Kronoberg Airport
+GEV,SE,Gällivare,Gällivare Airport
+KRF,SE,Nyland,Kramfors-Sollefteå Höga Kusten Airport
+LYC,SE,Lycksele,Lycksele Airport
+SDL,SE,Sundsvall/ Härnösand,Sundsvall-Härnösand Airport
+OER,SE,Örnsköldsvik,Örnsköldsvik Airport
+KRN,SE,Kiruna,Kiruna Airport
+SFT,SE,Skellefteå,Skellefteå Airport
+UME,SE,Umeå,Umeå Airport
+VHM,SE,Vilhelmina,Vilhelmina South Lapland Airport
+AJR,SE,Arvidsjaur,Arvidsjaur Airport
+OSD,SE,Östersund,Åre Östersund Airport
+ORB,SE,Örebro,Örebro Airport
+KSD,SE,Karlstad,Karlstad Airport
+VST,SE,Stockholm / Västerås,Stockholm Västerås Airport
+LLA,SE,Luleå,Luleå Airport
+ARN,SE,Stockholm,Stockholm-Arlanda Airport
+BMA,SE,Stockholm,Stockholm-Bromma Airport
+BLE,SE,Borlange,Dala Airport
+LPI,SE,Linköping,Linköping City Airport
+NRK,SE,Norrköping,Norrköping Airport
+TYF,SE,Torsby,Torsby Airport
+VBY,SE,Visby,Visby Airport
+AGH,SE,Ängelholm,Ängelholm-Helsingborg Airport
+FCN,DE,Wurster Nordseeküste,Sea-Airport Cuxhaven/Nordholz / Nordholz Naval Airbase
+RLG,DE,Laage,Rostock-Laage Airport
+RIX,LV,Riga,Riga International Airport
+KUN,LT,Kaunas,Kaunas International Airport
+PLQ,LT,Palanga,Palanga International Airport
+VNO,LT,Vilnius,Vilnius International Airport
+BFN,ZA,Bloemfontein,Bram Fischer International Airport
+CPT,ZA,Cape Town,Cape Town International Airport
+ELS,ZA,East London,King Phalo Airport
+GRJ,ZA,George,George Airport
+HDS,ZA,Hoedspruit,Eastgate Airport / Air Force Base Hoedspruit
+KIM,ZA,Kimberley,Kimberley Airport
+MQP,ZA,Mbombela,Kruger Mpumalanga International Airport
+HLA,ZA,Johannesburg,Lanseria International Airport
+DUR,ZA,Durban,King Shaka International Airport
+MGH,ZA,Margate,Margate Airport
+MBD,ZA,Mafeking,George Dick Montshioa Airport
+MZQ,ZA,Mkuze,Mkuze Airport
+JNB,ZA,Johannesburg,O.R. Tambo International Airport
+PLZ,ZA,Gqeberha (Port Elizabeth),Chief Dawid Stuurman International Airport
+PHW,ZA,Phalaborwa,Hendrik Van Eck Airport
+PZB,ZA,Pietermaritzburg,Pietermaritzburg Airport
+PTG,ZA,Polokwane,Polokwane International Airport
+RCB,ZA,Richards Bay,Richards Bay Airport
+SIS,ZA,Sishen,Sishen Airport
+SZK,ZA,Skukuza,Skukuza Airport
+UTN,ZA,Upington,Upington Airport
+UTT,ZA,Mthatha,K. D. Matanzima Airport
+FRW,BW,Francistown,Phillip Gaonwe Matante International Airport
+BBK,BW,Kasane,Kasane International Airport
+MUB,BW,Maun,Maun International Airport
+GBE,BW,Gaborone,Sir Seretse Khama International Airport
+BZV,CG,Brazzaville,Maya-Maya International Airport
+PNR,CG,Pointe Noire,Antonio Agostinho-Neto International Airport
+SHO,SZ,Mpaka,King Mswati III International Airport
+BGF,CF,Bangui,Bangui M'Poko International Airport
+BSG,GQ,Bata,Bata International Airport
+GEM,GQ,Mengomeyén,President Obiang Nguema International Airport
+SSG,GQ,Malabo,Malabo International Airport
+ASI,SH,Cat Hill,RAF Ascension Island
+HLE,SH,Jamestown,Saint Helena International Airport
+MRU,MU,Plaine Magnien,Sir Seewoosagur Ramgoolam International Airport
+RRG,MU,Port Mathurin,Sir Charles Gaetan Duval Airport
+DLA,CM,Douala,Douala International Airport
+MVR,CM,Maroua,Salak Airport
+NGE,CM,N'Gaoundéré,N'Gaoundéré Airport
+GOU,CM,Garoua,Garoua International Airport
+NSI,CM,Yaoundé,Yaoundé Nsimalen International Airport
+LVI,ZM,Livingstone,Harry Mwanga Nkumbula International Airport
+LUN,ZM,Lusaka,Kenneth Kaunda International Airport
+MFU,ZM,Mfuwe,Mfuwe International Airport
+NLA,ZM,Ndola,Simon Mwansa Kapwepwe International Airport
+HAH,KM,Moroni,Prince Said Ibrahim International Airport
+AJN,KM,Ouani,Ouani Airport
+DZA,YT,Dzaoudzi,Dzaoudzi Pamandzi International Airport
+RUN,RE,Sainte-Marie,Roland Garros Airport
+ZSE,RE,Saint-Pierre,Saint-Pierre Pierrefonds Airport
+TNR,MG,Antananarivo,Ivato International Airport
+SMS,MG,Vohilava,Sainte Marie Airport
+TMM,MG,Toamasina,Toamasina Ambalamanasy Airport
+MOQ,MG,Morondava,Morondava Airport
+DIE,MG,Antisiranana,Arrachart Airport
+MJN,MG,Mahajanga,Amborovy Airport
+NOS,MG,Nosy Be,Nosy Be International Airport
+BPY,MG,Besalampy,Besalampy Airport
+WMN,MG,Maroantsetra,Maroantsetra Airport
+SVB,MG,Sambava,Sambava Airport
+FTU,MG,Tôlanaro,Tôlanaro Airport
+MNJ,MG,Mananjary,Mananjary Airport
+TLE,MG,Toliara,Toliara Airport
+SSY,AO,Mbanza Congo,Mbanza Congo Airport
+NBJ,AO,Luanda (Ícolo e Bengo),Dr. Antonio Agostinho Neto International Airport
+CAB,AO,Cabinda,Cabinda Airport
+CBT,AO,Catumbela,Catumbela Airport
+DUE,AO,Chitato,Dundo Airport
+VPE,AO,Ngiva,Ngjiva Pereira Airport
+NOV,AO,Huambo,Albano Machado Airport
+MEG,AO,Malanje,Malanje Airport
+SPP,AO,Menongue,Menongue Airport
+MSZ,AO,Moçâmedes,Welwitschia Mirabilis International Airport
+GXG,AO,Negage,Negage Airport
+SZA,AO,Soyo,Soyo Airport
+SDD,AO,Lubango,Lubango Mukanka International Airport
+OYE,GA,Oyem,Oyem Airport
+POG,GA,Port Gentil,Port Gentil International Airport
+MKU,GA,Makokou,Makokou Airport
+LBV,GA,Libreville,Libreville Leon M'ba International Airport
+MVB,GA,Franceville,M'Vengue El Hadj Omar Bongo Ondimba International Airport
+PCP,ST,São Tomé & Príncipe,Principe Airport
+TMS,ST,São Tomé,São Tomé International Airport
+BEW,MZ,Beira,Beira International Airport
+VPY,MZ,Chimoio,Chimoio Airport
+INH,MZ,Inhambane,Inhambane Airport
+VXC,MZ,Lichinga,Lichinga Airport
+MPM,MZ,Maputo,Maputo Airport
+MNC,MZ,Nacala,Nacala International Airport
+APL,MZ,Nampula,Nampula Airport
+POL,MZ,Pemba,Pemba Airport
+UEL,MZ,Quelimane,Quelimane Airport
+TET,MZ,Tete,Tete Airport
+VNX,MZ,Vilanculo,Vilankulo Airport
+SEZ,SC,Victoria,Seychelles International Airport
+PRI,SC,Praslin Island,Praslin Island Airport
+NDJ,TD,N'Djamena,N'Djamena International Airport
+BUQ,ZW,Bulawayo,Joshua Mqabuko Nkomo International Airport
+VFA,ZW,Victoria Falls,Victoria Falls International Airport
+HRE,ZW,Harare,Robert Gabriel Mugabe International Airport
+KAB,ZW,Kariba,Kariba Airport
+BLZ,MW,Blantyre,Chileka International Airport
+LLW,MW,Lumbadzi,Kamuzu International Airport
+MSU,LS,Maseru(Mazenod),Moshoeshoe I International Airport
+MPA,NA,Mpacha,Katima Mulilo Airport
+LUD,NA,Luderitz,Luderitz Airport
+OND,NA,Ondangwa,Ondangwa Airport
+OMD,NA,Oranjemund,Oranjemund Airport
+NDU,NA,Rundu,Rundu Airport
+WVB,NA,Walvis Bay(Rooikop),Walvis Bay International Airport
+ERS,NA,Windhoek,Eros Airport
+WDH,NA,Windhoek,Hosea Kutako International Airport
+FIH,CD,Kinshasa,Ndjili International Airport
+FDU,CD,Bandundu,Bandundu Airport
+KKW,CD,Kikwit,Kikwit Airport
+MDK,CD,Mbandaka,Mbandaka Airport
+BDT,CD,Gbadolite,Gbadolite Airport
+GMA,CD,Gemena,Gemena Airport
+FKI,CD,Kisangani,Bangoka International Airport
+IRP,CD,Isiro,Matari Airport
+BUX,CD,Bunia,Bunia Airport
+GOM,CD,Goma,Goma International Airport
+KND,CD,Kindu,Kindu Airport
+FBM,CD,Lubumbashi,Lubumbashi International Airport
+KWZ,CD,Kolwezi,Kolwezi Airport
+FMI,CD,Kalemie,Kalemie Airport
+KGA,CD,Kananga,Kananga Airport
+MJM,CD,Mbuji Mayi,Mbuji Mayi Airport
+BKO,ML,Bamako,Modibo Keita International Airport
+GAQ,ML,Gao,Gao International Airport
+KYS,ML,Kayes,Kayes Dag Dag Airport
+MZI,ML,Sévaré,Mopti Airport
+TOM,ML,Timbuktu,Tombouktou Airport
+BJL,GM,Banjul (Yundum),Banjul International Airport
+FUE,ES,El Matorral,Fuerteventura Airport
+VDE,ES,El Hierro Island,El Hierro Airport
+SPC,ES,"Sta Cruz de la Palma, La Palma Island",La Palma Airport
+LPA,ES,Gran Canaria Island,Gran Canaria Airport
+ACE,ES,San Bartolomé,César Manrique-Lanzarote Airport
+TFS,ES,Tenerife,Tenerife Sur Airport
+TFN,ES,Tenerife,Tenerife Norte-Ciudad de La Laguna Airport
+MLN,ES,Melilla,Melilla Airport
+FNA,SL,Freetown (Lungi-Town),Lungi International Airport
+OXB,GW,Bissau,Osvaldo Vieira International Airport
+JJU,GL,Qaqortoq,Qaqortoq Airport
+MLW,LR,Monrovia,Spriggs Payne Airport
+ROB,LR,Monrovia,Roberts International Airport
+AGA,MA,Agadir (Temsia),Al Massira Airport
+TTA,MA,Tan Tan,Tan Tan Airport
+OZG,MA,Zagora,Zagora Airport
+UAR,MA,Bouarfa,Bouarfa Airport
+FEZ,MA,Saïss,Fes Saïss International Airport
+ERH,MA,Errachidia,Moulay Ali Cherif Airport
+OUD,MA,Ahl Angad,Oujda Angads Airport
+SMW,EH,Smara,Smara Airport
+BEM,MA,Oulad Yaich,Beni Mellal Airport
+RBA,MA,Rabat,Rabat-Salé Airport
+VIL,EH,Dakhla,Dakhla Airport
+ESU,MA,Essaouira,Essaouira-Mogador Airport
+EUN,EH,El Aaiún,Laayoune Hassan I International Airport
+CMN,MA,Casablanca,Mohammed V International Airport
+NDR,MA,Al Aaroui,Nador Al Aaroui International Airport
+RAK,MA,Marrakesh,Marrakesh Menara Airport
+OZZ,MA,Ouarzazate,Ouarzazate International Airport
+AHU,MA,Al Hoceima,Cherif Al Idrissi Airport
+TTU,MA,Tétouan,Sania Ramel Airport
+TNG,MA,Tangier,Tangier Ibn Battuta Airport
+DSS,SN,Dakar,Blaise Diagne International Airport
+ZIG,SN,Ziguinchor,Ziguinchor Airport
+CSK,SN,Cap Skirring,Cap Skirring Airport
+NKC,MR,Nouakchott,Nouakchott–Oumtounsy International Airport
+NDB,MR,Nouadhibou,Nouadhibou International Airport
+OUZ,MR,Zouérate,Tazadit Airport
+CKY,GN,Conakry,Ahmed Sékou Touré International Airport
+SID,CV,Espargos,Amílcar Cabral International Airport
+BVC,CV,Rabil,Aristides Pereira International Airport
+MMO,CV,Vila do Maio,Maio Airport
+RAI,CV,Praia,Nelson Mandela International Airport
+SNE,CV,Preguiça,Preguiça Airport
+VXE,CV,São Pedro,Cesaria Evora International Airport
+ADD,ET,Addis Ababa,Addis Ababa Bole International Airport
+AMH,ET,Arba Minch,Arba Minch Airport
+AXU,ET,Axum,Axum Airport
+BJR,ET,Bahir Dar,Bahir Dar Airport
+DIR,ET,Dire Dawa,Aba Tenna Dejazmach Yilma International Airport
+GMB,ET,Gambela,Gambela Airport
+GDQ,ET,Azezo,Gondar Airport
+GDE,ET,Gode,Gode Airport
+JIJ,ET,Jijiga,Gerad Wilwal International Airport
+BCO,ET,Jinka,Jinka Airport
+JIM,ET,Jimma,Jimma Airport
+ABK,ET,Kebri Dahar,Kebri Dahar Airport
+AWA,ET,Hawassa,Hawassa International Airport
+MQX,ET,Mekele,Mekele Alula Aba Nega Airport
+ASO,ET,Asosa,Asosa Airport
+BJM,BI,Bujumbura,Bujumbura Melchior Ndadaye International Airport
+GID,BI,Gitega,Gitega Airport
+BSA,SO,Bosaso,Bender Qassim International Airport
+HGA,SO,Hargeisa,Egal International Airport
+BBO,SO,Berbera,Berbera Airport
+MGQ,SO,Mogadishu,Aden Adde International Airport
+JIB,DJ,Djibouti City,Djibouti-Ambouli Airport
+DBB,EG,El Alamein,El Alamein International Airport
+AAC,EG,El Arish,El Arish International Airport
+ATZ,EG,Asyut,Asyut International Airport
+HBE,EG,Alexandria,Alexandria International Airport
+ABS,EG,Abu Simbel,Abu Simbel Airport
+CAI,EG,Cairo,Cairo International Airport
+CCE,EG,New Cairo,Capital International Airport
+HRG,EG,Hurghada,Hurghada International Airport
+LXR,EG,Luxor,Luxor International Airport
+RMF,EG,Marsa Alam,Marsa Alam International Airport
+MUH,EG,Marsa Matruh,Mersa Matruh International Airport
+PSD,EG,Port Said,Port Said International Airport
+HMB,EG,Suhaj,Suhaj International Airport
+SSH,EG,Sharm El Sheikh,Sharm El Sheikh International Airport
+ASW,EG,Aswan,Aswan International Airport
+SPX,EG,Al Jiza,Sphinx International Airport
+TCP,EG,Taba,Taba International Airport
+ASM,ER,Asmara,Asmara International Airport
+JUB,SS,Juba,Juba International Airport
+ASV,KE,Ol Tukai,Amboseli Airport
+EDL,KE,Eldoret,Eldoret International Airport
+NBO,KE,Nairobi,Jomo Kenyatta International Airport
+KIS,KE,Kisumu,Kisumu International Airport
+LAU,KE,Lamu,Manda Airport
+MYD,KE,Malindi,Malindi International Airport
+MBA,KE,Mombasa,Moi International Airport
+MRE,KE,Serena,Mara Serena Lodge Airstrip
+NYK,KE,Gathiuru,Nanyuki Civil Airport
+WIL,KE,Nairobi,Nairobi Wilson Airport
+WJR,KE,Wajir,Wajir Airport
+AKF,LY,Kufra,Kufra Airport
+BEN,LY,Benina,Benina International Airport
+MJI,LY,Tripoli,Mitiga International Airport
+LAQ,LY,Al Albraq,Al Abraq International Airport
+SEB,LY,Sabha,Sabha Airport
+LTD,LY,Ghadames,Ghadames Airport
+KGL,RW,Kigali,Kigali International Airport
+KME,RW,Kamembe,Kamembe Airport
+DOG,SD,Dongola,Dongola Airport
+ELF,SD,El Fasher,El Fasher Airport
+KSL,SD,Kassala,Kassala Airport
+UYL,SD,Nyala,Nyala Airport
+EBD,SD,El-Obeid,El-Obeid Airport
+PZU,SD,Port Sudan,Port Sudan New International Airport
+KRT,SD,Khartoum,Khartoum International Airport
+MAK,SS,Malakal,Malakal International Airport
+WUU,SS,Wau,Wau Airport
+ARK,TZ,Arusha,Arusha Airport
+DAR,TZ,Dar es Salaam,Julius Nyerere International Airport
+DOD,TZ,Dodoma,Dodoma Airport
+MBI,TZ,Mbeya,Songwe Airport
+JRO,TZ,Arusha,Kilimanjaro International Airport
+MYW,TZ,Mtwara,Mtwara Airport
+MWZ,TZ,Mwanza,Mwanza International Airport
+TGT,TZ,Tanga,Tanga Airport
+ZNZ,TZ,Zanzibar,Abeid Amani Karume International Airport
+RUA,UG,Arua,Arua Airport
+EBB,UG,Entebbe,Entebbe International Airport
+ULU,UG,Gulu,Gulu Airport
+SRT,UG,Soroti,Soroti Airport
+DHX,ID,Kediri,Dhoho International Airport
+UGU,ID,Bilogai,Bilorai Airport
+AYJ,IN,Faizabad,Maharshi Valmiki International Airport
+AVR,IN,Amravati,Amravati  Airport
+SDW,IN,Chipi,Sindhudurg Airport
+NMI,IN,Navi Mumbai,Navi Mumbai International Airport
+HGI,IN,Hollongi,Itanagar Donyi Polo Hollongi Airport
+DXN,IN,Gautam Buddha Nagar,Noida International Airport
+AHA,IN,Ambikapur,Maa Mahamaya Airport
+BLD,US,Boulder City,Boulder City Municipal Airport
+ABE,US,Allentown/Bethlehem,Lehigh Valley International Airport
+ABI,US,Abilene,Abilene Regional Airport
+ABQ,US,Albuquerque,Albuquerque International Sunport
+ABR,US,Aberdeen,Aberdeen Regional Airport
+ABY,US,Albany,Southwest Georgia Regional Airport
+ACK,US,Nantucket,Nantucket Memorial Airport
+ACT,US,Waco,Waco Regional Airport
+ACV,US,Arcata/Eureka,California Redwood Coast-Humboldt County Airport
+ACY,US,Atlantic City,Atlantic City International Airport
+AEX,US,Alexandria,Alexandria International Airport
+AGS,US,Augusta,Augusta Regional At Bush Field
+AIA,US,Alliance,Alliance Municipal Airport
+ALB,US,Albany,Albany International Airport
+ALO,US,Waterloo,Waterloo Regional Airport
+ALS,US,Alamosa,San Luis Valley Regional Airport/Bergman Field
+ALW,US,Walla Walla,Walla Walla Regional Airport
+AMA,US,Amarillo,Rick Husband Amarillo International Airport
+AOO,US,Altoona,Altoona Blair County Airport
+APF,US,Naples,Naples Municipal Airport
+APN,US,Alpena,Alpena County Regional Airport
+ART,US,Watertown,Watertown International Airport
+ASE,US,Aspen,Aspen-Pitkin County Airport (Sardy Field)
+ATL,US,Atlanta,Hartsfield Jackson Atlanta International Airport
+ATW,US,Appleton,Appleton International Airport
+ATY,US,Watertown,Watertown Regional Airport
+AUG,US,Augusta,Augusta State Airport
+AUS,US,Austin,Austin Bergstrom International Airport
+AVL,US,Asheville,Asheville Regional Airport
+AVP,US,Wilkes-Barre/Scranton,Wilkes-Barre/Scranton International Airport
+AZO,US,Kalamazoo,Kalamazoo/Battle Creek International Airport
+BKG,US,Branson,Branson Airport
+BDL,US,Hartford,Bradley International Airport
+BED,US,Bedford,Laurence G Hanscom Field
+BFD,US,Bradford,Bradford Regional Airport
+BFF,US,Scottsbluff,Western Neb. Rgnl/William B. Heilig Airport
+BFI,US,Seattle,King County International Airport - Boeing Field
+BFL,US,Bakersfield,Meadows Field
+BGM,US,Binghamton,Greater Binghamton/Edwin A Link field
+BGR,US,Bangor,Bangor International Airport
+BHB,US,Bar Harbor,Hancock County-Bar Harbor Airport
+BHM,US,Birmingham,Birmingham-Shuttlesworth International Airport
+BIH,US,Bishop,Eastern Sierra Regional Airport
+BIL,US,Billings,Billings Logan International Airport
+BIS,US,Bismarck,Bismarck Municipal Airport
+BKW,US,Beaver,Raleigh County Memorial Airport
+BLI,US,Bellingham,Bellingham International Airport
+BLV,US,Belleville,Scott AFB/Midamerica Airport
+BMI,US,Bloomington/Normal,Central Illinois Regional Airport at Bloomington-Normal
+BNA,US,Nashville,Nashville International Airport
+BOI,US,Boise,Boise Air Terminal/Gowen Field
+BOS,US,Boston,Boston Logan International Airport
+BPT,US,Beaumont/Port Arthur,Jack Brooks Regional Airport
+BQK,US,Brunswick,Brunswick Golden Isles Airport
+BRD,US,Brainerd,Brainerd Lakes Regional Airport
+BRL,US,Burlington,Southeast Iowa Regional Airport
+BRO,US,Brownsville,Brownsville South Padre Island International Airport
+BTM,US,Butte,Bert Mooney Airport
+BTR,US,Baton Rouge,Baton Rouge Metropolitan Airport
+BTV,US,Burlington,Patrick Leahy Burlington International Airport
+BUF,US,Buffalo,Buffalo Niagara International Airport
+BUR,US,Burbank,Hollywood Burbank/Bob Hope Airport
+BWI,US,Baltimore,Baltimore/Washington International Thurgood Marshall Airport
+BZN,US,Bozeman,Bozeman Yellowstone International Airport
+CAE,US,Columbia,Columbia Metropolitan Airport
+CAK,US,Akron,Akron Canton Regional Airport
+CCR,US,Concord,Buchanan Field
+CDC,US,Cedar City,Cedar City Regional Airport
+CDR,US,Chadron,Chadron Municipal Airport
+CEC,US,Crescent City,Jack Mc Namara Field Airport
+CEZ,US,Cortez,Cortez Municipal Airport
+CGI,US,Cape Girardeau,Cape Girardeau Regional Airport
+CHA,US,Chattanooga,Chattanooga Metropolitan Airport (Lovell Field)
+CHO,US,Charlottesville,Charlottesville Albemarle Airport
+CHS,US,Charleston,Charleston International Airport
+CID,US,Cedar Rapids,The Eastern Iowa Airport
+CIU,US,Kincheloe,Chippewa County International Airport
+CKB,US,Bridgeport,North Central West Virginia Airport
+CLE,US,Cleveland,Cleveland Hopkins International Airport
+CLL,US,College Station,Easterwood Field
+CLT,US,Charlotte,Charlotte Douglas International Airport
+CMH,US,Columbus,John Glenn Columbus International Airport
+CMI,US,Savoy,University of Illinois Willard Airport
+CMX,US,Hancock,Houghton County Memorial Airport
+CNM,US,Carlsbad,Cavern City Air Terminal
+CNY,US,Moab,Canyonlands Regional Airport
+COD,US,Cody,Yellowstone Regional Airport
+COS,US,Colorado Springs,Colorado Springs Airport
+COU,US,Columbia,Columbia Regional Airport
+CPR,US,Casper,Casper-Natrona County International Airport
+CRP,US,Corpus Christi,Corpus Christi International Airport
+CLD,US,Carlsbad,McClellan-Palomar Airport
+CRW,US,Charleston,Yeager Airport
+CSG,US,Columbus,Columbus Airport
+CVG,US,Cincinnati / Covington,Cincinnati Northern Kentucky International Airport
+CVN,US,Clovis,Clovis Municipal Airport
+CWA,US,Mosinee,Central Wisconsin Airport
+CYS,US,Cheyenne,Cheyenne Regional Jerry Olson Field
+DAB,US,Daytona Beach,Daytona Beach International Airport
+DAL,US,Dallas,Dallas Love Field
+DAY,US,Dayton,James M. Cox Dayton International Airport
+DBQ,US,Dubuque,Dubuque Regional Airport
+DCA,US,Washington,Ronald Reagan Washington National Airport
+DDC,US,Dodge City,Dodge City Regional Airport
+DEC,US,Decatur,Decatur Airport
+DEN,US,Denver,Denver International Airport
+DFW,US,Dallas-Fort Worth,Dallas Fort Worth International Airport
+DHN,US,Dothan,Dothan Regional Airport
+DIK,US,Dickinson,Dickinson Theodore Roosevelt Regional Airport
+DLH,US,Duluth,Duluth International Airport
+DOV,US,Dover,Dover Civil Air Terminal/Dover Air Force Base
+DRO,US,Durango,Durango La Plata County Airport
+DSM,US,Des Moines,Des Moines International Airport
+DSI,US,Destin,Destin Executive Airport
+DTW,US,Detroit,Detroit Metropolitan Wayne County Airport
+DUJ,US,Dubois,DuBois Regional Airport
+DVL,US,Devils Lake,Devils Lake Regional Airport
+EAR,US,Kearney,Kearney Regional Airport
+EAT,US,Wenatchee,Pangborn Memorial Airport
+EAU,US,Eau Claire,Chippewa Valley Regional Airport
+ECP,US,Panama City Beach,Northwest Florida Beaches International Airport
+EGE,US,Eagle,Eagle County Regional Airport
+EKO,US,Elko,Elko Regional Airport
+ELD,US,El Dorado,South Arkansas Regional Airport at Goodwin Field
+ELM,US,Elmira/Corning,Elmira Corning Regional Airport
+ELP,US,El Paso,El Paso International Airport
+ERI,US,Erie,Erie International Tom Ridge Field
+ESC,US,Escanaba,Delta County Airport
+EUG,US,Eugene,Eugene Airport
+EVV,US,Evansville,Evansville Regional Airport
+EWB,US,New Bedford,New Bedford Regional Airport
+EWN,US,New Bern,Coastal Carolina Regional Airport
+EWR,US,Newark,Newark Liberty International Airport
+EYW,US,Key West,Key West International Airport
+FAR,US,Fargo,Hector International Airport
+FAT,US,Fresno,Fresno Yosemite International Airport
+FAY,US,Fayetteville,Fayetteville Regional Airport - Grannis Field
+FRD,US,Friday Harbor,Friday Harbor Airport
+FLG,US,Flagstaff,Flagstaff Pulliam Airport
+FLL,US,Fort Lauderdale,Fort Lauderdale Hollywood International Airport
+FLO,US,Florence,Florence Regional Airport
+FNT,US,Flint,Bishop International Airport
+FOD,US,Fort Dodge,Fort Dodge Regional Airport
+FSD,US,Sioux Falls,Sioux Falls Regional Airport
+FSM,US,Fort Smith,Fort Smith Regional Airport
+FTW,US,Fort Worth,Fort Worth Meacham International Airport
+FWA,US,Fort Wayne,Fort Wayne International Airport
+GCC,US,Gillette,Northeast Wyoming Regional Airport
+GCK,US,Garden City,Garden City Regional Airport
+GCN,US,Grand Canyon - Tusayan,Grand Canyon National Park Airport
+GDV,US,Glendive,Dawson Community Airport
+GEG,US,Spokane,Spokane International Airport
+GFK,US,Grand Forks,Grand Forks International Airport
+GGG,US,Longview,East Texas Regional Airport
+GGW,US,Glasgow,Glasgow Valley County Airport Wokal Field
+GJT,US,Grand Junction,Grand Junction Regional Airport
+GLH,US,Greenville,Mid Delta Regional Airport
+GNV,US,Gainesville,Gainesville Regional Airport
+FCA,US,Kalispell,Glacier Park International Airport
+GPT,US,Gulfport,Gulfport Biloxi International Airport
+GRB,US,Green Bay,Austin Straubel International Airport
+GRI,US,Grand Island,Central Nebraska Regional Airport
+GRK,US,Fort Cavazos,Killeen Regional Airport / Robert Gray Army Airfield
+GRR,US,Grand Rapids,Gerald R. Ford International Airport
+GSO,US,Greensboro,Piedmont Triad International Airport
+GSP,US,Greenville/Greer/Spartanburg,Greenville-Spartanburg International Airport
+GTF,US,Great Falls,Great Falls International Airport
+GTR,US,Columbus/W Point/Starkville,Golden Triangle Regional Airport
+GUC,US,Gunnison,Gunnison Crested Butte Regional Airport
+GUP,US,Gallup,Gallup Municipal Airport
+GYY,US,Gary,Gary/Chicago International Airport
+DSY,KH,Ta Noun,Dara Sakor International Airport
+KTI,KH,Phnom Penh (Boeng Khyang),Techo International Airport
+HDN,US,Hayden,Yampa Valley Airport
+HGR,US,Hagerstown,Hagerstown Regional Richard A Henson Field
+HHR,US,Hawthorne,Jack Northrop Field Hawthorne Municipal Airport
+HIB,US,Hibbing,Range Regional Airport
+HII,US,Lake Havasu City,Lake Havasu City Airport
+HLN,US,Helena,Helena Regional Airport
+HOB,US,Hobbs,Lea County Regional Airport
+HOT,US,Hot Springs,Memorial Field Airport
+HOU,US,Houston,William P. Hobby Airport
+HPN,US,White Plains,Westchester County Airport
+HRL,US,Harlingen,Valley International Airport
+HRO,US,Harrison,Boone County Airport
+HSV,US,Huntsville,Huntsville International Airport
+HTS,US,Huntington,Tri-State Airport / Milton J. Ferguson Field
+HVN,US,New Haven,Tweed New Haven Airport
+HVR,US,Havre,Havre City County Airport
+HHH,US,Hilton Head Island,Hilton Head Airport
+HYA,US,Hyannis,Cape Cod Gateway Airport
+HYS,US,Hays,Hays Regional Airport
+IAD,US,Dulles,Washington Dulles International Airport
+IAG,US,Niagara Falls,Niagara Falls International Airport
+IAH,US,Houston,George Bush Intercontinental Airport
+ICT,US,Wichita,Wichita Dwight D. Eisenhower National Airport
+IDA,US,Idaho Falls,Idaho Falls Regional Airport
+ILG,US,Wilmington,Wilmington Airport
+ILM,US,Wilmington,Wilmington International Airport
+IMT,US,Kingsford,Ford Airport
+IND,US,Indianapolis,Indianapolis International Airport
+INL,US,International Falls,Falls International Airport
+IPL,US,Imperial,Imperial County Airport
+IPT,US,Williamsport,Williamsport Regional Airport
+IRK,US,Kirksville,Kirksville Regional Airport
+ISP,US,Islip,Long Island MacArthur Airport
+ITH,US,Ithaca,Ithaca Tompkins Regional Airport
+AZA,US,Mesa,Mesa Gateway Airport
+JAC,US,Jackson,Jackson Hole Airport
+JAN,US,Jackson,Jackson-Medgar Wiley Evers International Airport
+JAX,US,Jacksonville,Jacksonville International Airport
+JBR,US,Jonesboro,Jonesboro Municipal Airport
+JFK,US,New York,John F. Kennedy International Airport
+JLN,US,Joplin,Joplin Regional Airport
+JMS,US,Jamestown,Jamestown Regional Airport
+USA,US,Concord,Concord-Padgett Regional Airport
+JST,US,Johnstown,John Murtha Johnstown Cambria County Airport
+LAF,US,West Lafayette,Purdue University Airport
+LAL,US,Lakeland,Lakeland Linder International Airport
+LAN,US,Lansing,Capital Region International Airport
+LAR,US,Laramie,Laramie Regional Airport
+LAS,US,Las Vegas,Harry Reid International Airport
+LAW,US,Lawton,Lawton Fort Sill Regional Airport
+LAX,US,Los Angeles,Los Angeles International Airport
+LBB,US,Lubbock,Lubbock Preston Smith International Airport
+LBE,US,Latrobe,Arnold Palmer Regional Airport
+LBF,US,North Platte,North Platte Regional Airport Lee Bird Field
+LBL,US,Liberal,Liberal Mid-America Regional Airport
+LCH,US,Lake Charles,Lake Charles Regional Airport
+LCK,US,Columbus,Rickenbacker International Airport
+LEB,US,Lebanon,Lebanon Municipal Airport
+LEX,US,Lexington,Blue Grass Airport
+LFT,US,Lafayette,Lafayette Regional Airport
+LGA,US,New York,LaGuardia Airport
+LGB,US,Long Beach,Long Beach International Airport
+LIT,US,Little Rock,Bill & Hillary Clinton National Airport/Adams Field
+LNK,US,Lincoln,Lincoln Airport
+LNS,US,Lancaster,Lancaster Airport
+LRD,US,Laredo,Laredo International Airport
+LRU,US,Las Cruces,Las Cruces International Airport
+LSE,US,La Crosse,La Crosse Regional Airport
+LUK,US,Cincinnati,Cincinnati Municipal Airport Lunken Field
+LWB,US,Lewisburg,Greenbrier Valley Airport
+LWS,US,Lewiston,Lewiston Nez Perce County Airport
+LYH,US,Lynchburg,Lynchburg Regional Airport - Preston Glenn Field
+MAF,US,Midland,Midland International Air and Space Port
+MBS,US,Freeland,MBS International Airport
+MCE,US,Merced,Merced Regional Macready Field
+MCI,US,Kansas City,Kansas City International Airport
+MCK,US,McCook,McCook Ben Nelson Regional Airport
+MCN,US,Macon,Middle Georgia Regional Airport
+MCO,US,Orlando,Orlando International Airport
+MCW,US,Mason City,Mason City Municipal Airport
+MDT,US,Harrisburg,Harrisburg International Airport
+MDW,US,Chicago,Chicago Midway International Airport
+MEI,US,Meridian,Key Field / Meridian Regional Airport
+MEM,US,Memphis,Frederick W. Smith International Airport
+MFE,US,McAllen,McAllen Miller International Airport
+MFR,US,Medford,Rogue Valley International-Medford Airport
+MGC,US,Michigan City,Michigan City Municipal Airport
+MGM,US,Montgomery,Montgomery Regional (Dannelly Field) Airport
+MGW,US,Morgantown,Morgantown Municipal Airport Walter L. (Bill) Hart Field
+MHK,US,Manhattan,Manhattan Regional Airport
+MHT,US,Manchester,Manchester-Boston Regional Airport
+MIA,US,Miami,Miami International Airport
+MKE,US,Milwaukee,General Mitchell International Airport
+MKG,US,Muskegon,Muskegon County Airport
+MKL,US,Jackson,McKellar-Sipes Regional Airport
+MLB,US,Melbourne,Melbourne Orlando International Airport
+MLI,US,Moline,Quad City International Airport
+MLU,US,Monroe,Monroe Regional Airport
+MMH,US,Mammoth Lakes,Mammoth Yosemite Airport
+MOB,US,Mobile,Mobile Regional Airport
+MOT,US,Minot,Minot International Airport
+MRY,US,Monterey,Monterey Regional Airport
+MSL,US,Muscle Shoals,Northwest Alabama Regional Airport
+MSN,US,Madison,Dane County Regional Truax Field
+MSO,US,Missoula,Missoula Montana Airport
+MSP,US,Minneapolis,Minneapolis–Saint Paul International Airport / Wold–Chamberlain Field
+MSS,US,Massena,Massena International Airport Richards Field
+MSY,US,New Orleans,Louis Armstrong New Orleans International Airport
+MTJ,US,Montrose,Montrose Regional Airport
+MWA,US,Marion,Veterans Airport of Southern Illinois
+MWL,US,Mineral Wells,Mineral Wells Regional Airport
+MYL,US,McCall,McCall Municipal Airport
+MYR,US,Myrtle Beach,Myrtle Beach International Airport
+YUM,US,Yuma,Yuma International Airport / Marine Corps Air Station Yuma
+OAJ,US,Richlands,Albert J Ellis Airport
+OAK,US,Oakland,Oakland San Francisco Bay Airport
+OGD,US,Ogden,Ogden Hinckley Airport
+OGS,US,Ogdensburg,Ogdensburg International Airport
+OKC,US,Oklahoma City,OKC Will Rogers World Airport
+OLF,US,Wolf Point,L M Clayton Airport
+OLM,US,Olympia,Olympia Regional Airport
+OMA,US,Omaha,Eppley Airfield
+ONT,US,Ontario,Ontario International Airport
+OPF,US,Miami,Miami-Opa Locka Executive Airport
+ORD,US,Chicago,Chicago O'Hare International Airport
+ORF,US,Norfolk,Norfolk International Airport
+ORH,US,Worcester,Worcester Regional Airport
+ESD,US,Eastsound,Orcas Island Airport
+OTH,US,North Bend,Southwest Oregon Regional Airport
+OWB,US,Owensboro,Owensboro Daviess County Airport
+OCE,US,Ocean City,Ocean City Municipal Airport
+PAE,US,Everett,Seattle Paine Field International Airport
+PAH,US,Paducah,Barkley Regional Airport
+PBG,US,Plattsburgh,Plattsburgh International Airport
+DJT,US,West Palm Beach,President Donald J. Trump International Airport
+PDK,US,Atlanta,DeKalb Peachtree Airport
+PDT,US,Pendleton,Eastern Oregon Regional Airport at Pendleton
+PDX,US,Portland,Portland International Airport
+PGA,US,Page,Page Municipal Airport
+PGD,US,Punta Gorda,Punta Gorda Airport
+PGV,US,Greenville,Pitt-Greenville Airport
+PHF,US,Newport News,Newport News Williamsburg International Airport
+PHL,US,Philadelphia,Philadelphia International Airport
+PHX,US,Phoenix,Phoenix Sky Harbor International Airport
+PIA,US,Peoria,General Wayne A. Downing Peoria International Airport
+PIB,US,Moselle,Hattiesburg Laurel Regional Airport
+PIE,US,Pinellas Park,St. Petersburg Clearwater International Airport
+PIH,US,Pocatello,Pocatello Regional Airport
+PIR,US,Pierre,Pierre Regional Airport
+PIT,US,Pittsburgh,Pittsburgh International Airport
+PKB,US,Parkersburg (Williamstown),Mid Ohio Valley Regional Airport
+PLN,US,Pellston,Pellston Regional Airport of Emmet County Airport
+PNS,US,Pensacola,Pensacola International Airport
+PQI,US,Presque Isle,Presque Isle International Airport
+PRC,US,Prescott,Prescott Regional Airport - Ernest A. Love Field
+PSC,US,Pasco,Tri Cities Airport
+PSM,US,Portsmouth,Portsmouth International Airport at Pease
+PSP,US,Palm Springs,Palm Springs International Airport
+PUB,US,Pueblo,Pueblo Memorial Airport
+PUW,US,Pullman,Pullman-Moscow Regional Airport
+PVD,US,Providence/Warwick,Rhode Island T. F. Green International Airport
+PVU,US,Provo,Provo Municipal Airport
+PWM,US,Portland,Portland International Jetport
+RAP,US,Rapid City,Rapid City Regional Airport
+RDD,US,Redding,Redding Municipal Airport
+RDM,US,Redmond,Roberts Field
+RDU,US,Raleigh/Durham,Raleigh-Durham International Airport
+RFD,US,Chicago/Rockford,Chicago Rockford International Airport
+RHI,US,Rhinelander,Rhinelander Oneida County Airport
+RIC,US,Richmond,Richmond International Airport
+RIW,US,Riverton,Central Wyoming Regional Airport
+RKD,US,Rockland,Knox County Regional Airport
+RKS,US,Rock Springs,Southwest Wyoming Regional Airport
+RNO,US,Reno,Reno Tahoe International Airport
+ROA,US,Roanoke,Roanoke–Blacksburg Regional Airport
+ROC,US,Rochester,Frederick Douglass Greater Rochester International Airport
+ROW,US,Roswell,Roswell Air Center Airport
+RST,US,Rochester,Rochester International Airport
+RSW,US,Fort Myers,Southwest Florida International Airport
+RUT,US,Rutland,Rutland - Southern Vermont Regional Airport
+SAF,US,Santa Fe,Santa Fe Municipal Airport
+SAN,US,San Diego,San Diego International Airport
+SAT,US,San Antonio,San Antonio International Airport
+SAV,US,Savannah,Savannah Hilton Head International Airport
+MQT,US,Gwinn,Marquette Sawyer Regional Airport
+SBA,US,Santa Barbara,Santa Barbara Municipal Airport
+SBD,US,San Bernardino,San Bernardino International Airport
+SBN,US,South Bend,South Bend International Airport
+SBP,US,San Luis Obispo,San Luis County Regional Airport
+SBY,US,Salisbury,Salisbury Ocean City Wicomico Regional Airport
+SCK,US,Stockton,Stockton Metropolitan Airport
+SDF,US,Louisville,Louisville Muhammad Ali International Airport
+SDY,US,Sidney,Sidney - Richland Regional Airport
+SEA,US,Seattle,Seattle–Tacoma International Airport
+SFB,US,Orlando,Orlando Sanford International Airport
+SFO,US,San Francisco,San Francisco International Airport
+SGF,US,Springfield,Springfield Branson National Airport
+UST,US,St Augustine,Northeast Florida Regional Airport
+SGU,US,St George,St George Regional Airport
+SHD,US,Weyers Cave,Shenandoah Valley Regional Airport
+SHR,US,Sheridan,Sheridan County Airport
+SHV,US,Shreveport,Shreveport Regional Airport
+SJC,US,San Jose,Mineta San Jose International Airport
+SJT,US,San Angelo,San Angelo Regional Mathis Field
+TSM,US,Taos,Taos Regional Airport
+SLC,US,Salt Lake City,Salt Lake City International Airport
+SLE,US,Salem,Salem-Willamette Valley Airport/McNary Field
+SLK,US,Saranac Lake,Adirondack Regional Airport
+SLN,US,Salina,Salina Municipal Airport
+SMF,US,Sacramento,Sacramento International Airport
+SMN,US,Salmon,Lemhi County Airport
+SMX,US,Santa Maria,Santa Maria Public Airport Captain G Allan Hancock Field
+SNA,US,Santa Ana,John Wayne Orange County International Airport
+SOW,US,Show Low,Show Low Regional Airport
+SPI,US,Springfield,Abraham Lincoln Capital Airport
+SPS,US,Wichita Falls,Wichita Falls Municipal Airport / Sheppard Air Force Base
+SQL,US,San Carlos,San Carlos Airport
+SRQ,US,Sarasota/Bradenton,Sarasota Bradenton International Airport
+STC,US,Saint Cloud,Saint Cloud Regional Airport
+STL,US,St Louis,St. Louis Lambert International Airport
+STS,US,Santa Rosa,Charles M. Schulz Sonoma County Airport
+SUN,US,Hailey,Friedman Memorial Airport
+SUX,US,Sioux City,Sioux Gateway Airport / Brigadier General Bud Day Field
+SVC,US,Silver City,Grant County Airport
+SWF,US,Newburgh,New York Stewart International Airport
+SWO,US,Stillwater,Stillwater Regional Airport
+SYR,US,Syracuse,Syracuse Hancock International Airport
+TBN,US,Fort Leonard Wood,Waynesville-St. Robert Regional Airport-Forney Field
+TEB,US,Teterboro,Teterboro Airport
+TEX,US,Telluride,Telluride Regional Airport
+TIW,US,Tacoma,Tacoma Narrows Airport
+TLH,US,Tallahassee,Tallahassee International Airport
+TOL,US,Toledo,Eugene F. Kranz Toledo Express Airport
+TPA,US,Tampa,Tampa International Airport
+TRI,US,Blountville,Tri-Cities Regional TN/VA Airport
+TKF,US,Truckee,Truckee Tahoe Airport
+TTN,US,Ewing Township,Trenton Mercer Airport
+TUL,US,Tulsa,Tulsa International Airport
+TUP,US,Tupelo,Tupelo Regional Airport
+TUS,US,Tucson,Tucson International Airport
+TVC,US,Traverse City,Cherry Capital Airport
+TVF,US,Thief River Falls,Thief River Falls Regional Airport
+TWF,US,Twin Falls,Joslin Field Magic Valley Regional Airport
+TXK,US,Texarkana,Texarkana Regional Airport (Webb Field)
+TYR,US,Tyler,Tyler Pounds Regional Airport
+TYS,US,Knoxville/Maryville,McGhee Tyson Airport
+UIN,US,Quincy,Quincy Regional Airport Baldwin Field
+SCE,US,State College,State College Regional Airport
+NPT,US,Newport,Newport State Airport
+VCT,US,Victoria,Victoria Regional Airport
+VEL,US,Vernal,Vernal Regional Airport
+VLD,US,Valdosta,Valdosta Regional Airport
+VPS,US,Valparaiso,Destin-Fort Walton Beach Airport
+VRB,US,Vero Beach,Vero Beach Regional Airport
+WST,US,Westerly,Westerly State Airport
+WYS,US,West Yellowstone,Yellowstone Airport
+XNA,US,Fayetteville/Springdale/Rogers,Northwest Arkansas National Airport
+XWA,US,Williston,Williston Basin International Airport
+YKM,US,Yakima,Yakima Air Terminal McAllister Field
+BOR,LA,Ton Phueng,Bokeo International Airport
+TIA,AL,Rinas,Tirana International Airport Mother Teresa
+BOJ,BG,Burgas,Burgas Airport
+PDV,BG,Plovdiv,Plovdiv International Airport
+SOF,BG,Sofia,Sofia Airport
+VAR,BG,Varna,Varna Airport
+ECN,CY,Tymbou (Kirklar),Ercan International Airport
+LCA,CY,Larnaca,Larnaca International Airport
+PFO,CY,Paphos,Paphos International Airport
+DBV,HR,Dubrovnik,Dubrovnik Ruđer Bošković Airport
+OSI,HR,Osijek(Klisa),Osijek Airport
+PUY,HR,Pula,Pula Airport
+RJK,HR,Rijeka(Omišalj),Rijeka Airport
+BWK,HR,Gornji Humac,Brač Airport
+SPU,HR,Split,Split Saint Jerome Airport
+ZAG,HR,Velika Gorica,Zagreb Franjo Tuđman International Airport
+ZAD,HR,Zadar,Zadar Airport
+ALC,ES,Alicante,Alicante-Elche Miguel Hernández Airport
+LEI,ES,Almería,Almería Airport
+OVD,ES,Ranón,Asturias Airport
+ODB,ES,Córdoba,Córdoba Airport
+BIO,ES,Bilbao,Bilbao Airport
+BCN,ES,Barcelona,Josep Tarradellas Barcelona-El Prat Airport
+BJZ,ES,Badajoz,Badajoz Airport
+CDT,ES,Castellón de la Plana,Castellón-Costa Azahar Airport
+LCG,ES,Culleredo,A Coruña Airport
+ILD,ES,Lleida,Lleida-Alguaire Airport
+GRO,ES,Girona,Girona-Costa Brava Airport
+GRX,ES,Granada,F.G.L. Airport Granada-Jaén Airport
+IBZ,ES,Ibiza (Eivissa),Ibiza Airport
+XRY,ES,Jerez de la Frontera,Jerez Airport
+LEN,ES,La Virgen del Camino,León Airport
+RJL,ES,Logroño,Logroño-Agoncillo Airport
+MAD,ES,Madrid,Adolfo Suárez Madrid–Barajas Airport
+AGP,ES,Málaga,Málaga-Costa del Sol Airport
+MAH,ES,Mahón (Maó),Menorca Airport
+RMU,ES,Corvera,Region of Murcia International Airport
+PMI,ES,Palma de Mallorca,Palma de Mallorca Airport
+PNA,ES,Pamplona,Pamplona Airport
+REU,ES,Reus,Reus Airport
+SLM,ES,Salamanca,Salamanca Airport
+EAS,ES,Hondarribia,San Sebastián Airport
+SCQ,ES,Santiago de Compostela,Santiago-Rosalía de Castro Airport
+LEU,ES,La Seu d'Urgell Pyrenees and Andorra,Pirineus - la Seu d'Urgel Airport
+VLC,ES,Valencia,Valencia Airport
+VLL,ES,Valladolid,Valladolid Airport
+VIT,ES,Alava,Vitoria Airport
+VGO,ES,Vigo,Vigo Airport
+SDR,ES,Santander,Seve Ballesteros-Santander Airport
+ZAZ,ES,Zaragoza,Zaragoza Airport
+SVQ,ES,Seville,Seville Airport
+BOD,FR,Bordeaux,Bordeaux–Mérignac Airport
+EGC,FR,Bergerac,Bergerac Dordogne-Périgord airport
+LRH,FR,La Rochelle,La Rochelle Île de Ré Airport
+PIS,FR,Poitiers/Biard,Poitiers-Biard Airport
+LIG,FR,Limoges/Bellegarde,Limoges Airport
+TLS,FR,Toulouse/Blagnac,Toulouse-Blagnac Airport
+PUF,FR,Pau/Pyrénées (Uzein),Pau Pyrénées Airport
+LDE,FR,Tarbes/Lourdes/Pyrénées,Tarbes-Lourdes-Pyrénées Airport
+BIQ,FR,Biarritz,Biarritz Pays Basque airport
+DCM,FR,Castres,Castres Mazamet Airport
+RDZ,FR,Rodez/Marcillac,Rodez–Aveyron Airport
+DLE,FR,Dole,Dole Tavaux Airport
+ETZ,FR,Goin,Metz-Nancy-Lorraine Airport
+BIA,FR,Bastia,Bastia-Poretta International airport
+CLY,FR,Calvi,Calvi Sainte Catherine Airport
+FSC,FR,Figari,Figari Sud-Corse Airport
+AJA,FR,Ajaccio,Ajaccio Napoléon Bonaparte airport
+CMF,FR,Chambéry,Chambéry Aix les Bains airport
+CFE,FR,Clermont-Ferrand,Clermont-Ferrand Auvergne airport
+LYS,FR,"Colombier-Saugnieu, Rhône",Lyon Saint-Exupéry Airport
+NCY,FR,Annecy,Annecy Meythet airport
+GNB,FR,Grenoble,Grenoble Alpes Isère Airport
+AUR,FR,Aurillac,Aurillac airport
+CCF,FR,Carcassonne,Carcassonne Salvaza Airport
+MRS,FR,"Marignane, Bouches-du-Rhône",Marseille Provence Airport
+NCE,FR,"Nice, Alpes-Maritimes",Nice-Côte d'Azur Airport
+PGF,FR,Perpignan/Rivesaltes,Perpignan-Rivesaltes (Llabanère) Airport
+MPL,FR,Montpellier/Méditerranée,Montpellier-Méditerranée Airport
+BZR,FR,Béziers,Béziers Vias airport
+AVN,FR,Avignon,Avignon Caumont airport
+BVA,FR,Beauvais,Beauvais-Tillé airport
+XCR,FR,Chalons en Champagne,Chalons Vatry airport
+TUF,FR,"Tours, Indre-et-Loire",Tours Val de Loire Airport
+CDG,FR,"Paris (Roissy-en-France, Val-d'Oise)",Charles de Gaulle International Airport
+ORY,FR,"Paris (Orly, Val-de-Marne)",Paris-Orly Airport
+LIL,FR,Lesquin,Lille Airport
+BES,FR,Brest,Brest Bretagne airport
+DOL,FR,Deauville,Deauville Normandie airport
+CFR,FR,Caen,Caen Carpiquet airport
+RNS,FR,"Saint-Jacques-de-la-Lande, Ille-et-Vilaine",Rennes-Saint-Jacques Airport
+NTE,FR,Nantes,Nantes Atlantique Airport
+BSL,FR,Bâle / Mulhouse,EuroAirport Basel–Mulhouse–Freiburg
+BVE,FR,Brive,Brive Souillac airport
+SXB,FR,Strasbourg,Strasbourg Airport
+TLN,FR,"Hyères, Var",Toulon-Hyères Airport
+FNI,FR,Nîmes/Garons,Nîmes-Arles-Camargue Airport
+FSP,PM,Saint-Pierre,Saint-Pierre Pointe-Blanche Airport
+AXD,GR,Alexandroupolis,Alexandroupoli Democritus Airport
+ATH,GR,Spata-Artemida,Athens Eleftherios Venizelos International Airport
+VOL,GR,Nea Anchialos,Nea Anchialos National Airport
+JKH,GR,Chios Island,Chios Island National Airport
+IOA,GR,Ioannina,Ioannina King Pyrrhus National Airport
+HER,GR,Heraklion,Heraklion International Nikos Kazantzakis Airport
+EFL,GR,Kefallinia Island,"Kefalonia International Airport ""Anna Pollatou"""
+KLX,GR,Kalamata,Kalamata Airport
+KGS,GR,Kos Island,"Kos International Airport ""Ippokratis"""
+AOK,GR,Karpathos Island,Karpathos Airport
+CFU,GR,Kerkyra (Corfu),Corfu Ioannis Kapodistrias International Airport
+KVA,GR,Kavala,Kavala Alexander the Great International Airport
+KZI,GR,Kozani,Kozani National Airport Filippos
+JMK,GR,Mykonos,Mykonos Island National Airport
+MJT,GR,Mytilene,Mytilene International Airport
+PVK,GR,Preveza,Aktion National Airport
+RHO,GR,Rhodes,"Rhodes International Airport ""Diagoras"""
+GPA,GR,Patras,Patras Araxos Agamemnon Airport
+CHQ,GR,Souda,Chania International Airport
+JSI,GR,Skiathos,Skiathos Island National Airport
+SMI,GR,Samos Island,Samos Airport
+JTR,GR,Santorini Island,Santorini International Airport
+JSH,GR,Crete Island,Sitia Airport
+SKG,GR,Thessaloniki,Thessaloniki Macedonia International Airport
+ZTH,GR,Zakynthos,"Zakynthos International Airport ""Dionysios Solomos"""
+BUD,HU,Budapest,Budapest Liszt Ferenc International Airport
+DEB,HU,Debrecen,Debrecen International Airport
+PEV,HU,Pécs,Pécs-Pogány International Airport
+SOB,HU,Sármellék,Hévíz–Balaton Airport
+CRV,IT,Isola di Capo Rizzuto (KR),Crotone Sant'Anna Pythagoras Airport
+BRI,IT,Bari,Bari Karol Wojtyła International Airport
+FOG,IT,Foggia (FG),Foggia Gino Lisa Airport
+PSR,IT,Pescara,Abruzzo Airport
+BDS,IT,Brindisi,Brindisi Airport
+SUF,IT,Lamezia Terme (CZ),Lamezia Terme Sant'Eufemia International Airport
+CIY,IT,Comiso,Comiso Airport
+CTA,IT,Catania,Catania-Fontanarossa Airport
+LMP,IT,Lampedusa,Lampedusa Airport
+PNL,IT,Pantelleria (TP),Pantelleria Airport
+PMO,IT,Palermo,Falcone–Borsellino Airport
+REG,IT,Reggio Calabria,Reggio Calabria Airport
+TPS,IT,Trapani (TP),Vincenzo Florio Airport Trapani-Birgi
+AHO,IT,Alghero,Alghero-Fertilia Airport
+CAG,IT,Cagliari,Cagliari Elmas Airport
+OLB,IT,Olbia (SS),Olbia Costa Smeralda Airport
+MXP,IT,Ferno (VA),Milan Malpensa International Airport
+BGY,IT,Orio al Serio (BG),Il Caravaggio International Airport
+TRN,IT,Caselle Torinese (TO),Turin Airport
+GOA,IT,Genova (GE),Genoa Cristoforo Colombo Airport
+LIN,IT,Segrate (MI),Milano Linate Airport
+PMF,IT,Parma (PR),Parma Airport
+CUF,IT,Levaldigi (CN),Cuneo International Airport
+BZO,IT,Bolzano (BZ),Bolzano Airport
+BLQ,IT,Bologna,Bologna Guglielmo Marconi Airport
+TSF,IT,Treviso (TV),Treviso Airport
+FRL,IT,Forlì (FC),Forlì-Luigi Ridolfi International Airport
+VBS,IT,Montichiari (BS),Brescia Gabriele d'Annunzio Airport
+TRS,IT,Ronchi dei Legionari/Trieste,Trieste Airport
+RMI,IT,Rimini (RN),Federico Fellini International Airport
+VRN,IT,Caselle (VR),Verona Villafranca Valerio Catullo Airport
+AOI,IT,Falconara Marittima (AN),Marche Airport
+VCE,IT,Venezia (VE),Venice Marco Polo Airport
+CIA,IT,Rome,Ciampino–G. B. Pastine International Airport
+FCO,IT,Rome,Rome–Fiumicino Leonardo da Vinci International Airport
+QSR,IT,Salerno,Salerno Costa d'Amalfi Airport
+EBA,IT,Campo nell'Elba (LI),Marina di Campo Airport
+NAP,IT,Napoli,Naples International Airport
+PSA,IT,Pisa (PI),Pisa International Airport
+FLR,IT,Firenze (FI),"Florence Airport, Peretola"
+PEG,IT,Perugia (PG),Perugia San Francesco d'Assisi – Umbria International Airport
+LJU,SI,Zgornji Brnik,Ljubljana Jože Pučnik Airport
+MBX,SI,Maribor,Maribor Edvard Rusjan Airport
+JCL,CZ,České Budějovice,České Budějovice South Bohemian Airport
+KLV,CZ,Karlovy Vary,Karlovy Vary Airport
+OSR,CZ,Mošnov,Leoš Janáček Airport Ostrava
+PED,CZ,Pardubice,Pardubice Airport
+PRG,CZ,Prague,Václav Havel Airport Prague
+BRQ,CZ,Brno,Brno-Tuřany Airport
+TLV,IL,Tel Aviv,Ben Gurion International Airport
+ETM,IL,Eilat,Ramon International Airport
+HFA,IL,Haifa,Uri Michaeli Haifa International Airport
+MLA,MT,Valletta,Malta International Airport
+GRZ,AT,Feldkirchen bei Graz,Graz Airport
+INN,AT,Innsbruck,Innsbruck Airport
+KLU,AT,Klagenfurt am Wörthersee,Klagenfurt Airport
+LNZ,AT,Linz,Linz-Hörsching Airport
+SZG,AT,Salzburg,Salzburg Airport
+VIE,AT,Vienna,Vienna International Airport
+SMA,PT,Vila do Porto,Santa Maria Airport
+BGC,PT,Bragança,Bragança Airport
+CAT,PT,Cascais,Cascais Airport
+FLW,PT,Santa Cruz das Flores,Flores Airport
+FAO,PT,Faro,Faro - Gago Coutinho International Airport
+GRW,PT,Santa Cruz da Graciosa,Graciosa Airport
+HOR,PT,Horta,Horta Airport
+TER,PT,Praia da Vitória,Lajes Airport
+FNC,PT,Funchal,Cristiano Ronaldo International Airport
+PDL,PT,Ponta Delgada,João Paulo II Airport
+PIX,PT,Pico Island,Pico Airport
+PRM,PT,Portimão,Portimão Airport
+OPO,PT,Porto,Francisco de Sá Carneiro Airport
+PXO,PT,Vila Baleira,Porto Santo Airport
+LIS,PT,Lisbon,Lisbon Humberto Delgado Airport
+SJZ,PT,Velas,São Jorge Airport
+VRL,PT,Vila Real,Vila Real Airport
+VSE,PT,Viseu,Aerodromo Goncalves Lobato (Viseu Airport)
+BNX,BA,Mahovljani,Banja Luka International Airport
+OMO,BA,Mostar,Mostar International Airport
+SJJ,BA,Sarajevo,Sarajevo International Airport
+TZL,BA,Dubrave Gornje,Tuzla International Airport
+ARW,RO,Arad,Arad International Airport
+BCM,RO,Bacău,Bacău George Enescu International  Airport
+BAY,RO,Tăuții-Măgherăuș,Maramureș International Airport
+BBU,RO,Bucharest,Bucharest Băneasa Aurel Vlaicu International Airport
+GHV,RO,Brașov (Ghimbav),Brașov-Ghimbav International Airport
+CND,RO,Constanța,Mihail Kogălniceanu International Airport
+CLJ,RO,Cluj-Napoca,Avram Iancu Cluj International Airport
+CRA,RO,Craiova,Craiova International Airport
+IAS,RO,Iaşi,Iaşi International Airport
+OMR,RO,Oradea,Oradea International Airport
+OTP,RO,Otopeni,Bucharest Henri Coandă International Airport
+SBZ,RO,Sibiu,Sibiu International Airport
+SUJ,RO,Satu Mare,Satu Mare International Airport
+SCV,RO,Suceava,Suceava Ștefan cel Mare International Airport
+TGM,RO,Recea,Târgu Mureş Transilvania International Airport
+TSR,RO,Timişoara,Timișoara Traian Vuia International Airport
+GVA,CH,Geneva,Geneva International Airport
+LUG,CH,Agno,Lugano Airport
+BRN,CH,Bern,Bern Airport
+ZRH,CH,Zurich,Zürich Airport
+ACH,CH,St. Gallen,Sankt Gallen Altenrhein Airport
+ESB,TR,Ankara,Esenboğa International Airport
+AYT,TR,Antalya,Antalya International Airport
+GZT,TR,Gaziantep,Gaziantep Oğuzeli International Airport
+KFS,TR,Kastamonu,Kastamonu Airport
+KYA,TR,Konya,Konya Airport
+MZH,TR,Amasya,Amasya Merzifon Airport
+VAS,TR,Sivas,Sivas Nuri Demirağ Airport
+ONQ,TR,Zonguldak,Zonguldak Çaycuma Airport
+MLX,TR,Malatya,Malatya Erhaç Airport
+ASR,TR,Kayseri,Kayseri Erkilet International Airport
+TJK,TR,Tokat,Tokat Airport
+DNZ,TR,Denizli,Çardak Airport
+NAV,TR,Nevşehir,Nevşehir Kapadokya Airport
+BZI,TR,Balıkesir,Balıkesir Airport
+CKZ,TR,Çanakkale,Çanakkale Airport
+ADB,TR,Gaziemir,Adnan Menderes International Airport
+YEI,TR,Yenişehir,Bursa Yenişehir Airport
+DLM,TR,Dalaman,Dalaman International Airport
+TEQ,TR,Çorlu,Tekirdağ Çorlu Airport
+AOE,TR,Eskişehir,Hasan Polatkan Airport
+KZR,TR,Altıntaş,Zafer Airport
+EZS,TR,Elazığ,Elazığ Airport
+OGU,TR,Ordu,Ordu–Giresun Airport
+DIY,TR,Diyarbakır,Diyarbakır Airport
+ERC,TR,Erzincan,Erzincan Airport
+ERZ,TR,Erzurum,Erzurum International Airport
+KSY,TR,Kars,Kars Airport
+TZX,TR,Trabzon,Trabzon International Airport
+VAN,TR,Van,Van Ferit Melen Airport
+BAL,TR,Batman,Batman Airport
+MSR,TR,Muş,Muş Airport
+NOP,TR,Sinop,Sinop Airport
+KCM,TR,Kahramanmaraş,Kahramanmaraş Airport
+AJI,TR,Ağrı,Ağrı Airport
+ADF,TR,Adıyaman,Adıyaman Airport
+MQM,TR,Mardin,Mardin Airport
+GNY,TR,Şanlıurfa,Şanlıurfa GAP Airport
+IGD,TR,Iğdır,Iğdır Airport
+BGG,TR,Bingöl,Bingöl Airport
+NKT,TR,Şırnak,Şırnak Şerafettin Elçi Airport
+YKO,TR,Hakkari,Hakkari Yüksekova Airport
+HTY,TR,Antakya,Hatay Airport
+COV,TR,Tarsus,Çukurova International Airport
+ISE,TR,Isparta,Süleyman Demirel International Airport
+EDO,TR,Edremit,Balıkesir Koca Seyit Airport
+BJV,TR,Bodrum,Milas Bodrum International Airport
+GZP,TR,Gazipaşa,Gazipaşa-Alanya Airport
+SZF,TR,Samsun,Samsun-Çarşamba Airport
+SAW,TR,"Pendik, Istanbul",Istanbul Sabiha Gökçen International Airport
+IST,TR,Istanbul,İstanbul Airport
+RZV,TR,Rize,Rize–Artvin Airport
+RMO,MD,Chişinău,Chişinău International Airport
+OHD,MK,Ohrid,Ohrid St. Paul the Apostle Airport
+SKP,MK,Ilinden,Skopje International Airport
+GIB,GI,Gibraltar,Gibraltar Airport
+BEG,RS,Belgrade,Belgrade Nikola Tesla Airport
+KVO,RS,Kraljevo,Morava Airport
+INI,RS,Niš,Niš Constantine the Great Airport
+TGD,ME,Podgorica,Podgorica Airport / Podgorica Golubovci Airbase
+TIV,ME,Tivat,Tivat Airport
+LZG,CN,Nanchong (Langzhong),Langzhong Gucheng Airport
+BTS,SK,Bratislava,M. R. Štefánik Airport
+KSC,SK,Košice,Košice International Airport
+SLD,SK,Sliač,Sliač Airport
+TAT,SK,Poprad,Poprad-Tatry Airport
+GDT,TC,Cockburn Town,JAGS McCartney International Airport
+NCA,TC,North Caicos,North Caicos Airport
+PLS,TC,Providenciales,Providenciales International Airport
+XSC,TC,South Caicos,South Caicos Airport
+BRX,DO,Barahona,Maria Montez International Airport
+AZS,DO,Samana,Samaná El Catey International Airport
+JBQ,DO,La Isabela,La Isabela International Airport
+LRM,DO,La Romana,Casa De Campo International Airport
+PUJ,DO,Punta Cana,Punta Cana International Airport
+POP,DO,Puerto Plata,Gregorio Luperon International Airport
+SDQ,DO,Santo Domingo,Las Américas International Airport
+STI,DO,Santiago,Cibao International Airport
+GUA,GT,Guatemala City,La Aurora International Airport
+PBR,GT,Puerto Barrios,Puerto Barrios Airport
+RER,GT,Retalhuleu,Retalhuleu Airport
+FRS,GT,San Benito,Mundo Maya International Airport
+LCE,HN,La Ceiba,Golosón International Airport
+SAP,HN,San Pedro Sula,Ramón Villeda Morales International Airport
+GJA,HN,Guanaja,La Laguna Airport
+RTB,HN,Coxen Hole,Juan Manuel Gálvez International Airport
+XPL,HN,Palmerola,Palmerola International Airport
+TGU,HN,Tegucigalpa,Toncontín Airport
+OCJ,JM,Boscobel,Ian Fleming International Airport
+KIN,JM,Kingston,Norman Manley International Airport
+MBJ,JM,Montego Bay,Sangster International Airport
+KTP,JM,Tinson Pen,Tinson Pen Airport
+ACA,MX,Acapulco,General Juan N. Álvarez International Airport
+AGU,MX,Aguascalientes,Aguascalientes International Airport
+HUX,MX,Huatulco,Bahías de Huatulco International Airport
+CME,MX,Ciudad del Carmen,Ciudad del Carmen International Airport
+CUL,MX,Culiacán,Bachigualato Federal International Airport
+CTM,MX,Chetumal,Chetumal International Airport
+CEN,MX,Ciudad Obregón,Ciudad Obregón International Airport
+CPE,MX,Campeche,Ingeniero Alberto Acuña Ongay International Airport
+CJS,MX,Ciudad Juárez,Abraham González International Airport
+CUU,MX,Chihuahua,General Roberto Fierro Villalobos International Airport
+CVM,MX,Ciudad Victoria,General Pedro Jose Mendez International Airport
+CZM,MX,Cozumel,Cozumel International Airport
+DGO,MX,Durango,General Guadalupe Victoria International Airport
+TPQ,MX,Tepic,Amado Nervo National Airport
+GDL,MX,Guadalajara,Guadalajara International Airport
+GYM,MX,Guaymas,General José María Yáñez International Airport
+HMO,MX,Hermosillo,General Ignacio L. Pesqueira International Airport
+CLQ,MX,Colima,Licenciado Miguel de la Madrid International Airport
+SLW,MX,Saltillo,Plan de Guadalupe International Airport
+IZT,MX,Ixtepec,General Antonio Cárdenas Rodríguez National Airport / Ixtepec Air Base
+LMM,MX,Los Mochis,Valle del Fuerte International Airport
+BJX,MX,Silao,Guanajuato International Airport
+LAP,MX,La Paz,Manuel Márquez de León International Airport
+LTO,MX,Loreto,Loreto International Airport
+MAM,MX,Matamoros,General Servando Canales International Airport
+MID,MX,Mérida,Manuel Crescencio Rejón International Airport
+MXL,MX,Mexicali,General Rodolfo Sánchez Taboada International Airport
+MLM,MX,Morelia,General Francisco J. Mujica International Airport
+MTT,MX,Cosoleacaque,Minatitlán/Coatzacoalcos International Airport
+MEX,MX,Mexico City,Mexico City Benito Juárez International Airport
+MTY,MX,Monterrey,Monterrey International Airport
+MZT,MX,Mazatlàn,General Rafael Buelna International Airport
+NLD,MX,Nuevo Laredo,Quetzalcóatl International Airport
+OAX,MX,Oaxaca,Xoxocotlán International Airport
+PAZ,MX,Poza Rica,El Tajín National Airport
+PBC,MX,Puebla,Hermanos Serdán International Airport
+PDS,MX,Piedras Negras,Piedras Negras International Airport
+UPN,MX,Uruapan,Uruapan - Licenciado y General Ignacio Lopez Rayon International Airport
+PVR,MX,Puerto Vallarta,Puerto Vallarta International Airport
+PXM,MX,Puerto Escondido,Puerto Escondido International Airport
+QRO,MX,Querétaro,Querétaro Intercontinental Airport
+REX,MX,Reynosa,General Lucio Blanco International Airport
+SJD,MX,San José del Cabo,Los Cabos International Airport
+CSW,MX,Cabo San Lucas,Cabo San Lucas International Airport
+NLU,MX,Mexico City,Felipe Ángeles International Airport
+SLP,MX,San Luis Potosí,Ponciano Arriaga International Airport
+TRC,MX,Torreón,Francisco Sarabia Tinoco International Airport
+TGZ,MX,Tuxtla Gutiérrez,Angel Albino Corzo International Airport
+TIJ,MX,Tijuana,General Abelardo L. Rodriguez International Airport
+TQO,MX,Tulum,Felipe Carrillo Puerto International Airport Tulum
+TAM,MX,Ciudad Madero,General Francisco Javier Mina International Airport
+TLC,MX,Toluca,Adolfo López Mateos International Airport
+TAP,MX,Tapachula,Tapachula International Airport
+CUN,MX,Cancún,Cancún International Airport
+VSA,MX,Villahermosa,Carlos Rovirosa Pérez International Airport
+VER,MX,Veracruz,General Heriberto Jara International Airport
+ZCL,MX,Zacatecas,General Leobardo C. Ruiz International Airport
+ZIH,MX,Ixtapa,Ixtapa-Zihuatanejo International Airport
+ZLO,MX,Manzanillo,Playa de Oro International Airport
+BEF,NI,Bluefields,Bluefields Airport
+MGA,NI,Managua,Augusto C. Sandino (Managua) International Airport
+PUZ,NI,Puerto Cabezas,Puerto Cabezas Airport
+BOC,PA,Isla Colón,"Bocas del Toro ""Isla Colón"" International Airport"
+CTD,PA,Chitré,Alonso Valderrama Airport
+CHX,PA,Changuinola,Changuinola Captain Manuel Niño International Airport
+DAV,PA,David,Enrique Malek International Airport
+ONX,PA,Colón,Enrique Adolfo Jimenez Airport
+BLB,PA,Panamá City,Panamá Pacífico International Airport
+PAC,PA,Albrook,Marcos A. Gelabert International Airport
+PTY,PA,Tocumen,Tocumen International Airport
+FON,CR,La Fortuna,La Fortuna Arenal Airport
+GLF,CR,Golfito,Golfito Airport
+LIR,CR,Liberia,Daniel Oduber Quirós International Airport
+LIO,CR,Limón,Limón International Airport
+NOB,CR,Nicoya,Nosara Airport
+SJO,CR,San José (Alajuela),Juan Santamaría International Airport
+PJM,CR,Puerto Jimenez,Puerto Jimenez Airport
+SYQ,CR,San Jose,Tobías Bolaños International Airport
+XQP,CR,Quepos,Quepos Managua Airport
+SAL,SV,San Salvador (San Luis Talpa),El Salvador International Airport Saint Óscar Arnulfo Romero y Galdámez
+ILS,SV,San Salvador,Ilopango International Airport
+CYA,HT,Les Cayes,Antoine-Simon International Airport
+CAP,HT,Cap Haitien,Cap Haitien International Airport
+JEE,HT,Carrefour Sanon,Jérémie Airport
+PAP,HT,Port-au-Prince,Toussaint Louverture International Airport
+BCA,CU,Baracoa,Gustavo Rizo Airport
+BYM,CU,Bayamo,Carlos Manuel de Cespedes Airport
+CCC,CU,Cayo Coco,Jardines Del Rey Airport
+CFG,CU,Cienfuegos,Jaime Gonzalez Airport
+CYO,CU,Cayo Largo del Sur,Vilo Acuña International Airport
+CMW,CU,Camaguey,Ignacio Agramonte International Airport
+SCU,CU,Santiago,Antonio Maceo International Airport
+HAV,CU,Havana,José Martí International Airport
+HOG,CU,Holguin,Frank Pais International Airport
+MZO,CU,Manzanillo,Sierra Maestra International Airport
+GER,CU,Nueva Gerona,Rafael Cabrera Airport
+SNU,CU,Santa Clara,Abel Santamaria International Airport
+TND,CU,Trinidad,Alberto Delgado Airport
+VRA,CU,Matanzas,Juan Gualberto Gomez International Airport
+VTU,CU,Las Tunas,Hermanos Ameijeiras Airport
+CYB,KY,West End,Charles Kirkconnell International Airport
+GCM,KY,George Town,Owen Roberts International Airport
+ASD,BS,Andros Town,Andros Town Airport
+TZN,BS,Andros,Congo Town Airport
+MHH,BS,Marsh Harbour,Leonard M. Thompson International Airport
+SAQ,BS,Andros Island,San Andros Airport
+AXP,BS,Spring Point,Spring Point Airport
+TCB,BS,Treasure Cay,Treasure Cay Airport
+CCZ,BS,Chub Cay,Chub Cay Airport
+BIM,BS,South Bimini,South Bimini Airport
+ATC,BS,Arthur's Town,Arthur's Town Airport
+TBI,BS,Cat Island,New Bight Airport
+CRI,BS,Colonel Hill,Colonel Hill Airport
+GGT,BS,Moss Town,Exuma International Airport
+ELH,BS,North Eleuthera,North Eleuthera Airport
+GHB,BS,Governor's Harbour,Governor's Harbour Airport
+RSD,BS,Rock Sound,Rock Sound International Airport
+FPO,BS,Freeport,Grand Bahama International Airport
+IGA,BS,Matthew Town,Inagua Airport
+LGI,BS,Deadman's Cay,Deadman's Cay Airport
+SML,BS,Stella Maris,Stella Maris Airport
+MYG,BS,Abraham Bay Settlement,Mayaguana Airport
+NAS,BS,Nassau,Lynden Pindling International Airport
+ZSA,BS,San Salvador,San Salvador International Airport
+BZE,BZ,Belize City,Philip S. W. Goldson International Airport
+PLJ,BZ,Placencia,Placencia Airport
+RAR,CK,Avarua,Rarotonga International Airport
+NAN,FJ,Nadi,Nadi International Airport
+SUV,FJ,Nausori,Nausori International Airport
+LBS,FJ,Labasa,Labasa Airport
+TBU,TO,Nuku'alofa,Fua'amotu International Airport
+HPA,TO,Lifuka,Lifuka Island Airport
+VAV,TO,Vava'u Island,Vava'u International Airport
+PHG,NG,Port Harcourt,Port Harcourt City Airport / Port Harcourt Air Force Base
+FUN,TV,Funafuti,Funafuti International Airport
+TRW,KI,South Tarawa,Bonriki International Airport
+IUE,NU,Alofi,Niue International Airport
+NLH,CN,Ninglang,Ninglang Luguhu Airport
+WLS,WF,Wallis Island,Hihifo Airport
+PHH,NP,Pokhara,Pokhara International Airport
+APW,WS,Apia,Faleolo International Airport
+PPG,AS,Pago Pago,Pago Pago International Airport
+PPT,PF,Papeete,Fa'a'ā International Airport
+RUR,PF,,Rurutu Airport
+TUB,PF,,Tubuai Airport
+AAA,PF,Anaa,Anaa Airport
+FGU,PF,Fangatau,Fangatau Airport
+TIH,PF,Tuherahera,Tikehau Airport
+FAV,PF,,Fakarava Airport
+XMH,PF,,Manihi Airport
+GMR,PF,,Totegegie Airport
+KKR,PF,Raitahiti,Kaukura Airport
+MKP,PF,Makemo,Makemo Airport
+TKP,PF,,Takapoto Airport
+AXR,PF,,Arutua Airport
+MVT,PF,,Mataiva Airport
+AHE,PF,Ahe Atoll,Ahe Airport
+TKX,PF,,Takaroa Airport
+NHV,PF,Nuku Hiva,Nuku Hiva Airport
+AUQ,PF,Hiva Oa Island,Hiva Oa-Atuona Airport
+BOB,PF,Motu Mute,Bora Bora Airport
+RGI,PF,,Rangiroa Airport
+HUH,PF,Fare,Huahine-Fare Airport
+MOZ,PF,Moorea-Maiao,Moorea Temae Airport
+HOI,PF,Otepa,Hao Airport
+MAU,PF,,Maupiti Airport
+RFP,PF,Uturoa,Raiatea Airport
+SON,VU,Luganville,Santo Pekoa International Airport
+VLI,VU,Port Vila,Bauerfield International Airport
+TAH,VU,Tanna Island,Whitegrass Airport
+TGJ,NC,Tiga,Tiga Airport
+KNQ,NC,Koné,Koné Airport
+ILP,NC,Île des Pins,Île des Pins Airport
+LIF,NC,Lifou,Lifou Airport
+GEA,NC,Nouméa,Nouméa Magenta Airport
+MEE,NC,Maré,Maré Airport
+TOU,NC,Touho,Touho Airport
+UVE,NC,Ouvéa,Ouvéa Airport
+NOU,NC,Nouméa (La Tontouta),La Tontouta International Airport
+AKL,NZ,Auckland,Auckland International Airport
+TUO,NZ,Taupo,Taupo Airport
+CHC,NZ,Christchurch,Christchurch International Airport
+CHT,NZ,Te One,Inia William Tuuta Memorial Airport
+DUD,NZ,Dunedin,Dunedin International Airport
+GIS,NZ,Gisborne,Gisborne Airport
+HKK,NZ,,Hokitika Airfield
+HLZ,NZ,Hamilton,Hamilton International Airport
+KKE,NZ,Kerikeri,Kerikeri Airport
+KAT,NZ,Awanui,Kaitaia Airport
+NPL,NZ,New Plymouth,New Plymouth Airport
+NPE,NZ,Napier,Hawke's Bay Airport
+NSN,NZ,Nelson,Nelson Airport
+IVC,NZ,Invercargill,Invercargill Airport
+PMR,NZ,Palmerston North,Palmerston North Airport
+ZQN,NZ,Queenstown,Queenstown Airport
+ROT,NZ,Rotorua,Rotorua Regional Airport
+TRG,NZ,Tauranga,Tauranga Airport
+TIU,NZ,,Timaru Airport
+BHE,NZ,Blenheim,Woodbourne Airport
+WKA,NZ,Wanaka,Wanaka Airport
+WHK,NZ,Whakatāne,Whakatāne Airport
+WLG,NZ,Wellington,Wellington International Airport
+WRE,NZ,Whangarei,Whangarei Airport
+WSZ,NZ,Westport,Westport Airport
+WAG,NZ,Wanganui,Wanganui Airport
+HEA,AF,Guzara,Herat - Khwaja Abdullah Ansari International Airport
+KBL,AF,Kabul,Kabul International Airport
+KDH,AF,Kandahar,Ahmad Shah Baba International Airport
+KHT,AF,Khost,Khost International Airport
+MZR,AF,Mazar-i-Sharif,Mazar-i-Sharif International Airport
+BAH,BH,Manama,Bahrain International Airport
+OCS,GQ,Corisco Island,Corisco International Airport
+AHB,SA,Abha,Abha International Airport
+HOF,SA,Hofuf,Al-Ahsa International Airport
+ULH,SA,Al-Ula,Al-Ula International Airport
+ABT,SA,Al-Baha,King Saud Bin Abdulaziz (Al Baha) Airport
+BHH,SA,Bisha,Bisha Airport
+DMM,SA,Ad Dammam,King Fahd International Airport
+DWD,SA,Dawadmi,Dawadmi Domestic Airport
+GIZ,SA,Jizan,Jizan Regional Airport / King Abdullah bin Abdulaziz Airport
+ELQ,SA,Qassim,Prince Naif bin Abdulaziz International Airport
+URY,SA,Gurayat,Gurayat Domestic Airport
+HAS,SA,Hail,Hail International Airport
+JED,SA,Jeddah,King Abdulaziz International Airport
+KMC,SA,King Khaled Military City,King Khaled Military City Airport
+MED,SA,Medina,Prince Mohammad Bin Abdulaziz Airport
+EAM,SA,Najran,Najran Domestic Airport
+NUM,SA,Sharma,Neom Bay Airport
+AQI,SA,Qaisumah,Qaisumah–Hafar Al-Batin International Airport
+RAH,SA,Rafha,Rafha Domestic Airport
+RUH,SA,Riyadh,King Khalid International Airport
+RAE,SA,Arar,Arar Domestic Airport
+SHW,SA,Sharurah,Sharurah Domestic Airport
+AJF,SA,Al-Jawf,Al-Jawf International Airport
+TUU,SA,Tabuk,Prince Sultan bin Abdulaziz International Airport
+TIF,SA,Taif,Taif International Airport
+TUI,SA,Turaif,Turaif Domestic Airport
+WAE,SA,Wadi Al Dawasir,Wadi Al Dawasir Domestic Airport
+EJH,SA,Al Wajh,Al Wajh Domestic Airport
+YNB,SA,Yanbu,Prince Abdulmohsen Bin Abdulaziz International Airport
+ABD,IR,Abadan,Abadan Ayatollah Jami International Airport
+DEF,IR,Dezful,Dezful Airport
+GCH,IR,Gachsaran,Gachsaran Airport
+MRX,IR,Mahshahr,Mahshahr Airport
+AWZ,IR,Ahvaz,Qasem Soleimani International Airport
+AEU,IR,Abu Musa,Abu Musa Island Airport
+BUZ,IR,Bushehr,Bushehr Airport
+KIH,IR,Kish Island,Kish International Airport
+BDH,IR,Bandar Lengeh,Bandar Lengeh International Airport
+PGU,IR,Khiyaroo,Persian Gulf International Airport
+KHK,IR,Khark,Khark Airport
+KSH,IR,Kermanshah,Shahid Ashrafi Esfahani Airport
+KHD,IR,,Khoram Abad Airport
+SDG,IR,,Sanandaj Airport
+KKS,IR,Kashan,Kashan Airport
+IFN,IR,Isfahan,Isfahan Shahid Beheshti International Airport
+RAS,IR,Rasht,Sardar-e-Jangal Airport
+HDM,IR,Hamadan,Hamadan Airport
+IKA,IR,Tehran,Imam Khomeini International Airport
+THR,IR,Tehran,Mehrabad International Airport
+PYK,IR,Karaj,Payam International Airport
+BND,IR,Bandar Abbas,Bandar Abbas International Airport
+KER,IR,Kerman,Ayatollah Hashemi Rafsanjani International Airport
+BXR,IR,Bam,Bam Airport
+GSM,IR,Qeshm(Dayrestan),Qeshm International Airport
+RJN,IR,Rafsanjan,Rafsanjan Airport
+XBJ,IR,Birjand,Birjand International Airport
+MHD,IR,Mashhad,Mashhad International Airport
+BJB,IR,Bojnord,Bojnord Airport
+AFZ,IR,Sabzevar,Sabzevar National Airport
+NSH,IR,Nowshahr,Nowshahr Airport
+RZR,IR,Ramsar,Ramsar Airport
+SRY,IR,Sari,Sari Dasht-e Naz International Airport
+LRR,IR,Lar,Lar Airport
+LFM,IR,Lamerd,Lamerd Airport
+SYZ,IR,Shiraz,Shiraz Shahid Dastghaib International Airport
+ADU,IR,Ardabil,Ardabil Airport
+OMH,IR,Urmia,Urmia Airport
+TBZ,IR,Tabriz,Tabriz International Airport
+AZD,IR,Yazd,Shahid Sadooghi Airport
+ZBR,IR,Konarak,Chabahar Konarak International Airport
+ZAH,IR,Zahedan,Zahedan International Airport
+AMM,JO,Amman,Queen Alia International Airport
+ADJ,JO,Amman,Marka International (Amman Civil) Airport
+AQJ,JO,Aqaba,King Hussein International Airport
+KWI,KW,Kuwait City,Kuwait International Airport
+BEY,LB,Beirut,Beirut Rafic Hariri International Airport
+DQM,OM,Duqm,Duqm International Airport
+AUH,AE,Abu Dhabi,Zayed International Airport
+AAN,AE,Al Ain,Al Ain International Airport
+DXB,AE,Dubai,Dubai International Airport
+DWC,AE,Dubai(Jebel Ali),Al Maktoum International Airport
+FJR,AE,Fujairah,Fujairah International Airport
+RKT,AE,Ras Al Khaimah,Ras Al Khaimah International Airport
+SHJ,AE,Sharjah,Sharjah International Airport
+KHS,OM,Khasab,Khasab Airport
+MCT,OM,Muscat/Seeb,Muscat International Airport
+SLL,OM,Salalah,Salalah International Airport
+OHS,OM,Suhar,Suhar International Airport
+BHV,PK,Bahawalpur,Bahawalpur Airport
+CJL,PK,Chitral,Chitral Airport
+DEA,PK,Dera Ghazi Khan,Dera Ghazi Khan Airport
+LYP,PK,Faisalabad,Faisalabad International Airport
+GWD,PK,Gurandani,New Gwadar International Airport
+GIL,PK,Gilgit,Gilgit Airport
+ISB,PK,Attock,Islamabad International Airport
+KHI,PK,Karachi,Jinnah International Airport
+LHE,PK,Lahore,Allama Iqbal International Airport
+MUX,PK,Multan,Multan International Airport
+WNS,PK,Nawabashah,Shaheed Benazirabad Airport
+PEW,PK,Peshawar,Bacha Khan International Airport
+UET,PK,Quetta,Quetta International Airport
+RYK,PK,Rahim Yar Khan,Shaikh Zaid Airport
+KDU,PK,Skardu,Skardu International Airport
+SKZ,PK,Sukkur,Begum Nusrat Bhutto International Airport Sukkur
+SKT,PK,Sialkot,Sialkot International Airport
+TUK,PK,Turbat,Turbat International Airport
+PZH,PK,Fort Sandeman,Zhob Airport
+BGW,IQ,Baghdad,Baghdad International Airport / New Al Muthana Air Base
+EBL,IQ,Arbil,Erbil International Airport
+KIK,IQ,Kirkuk,Kirkuk International Airport
+BSR,IQ,Basra,Basra International Airport
+NJF,IQ,Najaf,Al Najaf International Airport
+ISU,IQ,Sulaymaniyah,Jalal Talabani International Airport
+ALP,SY,Aleppo,Aleppo International Airport
+DAM,SY,Damascus,Damascus International Airport
+KAC,SY,Qamishli,Qamishli International Airport
+DOH,QA,Doha,Hamad International Airport
+ADE,YE,Aden,Aden International Airport
+AAY,YE,Al Ghaydah,Al Ghaydah International Airport
+RIY,YE,Mukalla(Riyan),Riyan International Airport
+SAH,YE,Sanaa,Sanaa International Airport
+SCT,YE,Mori,Socotra Airport
+GXF,YE,Seiyun,Seiyun Hadhramaut International Airport
+TAI,YE,Taiz,Taiz International Airport
+BTI,US,Barter Island,Barter Island Long Range Radar Station Airport
+BET,US,Bethel,Bethel Airport
+BRW,US,Utqiaġvik,Wiley Post Will Rogers Memorial Airport
+CDB,US,Cold Bay,Cold Bay Airport
+CDV,US,Cordova,Merle K (Mudhole) Smith Airport
+DRG,US,Deering,Deering Airport
+ADK,US,Adak,Adak Airport
+DLG,US,Dillingham,Dillingham Airport
+ADQ,US,Kodiak,Kodiak Airport
+DUT,US,Unalaska,Tom Madsen (Dutch Harbor) Airport
+EMK,US,Emmonak,Emmonak Airport
+ENA,US,Kenai,Kenai Municipal Airport
+FAI,US,Fairbanks,Fairbanks International Airport
+ABL,US,Ambler,Ambler Airport
+GAL,US,Galena,Edward G. Pitka Sr Airport
+GKN,US,Gulkana,Gulkana Airport
+GAM,US,Gambell,Gambell Airport
+GST,US,Gustavus,Gustavus Airport
+HCR,US,Holy Cross,Holy Cross Airport
+HSL,US,Huslia,Huslia Airport
+HNS,US,Haines,Haines Airport
+HOM,US,Homer,Homer Airport
+EGX,US,Egegik,Egegik Airport
+IAN,US,Kiana,Bob Baker Memorial Airport
+ILI,US,Iliamna,Iliamna Airport
+UTO,US,Utopia Creek,Indian Mountain LRRS Airport
+JNU,US,Juneau,Juneau International Airport
+AKN,US,King Salmon,King Salmon Airport
+AKP,US,Anaktuvuk Pass,Anaktuvuk Pass Airport
+KTN,US,Ketchikan,Ketchikan International Airport
+KLW,US,Klawock,Klawock Airport
+LUR,US,Cape Lisburne,Cape Lisburne LRRS Airport
+MCG,US,McGrath,McGrath Airport
+MRI,US,Anchorage,Merrill Field
+MYU,US,Mekoryuk,Mekoryuk Airport
+ANC,US,Anchorage,Ted Stevens Anchorage International Airport
+ANI,US,Aniak,Aniak Airport
+ANV,US,Anvik,Anvik Airport
+OME,US,Nome,Nome Airport
+ORT,US,Northway,Northway Airport
+OTZ,US,Kotzebue,Ralph Wien Memorial Airport
+STG,US,St George,St George Airport
+PSG,US,Petersburg,Petersburg James A Johnson Airport
+PTH,US,Port Heiden,Port Heiden Airport
+PTU,US,Platinum,Platinum Airport
+NUI,US,Nuiqsut,Nuiqsut Airport
+ARC,US,Arctic Village,Arctic Village Airport
+RBY,US,Ruby,Ruby Airport
+SVA,US,Savoonga,Savoonga Airport
+SCC,US,Deadhorse,Deadhorse Airport
+SDP,US,Sand Point,Sand Point Airport
+SIT,US,Sitka,Sitka Rocky Gutierrez Airport
+SNP,US,St Paul Island,St Paul Island Airport
+ATK,US,Atqasuk,Atqasuk Edward Burnell Sr Memorial Airport
+UNK,US,Unalakleet,Unalakleet Airport
+VDZ,US,Valdez,Valdez Pioneer Field
+WRG,US,Wrangell,Wrangell Airport
+AIN,US,Wainwright,Wainwright Airport
+YAK,US,Yakutat,Yakutat Airport
+FYU,US,Fort Yukon,Fort Yukon Airport
+ROP,MP,Rota Island,Rota International Airport
+SPN,MP,"I Fadang, Saipan",Saipan International Airport
+GUM,GU,Hagåtña,Antonio B. Won Pat International Airport
+TIQ,MP,Tinian Island,Francisco Manglona Borja / Tinian International Airport
+HNM,US,Hana,Hana Airport
+JHM,US,Lahaina,Kapalua Airport
+KOA,US,Kailua-Kona,Ellison Onizuka Kona International Airport at Keāhole
+LIH,US,"Lihue, Kauai",Lihue Airport
+MKK,US,Kaunakakai,Molokai Airport
+MUE,US,Waimea (Kamuela),Waimea Kohala Airport
+HNL,US,"Honolulu, Oahu",Daniel K. Inouye International Airport
+LNY,US,Lanai City,Lanai Airport
+OGG,US,Kahului,Kahului International Airport
+ITO,US,Hilo,Hilo International Airport
+MAJ,MH,Majuro Atoll,Marshall Islands International Airport
+KWA,MH,Kwajalein,Bucholz Army Air Field
+CXI,KI,Kiritimati,Cassidy International Airport
+PIZ,US,Point Lay,Point Lay LRRS Airport
+TKK,FM,Weno Island,Chuuk International Airport
+PNI,FM,Pohnpei Island,Pohnpei International Airport
+ROR,PW,Babelthuap Island,Roman Tmetuchl International Airport
+KSA,FM,Okat,Kosrae International Airport
+YAP,FM,Yap Island,Yap International Airport
+AWK,UM,Wake Island,Wake Island Airfield
+KNH,TW,Shang-I,Kinmen Airport
+LZN,TW,Matsu (Nangan),Matsu Nangan Airport
+TTT,TW,Taitung City,Taitung Airport
+KHH,TW,Kaohsiung (Xiaogang),Kaohsiung International Airport
+CYI,TW,Shuishang,Chiayi Airport
+KYD,TW,Orchid Island,Lanyu Airport
+RMQ,TW,Taichung (Qingshui),Taichung International Airport / Ching Chuang Kang Air Base
+MFK,TW,Matsu (Beigan),Matsu Beigan Airport
+TNN,TW,Tainan (Rende),Tainan International Airport / Tainan Air Base
+MZG,TW,Huxi,Penghu Magong Airport
+TSA,TW,Taipei (Songshan),Taipei Songshan International Airport
+TPE,TW,Taoyuan,Taiwan Taoyuan International Airport
+HUN,TW,Hualien City,Hualien Chiashan Airport
+NRT,JP,Narita,Narita International Airport
+MMJ,JP,Matsumoto,Shinshu-Matsumoto Airport
+IBR,JP,Omitama,Ibaraki Airport
+KIX,JP,Osaka,Kansai International Airport
+SHM,JP,Shirahama,Nanki Shirahama Airport
+UKB,JP,Kobe,Kobe Airport
+TJH,JP,Toyooka,Konotori Tajima Airport
+OBO,JP,Obihiro,Tokachi-Obihiro Airport
+CTS,JP,Sapporo,New Chitose Airport
+HKD,JP,Hakodate,Hakodate Airport
+KUH,JP,Kushiro,Kushiro Airport
+MMB,JP,Ōzora,Memanbetsu Airport
+SHB,JP,Nakashibetsu,Nakashibetsu Airport
+OKD,JP,Sapporo,Sapporo Okadama Airport
+WKJ,JP,Wakkanai,Wakkanai Airport
+AXJ,JP,Amakusa,Amakusa Airport
+IKI,JP,Iki,Iki Airport
+UBJ,JP,Ube,Yamaguchi Ube Airport
+TSJ,JP,Tsushima,Tsushima Airport
+MBE,JP,Monbetsu,Monbetsu Airport
+AKJ,JP,Higashikagura,Asahikawa Airport
+OIR,JP,Okushiri Island,Okushiri Airport
+RIS,JP,Rishiri,Rishiri Airport
+KUM,JP,Yakushima,Yakushima Airport
+FUJ,JP,Goto,Fukue Airport
+FUK,JP,Fukuoka,Fukuoka Airport
+TNE,JP,Tanegashima,New Tanegashima Airport
+KOJ,JP,Kagoshima,Kagoshima Airport
+KMI,JP,Miyazaki,Miyazaki Airport
+OIT,JP,Oita,Oita Airport
+KKJ,JP,Kitakyushu,Kitakyushu Airport
+HSG,JP,Saga,Kyushu Saga International Airport
+KMJ,JP,Kumamoto,Kumamoto Airport
+NGS,JP,Nagasaki,Nagasaki Airport
+NGO,JP,Tokoname,Chubu Centrair International Airport
+ASJ,JP,Amami,Amami Airport
+OKE,JP,Wadomari,Okinoerabu Airport
+KKX,JP,Kikai,Kikai Airport
+TKN,JP,Amagi,Tokunoshima Airport
+NKM,JP,Nagoya,Nagoya Airport / JASDF Komaki Air Base
+KMQ,JP,Kanazawa,Komatsu Airport / JASDF Komatsu Air Base
+OKI,JP,Okinoshima,Oki Global Geopark Airport
+FSZ,JP,Makinohara / Shimada,Mount Fuji Shizuoka Airport
+TOY,JP,Toyama,Toyama Kitokito Airport
+NTQ,JP,Wajima,Noto Satoyama Airport
+HIJ,JP,Hiroshima,Hiroshima Airport
+OKJ,JP,Okayama,Okayama Momotaro Airport
+IZO,JP,Izumo,Izumo Enmusubi Airport
+YGJ,JP,Yonago,Yonago Kitaro Airport / JASDF Miho Air Base
+IWK,JP,Iwakuni,Iwakuni Kintaikyo Airport
+KCZ,JP,Nankoku,Kochi Ryoma Airport
+MYJ,JP,Matsuyama,Matsuyama Airport
+ITM,JP,Osaka,Osaka Itami International Airport
+TTJ,JP,Tottori,Tottori Sand Dunes Conan Airport
+TKS,JP,Tokushima,Tokushima Awaodori Airport / JMSDF Tokushima Air Base
+TAK,JP,Takamatsu,Takamatsu Airport
+IWJ,JP,Masuda,Iwami Airport
+AOJ,JP,Aomori,Aomori Airport
+GAJ,JP,Higashine,Yamagata Airport
+SDS,JP,Sado,Sado Airport
+FKS,JP,Sukagawa,Fukushima Airport
+HNA,JP,Hanamaki,Iwate Hanamaki Airport
+AXT,JP,Akita,Akita Airport
+MSJ,JP,Misawa,Misawa Airport / Misawa Air Base
+KIJ,JP,Niigata,Niigata Airport
+ONJ,JP,Kitaakita,Odate Noshiro Airport
+SDJ,JP,Natori,Sendai Airport
+SYO,JP,Shonai,Shonai Airport
+HAC,JP,Hachijojima,Hachijojima Airport
+OIM,JP,Izu Oshima,Oshima Airport
+MYE,JP,Miyakejima,Miyakejima Airport
+HND,JP,Tokyo,Tokyo Haneda International Airport
+MWX,KR,Muan (Piseo-ri),Muan International Airport
+KWJ,KR,Gwangju,Gwangju Airport
+KUV,KR,Gunsan,Gunsan Airport / Gunsan Air Base
+RSU,KR,Yeosu,Yeosu Airport
+WJU,KR,Wonju,Wonju Airport / Hoengseong Air Base (K-38/K-46)
+YNY,KR,Gonghang-ro,Yangyang International Airport
+CJU,KR,Jeju City,Jeju International Airport
+PUS,KR,Busan,Gimhae International Airport
+HIN,KR,Sacheon,Sacheon Airport / Sacheon Air Base
+USN,KR,Ulsan,Ulsan Airport
+ICN,KR,Seoul,Incheon International Airport
+GMP,KR,Seoul,Seoul Gimpo International Airport
+KPO,KR,Pohang,Pohang Airport (G-815/K-3)
+TAE,KR,Daegu,Daegu International Airport
+CJJ,KR,Cheongju,Cheongju International Airport
+OKA,JP,Naha,Naha International Airport
+ISG,JP,Ishigaki,New Ishigaki Airport
+UEO,JP,Kumejima,Kumejima Airport
+MMD,JP,Minamidaito,Minamidaito Airport
+MMY,JP,Miyakojima,Miyako Airport
+KTD,JP,Kitadaitōjima,Kitadaito Airport
+SHI,JP,Miyakojima,Shimojishima Airport
+TRA,JP,Tarama,Tarama Airport
+RNJ,JP,Yoron,Yoron Airport
+OGN,JP,Yonaguni,Yonaguni Airport
+SFS,PH,Olongapo,Subic Bay International Airport / Naval Air Station Cubi Point
+CRK,PH,Mabalacat,Clark International Airport / Clark Air Base
+LAO,PH,Laoag City,Laoag International Airport
+DRP,PH,Legazpi,Bicol International Airport
+MNL,PH,Manila (Pasay),Ninoy Aquino International Airport
+CBO,PH,Datu Odin Sinsuat,Cotabato (Awang) Airport
+DVO,PH,Davao,Francisco Bangoy International Airport
+BXU,PH,Butuan,Bancasi Airport
+DPL,PH,Dipolog,Dipolog Airport
+CGM,PH,Mambajao,Camiguin Airport
+JOL,PH,Jolo,Jolo Airport
+TWT,PH,Bongao,Sanga Sanga Airport
+OZC,PH,Ozamiz,Labo Airport
+PAG,PH,Pagadian,Pagadian Airport
+GES,PH,General Santos,General Santos International Airport
+SUG,PH,Surigao City,Surigao Airport
+CGY,PH,Laguindingan,Laguindingan International Airport
+ZAM,PH,Zamboanga,Zamboanga International Airport
+TAG,PH,Panglao,Bohol-Panglao International Airport
+SJI,PH,San Jose,San Jose Airport
+WNP,PH,Naga,Naga Airport
+BSO,PH,Basco,Basco Airport
+TUG,PH,Tuguegarao City,Tuguegarao Airport
+VRC,PH,Virac,Virac Airport
+CYZ,PH,Cauayan City,Cauayan Airport
+TAC,PH,Tacloban City,Daniel Z. Romualdez Airport
+BCD,PH,Bacolod City,Bacolod-Silay International Airport
+CYP,PH,Calbayog City,Calbayog Airport
+DGT,PH,Dumaguete City,Sibulan Airport
+MPH,PH,Caticlan,Godofredo P. Ramos Airport
+CRM,PH,Catarman,Catarman National Airport
+ILO,PH,Cabatuan,Iloilo International Airport
+MBT,PH,Masbate,Moises R. Espinosa Airport
+KLO,PH,Kalibo,Kalibo International Airport
+CEB,PH,Cebu City/Lapu-Lapu City,Mactan Cebu International Airport
+PPS,PH,Puerto Princesa,Puerto Princesa International Airport / PAF Antonio Bautista Air Base
+RXS,PH,Roxas City,Roxas Airport
+TBH,PH,Tablas Island,Tugdan Airport
+USU,PH,Coron,Francisco B. Reyes (Busuanga) Airport
+RSI,SA,Hanak,Red Sea International Airport
+PRA,AR,Parana,General Urquiza Airport
+ROS,AR,Rosario,Rosario Islas Malvinas International Airport
+SFN,AR,Santa Fe,Sauce Viejo Airport
+AEP,AR,Buenos Aires,Aeroparque Jorge Newbery
+COR,AR,Cordoba,Ingeniero Aeronáutico Ambrosio L.V. Taravella International Airport
+EZE,AR,Buenos Aires (Ezeiza),Ezeiza International Airport - Ministro Pistarini
+MDZ,AR,Mendoza,Governor Francisco Gabrielli International Airport
+AFA,AR,San Rafael,Suboficial Ay Santiago Germano Airport
+CTC,AR,Catamarca,Coronel Felipe Varela International Airport
+SDE,AR,Santiago del Estero,Vicecomodoro Angel D. La Paz Aragonés Airport
+IRJ,AR,La Rioja,Capitan V A Almonacid Airport
+RHD,AR,Termas de Río Hondo,Termas de Río Hondo international Airport
+TUC,AR,San Miguel de Tucumán,Teniente Benjamín Matienzo International Airport
+UAQ,AR,San Juan,Domingo Faustino Sarmiento Airport
+LUQ,AR,San Luis,Brigadier Mayor D Cesar Raul Ojeda Airport
+CNQ,AR,Corrientes,Corrientes Airport
+RES,AR,Resistencia,Resistencia International Airport
+FMA,AR,Formosa,Formosa National Airport
+IGR,AR,Puerto Iguazu,Cataratas Del Iguazú International Airport
+PSS,AR,Posadas,Libertador Gral D Jose De San Martin Airport
+SLA,AR,Salta,Martín Miguel de Güemes International Airport
+JUJ,AR,San Salvador de Jujuy,Gobernador Horacio Guzman International Airport
+CRD,AR,Comodoro Rivadavia,General Enrique Mosconi International Airport
+EQS,AR,Esquel,Esquel Brigadier Antonio Parodi International Airport
+LHS,AR,Las Heras,Las Heras Airport
+REL,AR,Rawson,Almirante Marco Andres Zar Airport
+VDM,AR,Viedma / Carmen de Patagones,Gobernador Castello Airport
+PMY,AR,Puerto Madryn,El Tehuelche Airport
+FTE,AR,El Calafate,El Calafate - Commander Armando Tola International Airport
+PUD,AR,Puerto Deseado,Puerto Deseado Airport
+RGA,AR,Rio Grande,Gobernador Ramón Trejo Noel International Airport
+RGL,AR,Rio Gallegos,Piloto Civil Norberto Fernández International Airport
+USH,AR,Ushuaia,Ushuaia - Malvinas Argentinas International Airport
+PMQ,AR,Perito Moreno,Perito Moreno Jalil Hamer Airport
+BHI,AR,Bahía Blanca,Comandante Espora Airport
+SST,AR,Santa Teresita,Santa Teresita Airport
+MDQ,AR,Mar del Plata,Ástor Piazzola International Airport
+NQN,AR,Neuquén,Presidente Perón International Airport
+NEC,AR,Necochea,Necochea Airport
+RSA,AR,Santa Rosa,Santa Rosa Airport
+BRC,AR,San Carlos de Bariloche,Teniente Luis Candelaria International Airport
+CPC,AR,Chapelco/San Martin de los Andes,Aviador C. Campos Airport
+JTC,BR,Bauru,Bauru/Arealva–Moussa Nakhal Tobias State Airport
+AQA,BR,Araraquara,Araraquara Airport
+AJU,BR,Aracaju,Aracaju - Santa Maria Airport
+AFL,BR,Alta Floresta,Piloto Osvaldo Marques Dias Airport
+ARU,BR,Araçatuba,Araçatuba Airport
+AAX,BR,Araxá,Romeu Zema Airport
+BEL,BR,Belém,Val de Cans/Júlio Cezar Ribeiro International Airport
+BSB,BR,Brasília,Presidente Juscelino Kubitschek International Airport
+BVB,BR,Boa Vista,Atlas Brasil Cantanhede International Airport
+CAC,BR,Cascavel,Coronel Adalberto Mendes da Silva Airport
+CNF,BR,Belo Horizonte,Tancredo Neves International Airport
+CGR,BR,Campo Grande,Campo Grande Airport
+XAP,BR,Chapecó,Serafin Enoss Bertaso Airport
+CKS,BR,Parauapebas,Carajás Airport
+CAW,BR,Campos dos Goytacazes,Bartolomeu Lisandro Airport
+CMG,BR,Corumbá,Corumbá International Airport
+CWB,BR,Curitiba,Curitiba-Afonso Pena International Airport
+CXJ,BR,Caxias do Sul,Hugo Cantergiani Regional Airport
+CGB,BR,Cuiabá,Várzea Grande–Marechal Rondon International Airport
+CZS,BR,Cruzeiro Do Sul,Cruzeiro do Sul Airport
+PPB,BR,Presidente Prudente,Presidente Prudente Airport
+MAO,BR,Manaus,Eduardo Gomes International Airport
+IGU,BR,Foz do Iguaçu,Cataratas International Airport
+FLN,BR,Florianópolis,Hercílio Luz International Airport
+FEN,BR,Fernando de Noronha,Fernando de Noronha Airport
+FOR,BR,Fortaleza,Pinto Martins International Airport
+GIG,BR,Rio De Janeiro,Rio de Janeiro Galeão – Tom Jobim International Airport
+GYN,BR,Goiânia,Santa Genoveva International Airport
+GRU,BR,São Paulo,São Paulo/Guarulhos–Governor André Franco Montoro International Airport
+GVR,BR,Governador Valadares,Coronel Altino Machado Airport
+ATM,BR,Altamira,Altamira Interstate Airport
+ITB,BR,Itaituba,Itaituba Airport
+IOS,BR,Ilhéus,Bahia - Jorge Amado Airport
+IPN,BR,Ipatinga,Usiminas Airport
+IMP,BR,Imperatriz,Prefeito Renato Moreira Airport
+JJD,BR,Cruz,Comandante Ariston Pessoa Airport
+JDF,BR,Juiz de Fora,Francisco de Assis Airport
+JPA,BR,João Pessoa,Presidente Castro Pinto International Airport
+JOI,BR,Joinville,Lauro Carneiro de Loyola Airport
+CPV,BR,Campina Grande,Presidente João Suassuna Airport
+VCP,BR,Campinas,Viracopos International Airport
+LAJ,BR,Lages,Lages Airport
+LDB,BR,Londrina,Governor José Richa Airport
+MAB,BR,Marabá,João Correa da Rocha Airport
+MGF,BR,Maringá,Regional de Maringá - Sílvio Name Júnior Airport
+MOC,BR,Montes Claros,Mário Ribeiro Airport
+MII,BR,Marília,Frank Miloye Milenkowichi–Marília State Airport
+MCZ,BR,Maceió,Zumbi dos Palmares International Airport
+MCP,BR,Macapá,Macapá - Alberto Alcolumbre International Airport
+MVF,BR,Mossoró,Dix-Sept Rosado Airport
+MNX,BR,Manicoré,Manicoré Airport
+NVT,BR,Navegantes,Ministro Victor Konder International Airport
+GEL,BR,Santo Ângelo,Santo Ângelo Airport
+POA,BR,Porto Alegre,Porto Alegre-Salgado Filho International Airport
+PHB,BR,Parnaíba,Parnaíba - Prefeito Doutor João Silva Filho International Airport
+PFB,BR,Passo Fundo,Lauro Kurtz Airport
+PGZ,BR,Ponta Grossa,Ponta Grossa Airport - Comandante Antonio Amilton Beraldo
+PMW,BR,Palmas,Brigadeiro Lysias Rodrigues Airport
+PET,BR,Pelotas,João Simões Lopes Neto International Airport
+PNZ,BR,Petrolina,Senador Nilo Coelho Airport
+PMG,BR,Ponta Porã,Ponta Porã Airport
+BPS,BR,Porto Seguro,Porto Seguro International Airport
+PVH,BR,Porto Velho,Governador Jorge Teixeira de Oliveira International Airport
+RBR,BR,Rio Branco,Rio Branco-Plácido de Castro International Airport
+ROO,BR,Rondonópolis,Maestro Marinho Franco Airport
+REC,BR,Recife,Recife/Guararapes - Gilberto Freyre International Airport
+SDU,BR,Rio de Janeiro,Santos Dumont Airport
+RAO,BR,Ribeirão Preto,Leite Lopes Airport
+NAT,BR,Natal,Rio Grande do Norte/São Gonçalo do Amarante–Governador Aluízio Alves International Airport
+SJK,BR,São José Dos Campos,Professor Urbano Ernesto Stumpf Airport
+SLZ,BR,São Luís,Marechal Cunha Machado International Airport
+RIA,BR,Santa Maria,Santa Maria Airport
+STM,BR,Santarém,Santarém - Maestro Wilson Fonseca International Airport
+CGH,BR,São Paulo,Congonhas–Deputado Freitas Nobre Airport
+SJP,BR,São José do Rio Preto,Prof. Eribelto Manoel Reino State Airport
+SSA,BR,Salvador,Deputado Luiz Eduardo Magalhães International Airport
+TMT,BR,Oriximiná,Trombetas Airport
+THE,BR,Teresina,Senador Petrônio Portela Airport
+TFF,BR,Tefé,Tefé Airport
+TBT,BR,Tabatinga,Tabatinga International Airport
+TUR,BR,Tucuruí,Tucuruí Airport
+SJL,BR,São Gabriel da Cachoeira,São Gabriel da Cachoeira Airport
+PAV,BR,Paulo Afonso,Paulo Afonso Airport
+URG,BR,Uruguaiana,Rubem Berta Airport
+UDI,BR,Uberlândia,Ten. Cel. Aviador César Bombonato Airport
+UBA,BR,Uberaba,Mário de Almeida Franco Airport
+BVH,BR,Vilhena,Brigadeiro Camarão Airport
+VIX,BR,Vitória,Eurico de Aguiar Salles International Airport
+IZA,BR,Juiz de Fora,Presidente Itamar Franco Airport
+ARI,CL,Arica,Chacalluta International Airport
+CPO,CL,Copiapo,Desierto de Atacama Airport
+BBA,CL,Balmaceda,Balmaceda Airport
+CJC,CL,Calama,El Loa Airport
+PUQ,CL,Punta Arenas,President Carlos Ibáñez International Airport
+IQQ,CL,Iquique,Diego Aracena International Airport
+SCL,CL,Santiago,Comodoro Arturo Merino Benítez International Airport
+ESR,CL,El Salvador,Ricardo García Posada Airport
+ANF,CL,Antofagasta,Andrés Sabella Gálvez International Airport
+CCP,CL,Concepcion,Carriel Sur International Airport
+IPC,CL,Isla De Pascua,Mataveri International Airport
+ZOS,CL,Osorno,Cañal Bajo Carlos Hott Siebert Airport
+PNT,CL,Puerto Natales,Lieutenant Julio Gallardo Airport
+ZCO,CL,Temuco,La Araucanía International Airport
+LSC,CL,La Serena-Coquimbo,La Florida Airport
+PMC,CL,Puerto Montt,El Tepual International Airport
+ZAL,CL,Valdivia,Pichoy Airport
+OCC,EC,Coca,Francisco de Orellana Airport
+CUE,EC,Cuenca,Mariscal Lamar Airport
+GPS,EC,Isla Baltra,Seymour Galapagos Ecological Airport
+GYE,EC,Guayaquil,José Joaquín de Olmedo International Airport
+LTX,EC,Latacunga,Cotopaxi International Airport
+XMS,EC,Macas,Coronel E Carvajal Airport
+MEC,EC,Manta,Eloy Alfaro International Airport
+UIO,EC,Quito,Mariscal Sucre International Airport
+ETR,EC,Santa Rosa,Santa Rosa - Artillery Colonel Victor Larrea International Airport
+SNC,EC,Salinas/La Libertad,General Ulpiano Paez International Airport
+ESM,EC,Tachina,Carlos Concha Torres International Airport
+TUA,EC,Tulcán,Lieutenant Colonel Luis A. Mantilla International Airport
+ASU,PY,Asunción,Silvio Pettirossi International Airport
+ENO,PY,Encarnación,Teniente Ramon A. Ayub Gonzalez International Airport
+AGT,PY,Ciudad del Este,Guaraní International Airport
+AXM,CO,Armenia,El Eden Airport
+PUU,CO,Puerto Asís,Tres De Mayo Airport
+BGA,CO,Bucaramanga,Palonegro Airport
+BOG,CO,Bogota,El Dorado International Airport
+BAQ,CO,Barranquilla,Ernesto Cortissoz International Airport
+BSC,CO,Bahía Solano,José Celestino Mutis Airport
+BUN,CO,Buenaventura,Gerardo Tobar López Airport
+CUC,CO,Cúcuta,Camilo Daza International Airport
+CTG,CO,Cartagena,Rafael Nuñez International Airport
+CLO,CO,Cali,Alfonso Bonilla Aragon International Airport
+TCO,CO,Tumaco,La Florida Airport
+CZU,CO,Corozal,Las Brujas Airport
+EJA,CO,Barrancabermeja,Yariguíes Airport
+FLA,CO,Florencia,Gustavo Artunduaga Paredes Airport
+GPI,CO,Guapi,Guapi Airport
+IBE,CO,Ibagué,Perales Airport
+IPI,CO,Ipiales,San Luis Airport
+APO,CO,Carepa,Antonio Roldán Betancur Airport
+LET,CO,Leticia,Alfredo Vásquez Cobo International Airport
+EOH,CO,Medellín,Enrique Olaya Herrera Airport
+MTR,CO,Montería,Los Garzones Airport
+MVP,CO,Mitú,Fabio Alberto Leon Bentley Airport
+MZL,CO,Manizales,La Nubia Airport
+NVA,CO,Neiva,Benito Salas Airport
+PCR,CO,Puerto Carreño,German Olano Airport
+PDA,CO,Puerto Inírida,Obando Cesar Gaviria Trujillo Airport
+PEI,CO,Pereira,Matecaña International Airport
+PPN,CO,Popayán,Guillermo León Valencia Airport
+PSO,CO,Chachagüí,Antonio Nariño Airport
+PVA,CO,Providencia,El Embrujo Airport
+MDE,CO,Medellín,Jose Maria Córdova International Airport
+RCH,CO,Riohacha,Almirante Padilla Airport
+SJE,CO,San José Del Guaviare,Jorge E. Gonzalez Torres Airport
+SMR,CO,Santa Marta,Simón Bolívar International Airport
+ADZ,CO,San Andrés,Gustavo Rojas Pinilla International Airport
+SVI,CO,San Vicente Del Caguán,Eduardo Falla Solano Airport
+TME,CO,Tame,Gustavo Vargas Airport
+AUC,CO,Arauca,Santiago Perez Airport
+UIB,CO,Quibdó,El Caraño Airport
+VUP,CO,Valledupar,Alfonso López Pumarejo Airport
+VVC,CO,Villavicencio,Vanguardia Airport
+EYP,CO,Yopal,El Alcaravan - Yopal Airport
+SRE,BO,Sucre,Alcantarí International Airport
+CBB,BO,Cochabamba,Jorge Wilsterman International Airport
+CIJ,BO,Cobija,Capitán Aníbal Arab Airport
+SRZ,BO,Santa Cruz,El Trompillo Airport
+GYA,BO,Guayaramerín,Guayaramerín Airport
+LPB,BO,La Paz / El Alto,El Alto International Airport
+ORU,BO,Oruro,Juan Mendoza International Airport
+PSZ,BO,Puerto Suárez,Capitán Av. Salvador Ogaya G. airport
+RIB,BO,Riberalta,Capitán Av. Selin Zeitun Lopez Airport
+TJA,BO,Tarija,Capitan Oriel Lea Plaza Airport
+TDD,BO,Trinidad,Teniente Av. Jorge Henrich Arauz Airport
+UYU,BO,Quijarro,Joya Andina International Airport
+VVI,BO,Santa Cruz,Viru Viru International Airport
+PBM,SR,Paramaribo,Johan Adolf Pengel International Airport
+CAY,GF,Matoury,Cayenne – Félix Eboué Airport
+MPY,GF,Maripasoula,Maripasoula Airport
+LDX,GF,Saint-Laurent-du-Maroni,Saint-Laurent-du-Maroni Airport
+PCL,PE,Pucallpa,Cap FAP David Abenzur Rengifo International Airport
+CHM,PE,Chimbote,FAP Lieutenant Jaime Andres de Montreuil Morales Airport
+CIX,PE,Chiclayo,Capitán FAP José A. Quiñones González International Airport
+AYP,PE,Ayacucho,Air Force Colonel Alfredo Mendivil Duarte Airport
+LIM,PE,Lima,Jorge Chávez International Airport
+JAE,PE,Jaén,Shumba Airport
+JAU,PE,Jauja,Francisco Carle Airport
+JUL,PE,Juliaca,Inca Manco Capac International Airport
+CJA,PE,Cajamarca,Mayor General FAP Armando Revoredo Iglesias Airport
+ILQ,PE,Ilo,General Jorge Fernandez Maldon Airport
+TBP,PE,Tumbes,Captain Pedro Canga Rodríguez International Airport
+YMS,PE,Yurimaguas,Moises Benzaquen Rengifo Airport
+HUU,PE,Huánuco,Alferez Fap David Figueroa Fernandini Airport
+CHH,PE,Chachapoyas,Chachapoyas Airport
+IQT,PE,Iquitos,Coronel FAP Francisco Secada Vignetta International Airport
+AQP,PE,Arequipa,Rodríguez Ballón International Airport
+TRU,PE,Trujillo,Capitán FAP Carlos Martínez de Pinillos International Airport
+TPP,PE,Tarapoto,Cadete FAP Guillermo Del Castillo Paredes Airport
+TCQ,PE,Tacna,Coronel FAP Carlos Ciriani Santa Rosa International Airport
+PEM,PE,Puerto Maldonado,Padre Aldamiz International Airport
+PIU,PE,Piura,PAF Captain Guillermo Concha Iberico International Airport
+TYL,PE,Talara,Captain Victor Montes Arias International Airport
+NZC,PE,Nazca,Maria Reiche Neuman Airport
+CUZ,PE,Cusco,Alejandro Velasco Astete International Airport
+EAX,SR,Kwatta,Eduard Alexander Gummels Airport
+PDP,UY,Punta del Este,Capitan Corbeta CA Curbelo International Airport
+MVD,UY,Ciudad de la Costa,Carrasco General Cesáreo L. Berisso International Airport
+RVY,UY,Rivera/Santana do Livramento,Pres. Gral. Óscar D. Gestido Binational Airport
+BLA,VE,Barcelona,General José Antonio Anzoategui International Airport
+BNS,VE,Barinas,Barinas Airport
+BRM,VE,Barquisimeto,Jacinto Lara International Airport
+CAJ,VE,Canaima,Canaima Airport
+CUP,VE,Carúpano,General Francisco Bermúdez Airport
+CZE,VE,Coro,José Leonardo Chirinos Airport
+CUM,VE,Cumaná,Antonio José de Sucre Airport
+LSP,VE,Paraguaná,Josefa Camejo International Airport
+MAR,VE,Maracaibo,La Chinita International Airport
+PMV,VE,Isla Margarita,Del Caribe Santiago Mariño International Airport
+CCS,VE,Maiquetía,Maiquetía Simón Bolívar International Airport
+MUN,VE,Maturín,José Tadeo Monagas International Airport
+PZO,VE,Guyana City,General Manuel Carlos Piar International Airport
+SVZ,VE,San Antonio del Tachira,Juan Vicente Gómez International Airport
+SNV,VE,Santa Elena de Uairén,Santa Elena de Uairén Airport
+STD,VE,Santo Domingo,Mayor Buenaventura Vivas International Airport
+SOM,VE,El Tigre,San Tomé Airport
+VLN,VE,Valencia,Arturo Michelena International Airport
+VIG,VE,El Vigía,Juan Pablo Pérez Alfonso Airport
+VLV,VE,Valera,Dr. Antonio Nicolás Briceño Airport
+AUX,BR,Araguaína,Araguaína Airport
+GEO,GY,Georgetown,Cheddi Jagan International Airport
+OGL,GY,Ogle,Eugene F. Correia International Airport
+KAI,GY,Kaieteur Falls,Kaieteur Airport
+LTM,GY,Lethem,Lethem Airport
+ANU,AG,Osbourn,V. C. Bird International Airport
+BGI,BB,Bridgetown,Grantley Adams International Airport
+DCF,DM,Canefield,Canefield Airport
+DOM,DM,Marigot,Douglas-Charles Airport
+FDF,MQ,Fort-de-France,Martinique Aimé Césaire International Airport
+SFG,MF,Grand Case,Grand Case-l'Espérance Airport
+SBH,BL,Gustavia,St. Jean Airport
+GBJ,GP,Grand-Bourg,Marie-Galante Airport
+PTP,GP,Pointe-à-Pitre,Maryse Condé International Airport
+GND,GD,Saint George's,Maurice Bishop International Airport
+STT,VI,Charlotte Amalie,Cyril E. King Airport
+STX,VI,Christiansted,Henry E. Rohlsen Airport
+BQN,PR,Aguadilla,Rafael Hernández International Airport
+CPX,PR,Culebra,Benjamin Rivera Noriega Airport
+SIG,PR,San Juan,Fernando Luis Ribas Dominicci Airport
+MAZ,PR,Mayaguez,Eugenio Maria De Hostos Airport
+PSE,PR,Ponce,Mercedita International Airport
+NRR,PR,Ceiba,José Aponte de la Torre Airport
+SJU,PR,San Juan,Luis Munoz Marin International Airport
+VQS,PR,Vieques,Antonio Rivera Rodriguez Airport
+SKB,KN,Basseterre,Robert L. Bradshaw International Airport
+NEV,KN,Charlestown,Vance W. Amory International Airport
+SLU,LC,Castries,George F. L. Charles Airport
+UVF,LC,Vieux Fort,Hewanorra International Airport
+BKN,TM,Balkanabat,Balkanabat International Airport
+AUA,AW,Oranjestad,Queen Beatrix International Airport
+BON,BQ,Kralendijk,Flamingo International Airport
+CUR,CW,Willemstad,Hato International Airport
+EUX,BQ,Oranjestad,F. D. Roosevelt Airport
+SXM,SX,Sint Maarten,Princess Juliana International Airport
+SAB,BQ,Zion's Hill,Juancho E. Yrausquin Airport
+AXA,AI,The Valley,Clayton J. Lloyd International Airport
+MNI,MS,Gerald's Park,John A. Osborne Airport
+TAB,TT,Scarborough,A.N.R. Robinson International Airport
+POS,TT,Port of Spain,Piarco International Airport
+EIS,VG,Beef Island,Terrance B. Lettsome International Airport
+VIJ,VG,Spanish Town,Virgin Gorda Airport
+SVD,VC,Kingstown,Argyle International Airport
+BQU,VC,Bequia,J F Mitchell Airport
+CIW,VC,Canouan,Canouan Airport
+MQS,VC,Lovell,Mustique Airport
+UNI,VC,Union Island,Union Island International Airport
+BDA,BM,Hamilton,L.F. Wade International Airport
+ALA,KZ,Almaty,Almaty International Airport
+BXH,KZ,Balkhash,Balkhash Airport
+TDK,KZ,Taldykorgan,Taldykorgan Airport
+NQZ,KZ,Astana,Nursultan Nazarbayev International Airport
+KOV,KZ,Kokshetau,Kokshetau International Airport
+PPK,KZ,Petropavl,Petropavl International Airport
+DMB,KZ,Taraz,Taraz International Airport
+BSZ,KG,Bishkek,Manas International Airport
+OSS,KG,Osh,Osh International Airport
+IKG,KG,Karakol,Karakol International Airport
+CIT,KZ,Shymkent,Shymkent International Airport
+HSA,KZ,Turkıstan,Hazrat Sultan International Airport
+DZN,KZ,Zhezkazgan,Zhezkazgan National Airport
+KGF,KZ,Karaganda,Sary-Arka Airport
+BXY,KZ,Baikonur,Baikonur Krayniy International Airport
+KZO,KZ,Kyzylorda,Korkyt Ata International Airport
+URA,KZ,Uralsk,Manshuk Mametova International Airport
+UKK,KZ,Ust-Kamenogorsk (Oskemen),Oskemen International Airport
+PWQ,KZ,Pavlodar,Pavlodar International Airport
+PLX,KZ,Semey,Semei International Airport
+SCO,KZ,Aktau,Aktau International Airport
+GUW,KZ,Atyrau,Atyrau International Airport
+AKX,KZ,Aktobe,Aktobe International Airport
+KSN,KZ,Kostanay,Kostanay International Airport
+GYD,AZ,Baku,Heydar Aliyev International Airport
+GNJ,AZ,Ganja,Ganja International Airport
+NAJ,AZ,Nakhchivan,Nakhchivan International Airport
+GBB,AZ,Gabala,Gabala International Airport
+LHL,AZ,Lachin,Lachin International Airport
+IKU,KG,Tamchy,Issyk-Kul International Airport
+LWN,AM,Gyumri,Shirak International Airport
+EVN,AM,Yerevan,Zvartnots International Airport
+YKS,RU,Yakutsk,Platon Oyunsky Yakutsk International Airport
+NER,RU,Neryungri,Chulman Airport
+MQJ,RU,Khonuu,Moma Airport
+OLZ,RU,Olyokminsk,Olyokminsk Airport
+USR,RU,Ust-Nera,Ust-Nera Airport
+VYI,RU,Vilyuisk,Vilyuisk Airport
+ULK,RU,Lensk,Lensk Airport
+PYJ,RU,Yakutia,Polyarny Airport
+MJZ,RU,Mirny,Mirny Airport
+SYS,RU,Saskylakh,Saskylakh Airport
+SEK,RU,Srednekolymsk,Srednekolymsk Airport
+CKH,RU,Chokurdah,Chokurdakh Airport
+CYX,RU,Cherskiy,Cherskiy Airport
+IKS,RU,Tiksi,Tiksi Airport
+ZKP,RU,Zyryanka,Zyryanka Airport
+ZIX,RU,Zhigansk,Zhigansk Airport
+KHX,UG,Kihihi,Savannah Airstrip
+KUT,GE,Kopitnari,David the Builder Kutaisi International Airport
+BUS,GE,Batumi,Alexander Kartveli Batumi International Airport
+SUI,GE,Sukhumi,Vladislav Ardzinba Sukhum International Airport
+TBS,GE,Tbilisi,Tbilisi International Airport
+BQS,RU,Blagoveschensk,Ignatyevo Airport
+KHV,RU,Khabarovsk,Khabarovsk Novy Airport
+KXK,RU,Komsomolsk-on-Amur,Komsomolsk-on-Amur Airport
+DYR,RU,Anadyr,Ugolny Yuri Ryktheu Airport
+KPW,RU,Keperveem,Keperveem Airport
+GDX,RU,Magadan,Sokol Airport
+PWE,RU,Apapelgino,Pevek Airport
+NLI,RU,Nikolayevsk-na-Amure Airport,Nikolayevsk-na-Amure Airport
+OHO,RU,Okhotsk,Okhotsk Airport
+PKC,RU,Petropavlovsk-Kamchatsky,Yelizovo Airport
+UUS,RU,Yuzhno-Sakhalinsk,Yuzhno-Sakhalinsk International Airport
+VVO,RU,Artyom,Vladivostok International Airport
+HTA,RU,Chita,Chita-Kadala International Airport
+BTK,RU,Bratsk,Bratsk Airport
+IKT,RU,Irkutsk,Irkutsk International Airport
+UKX,RU,Ust-Kut,Ust-Kut Airport
+UUD,RU,Ulan Ude,Baikal International Airport
+ARH,RU,Archangelsk,Talagi Airport
+NNM,RU,Naryan Mar,Naryan Mar Airport
+AMV,RU,Amderma,Amderma Airport
+KSZ,RU,Kotlas,Kotlas Airport
+LED,RU,St. Petersburg,Pulkovo Airport
+MMK,RU,Murmansk,Emperor Nicholas II Murmansk Airport
+PKV,RU,Pskov,Princess Olga Pskov International Airport
+PES,RU,Petrozavodsk,Petrozavodsk Airport
+CEE,RU,Cherepovets,Cherepovets Airport
+VUS,RU,Velikiy Ustyug,Velikiy Ustyug Airport
+BQT,BY,Brest,Brest International Airport
+GME,BY,Gomel,Gomel Airport
+KGD,RU,Kaliningrad,Khrabrovo Airport
+MSQ,BY,Minsk,Minsk National Airport
+MVQ,BY,Mogilev,Mogilev Airport
+ABA,RU,Abakan,Abakan International Airport
+BAX,RU,Barnaul,Barnaul Gherman Titov International Airport
+KEJ,RU,Kemerovo,Alexei Leonov Kemerovo International Airport
+EIE,RU,Yeniseysk,Yeniseysk Airport
+VEO,RU,Severo-Yeniseysk,Severo-Yeniseysk Airport
+VAQ,RU,Vanavara,Vanavara Airport
+KJA,RU,Krasnoyarsk,Krasnoyarsk International Airport
+KCY,RU,Krasnoyarsk,Krasnoyarsk Cheremshanka Airport
+KYZ,RU,Kyzyl,Kyzyl Airport
+OVB,RU,Novosibirsk,Novosibirsk Tolmachevo Airport
+OMS,RU,Omsk,Omsk Central Airport
+TOF,RU,Tomsk,Tomsk Kamov Airport
+NOZ,RU,Novokuznetsk,Spichenkovo Airport
+HTG,RU,Khatanga,Khatanga Airport
+IAA,RU,Igarka,Igarka Airport
+NSK,RU,Norilsk,Alykel International Airport
+GDZ,RU,Gelendzhik,Gelendzhik Airport
+KRR,RU,Krasnodar,Krasnodar Pashkovsky International Airport
+GRV,RU,Grozny,Akhmat Kadyrov Grozny International Airport
+MCX,RU,Makhachkala,Makhachkala Uytash International Airport
+MRV,RU,Mineralnyye Vody,Mineralnye Vody Airport
+NAL,RU,Nalchik,Nalchik Airport
+OGZ,RU,Beslan,Vladikavkaz Beslan International Airport
+IGT,RU,Sunzha,Magas Airport
+STW,RU,Stavropol,Stavropol Shpakovskoye Airport
+AER,RU,Sochi,Sochi International Airport
+ASF,RU,Astrakhan,Astrakhan Narimanovo Boris M. Kustodiev International Airport
+ESL,RU,Elista,Elista Airport
+VOG,RU,Volgograd,Volgograd International Airport
+CEK,RU,Chelyabinsk,Kurchatov Chelyabinsk International Airport
+MQF,RU,Magnitogorsk,Magnitogorsk International Airport
+SBT,RU,Sabetta,Sabetta International Airport
+BVJ,RU,Bovanenkovo,Bovanenkovo Airport
+SLY,RU,Salekhard,Salekhard Airport
+HMA,RU,Khanty-Mansiysk,Khanty Mansiysk Airport
+NYA,RU,Nyagan,Nyagan Airport
+EYK,RU,,Beloyarskiy Airport
+OVS,RU,Sovetskiy,Sovetskiy Airport
+URJ,RU,Uray,Uray Airport
+IJK,RU,Izhevsk,Izhevsk Airport
+KVX,RU,Kirov,Pobedilovo Airport
+NYM,RU,Nadym,Nadym Airport
+NUX,RU,Novy Urengoy,Novy Urengoy Airport
+NJC,RU,Nizhnevartovsk,Nizhnevartovsk Airport
+PEE,RU,Perm,Perm International Airport
+KGP,RU,Kogalym,Kogalym International Airport
+NOJ,RU,Noyabrsk,Noyabrsk Airport
+SGC,RU,Surgut,Surgut International Airport
+SVX,RU,Yekaterinburg,Koltsovo Airport
+RMZ,RU,Tobolsk,Tobolsk Remezov Airport
+TJM,RU,Tyumen,Roshchino International Airport
+KRO,RU,Kurgan,Kurgan Airport
+ASB,TM,Ashgabat,Ashgabat International Airport
+KRW,TM,Turkmenbaşy,Turkmenbaşy International Airport
+MYP,TM,Mary,Mary International Airport
+TAZ,TM,Daşoguz,Dashoguz International Airport
+CRZ,TM,Türkmenabat,Türkmenabat International Airport
+DYU,TJ,Dushanbe,Dushanbe International Airport
+TJU,TJ,Kulob,Kulob International Airport
+LBD,TJ,Khujand,Khujand International Airport
+KQT,TJ,Bokhtar,Bokhtar International Airport
+NMA,UZ,Namangan,Namangan International Airport
+AZN,UZ,Andijan,Andijan International Airport
+FEG,UZ,Fergana,Fergana International Airport
+NCU,UZ,Nukus,Nukus International Airport
+UGC,UZ,Urgench,Urgench International Airport
+NVI,UZ,Navoi,Navoi International Airport
+BHK,UZ,Bukhara,Bukhara International Airport
+KSQ,UZ,Karshi,Karshi Airport
+SKD,UZ,Samarkand,Samarkand International Airport
+TMJ,UZ,Termez,Termez Airport
+TAS,UZ,Tashkent,Tashkent International Airport
+OMN,UZ,Zomin,Zomin Airport
+KMW,RU,Kostroma,Kostroma Sokerkino Airport
+IWA,RU,Ivanovo,Ivanovo South Airport
+ZIA,RU,Moscow,Zhukovsky International Airport
+DME,RU,Moscow,Domodedovo International Airport
+IAR,RU,Tunoshna,Golden Ring Yaroslavl International Airport
+SVO,RU,Moscow,Sheremetyevo International Airport
+VOZ,RU,Voronezh,Voronezh International Airport
+VKO,RU,Moscow,Vnukovo International Airport
+UCT,RU,Ukhta,Ukhta Airport
+PEX,RU,Pechora,Pechora Airport
+USK,RU,Usinsk,Usinsk Airport
+VKT,RU,Vorkuta,Vorkuta Airport
+SCW,RU,Syktyvkar,Syktyvkar Airport
+GOJ,RU,Nizhny Novgorod,Nizhny Novgorod / Strigino International Airport
+UUA,RU,Bugulma,Bugulma Airport
+KZN,RU,Kazan,Kazan International Airport
+NBC,RU,Nizhnekamsk,Begishevo Airport
+CSY,RU,Cheboksary,Cheboksary Airport
+ULV,RU,Ulyanovsk,Ulyanovsk Baratayevka Airport
+ULY,RU,Cherdakly,Ulyanovsk Vostochny Airport
+REN,RU,Orenburg,Orenburg Central Airport
+OSW,RU,Orsk,Orsk Airport
+PEZ,RU,Penza,Penza Airport
+SKX,RU,Saransk,Saransk International Airport
+BWO,RU,Balakovo,Balakovo Airport
+GSV,RU,Saratov,Gagarin International Airport
+UFA,RU,Ufa,Ufa International Airport
+KUF,RU,Samara,Kurumoch International Airport
+REW,IN,Rewa,"Rewa Airport, Chorhata, REWA"
+GDB,IN,Gondia,Gondia Airport
+AMD,IN,Ahmedabad,Sardar Vallabh Patel International Airport
+IXU,IN,Aurangabad,Aurangabad Airport
+BOM,IN,Mumbai,Chhatrapati Shivaji Maharaj International Airport
+BHJ,IN,Bhuj,Bhuj Airport
+IXG,IN,Belgaum,Belagavi Airport
+BDQ,IN,Vadodara,Vadodara International Airport
+BHO,IN,Bhopal,Raja Bhoj International Airport
+BHU,IN,Bhavnagar,Bhavnagar Airport
+HBX,IN,Hubballi,Hubballi Airport
+HSR,IN,Rajkot,Rajkot International Airport
+IDR,IN,Indore,Devi Ahilya Bai Holkar International Airport
+JLR,IN,Jabalpur,Jabalpur Airport
+JGA,IN,Jamnagar,Jamnagar Airport
+IXY,IN,Kandla,Kandla Airport
+HJR,IN,Khajuraho,Khajuraho Airport
+KLH,IN,Kolhapur,Kolhapur Airport
+IXK,IN,Keshod,Keshod Airport
+LTU,IN,Latur,Murod Kond Airport
+NDC,IN,Nanded,Nanded Airport
+NAG,IN,Nagpur,Dr. Babasaheb Ambedkar International Airport
+ISK,IN,Nashik,Nashik International Airport
+PNQ,IN,Pune,Pune International Airport
+PBD,IN,Porbandar,Porbandar Airport
+RPR,IN,Raipur,Swami Vivekananda Airport
+SAG,IN,Kakadi,Shirdi International Airport
+STV,IN,Surat,Surat International Airport
+UDR,IN,Udaipur,Maharana Pratap Airport
+CMB,LK,Colombo,Bandaranaike International Colombo Airport
+BTC,LK,Batticaloa,Batticaloa International Airport
+RML,LK,Colombo,Colombo Ratmalana International Airport
+JAF,LK,Jaffna,Jaffna International Airport
+KCT,LK,Galle,Koggala Airport
+TRR,LK,Trincomalee,China Bay Airport
+HRI,LK,Mattala,Mattala Rajapaksa International Airport
+BBM,KH,Battambang,Battambang Airport
+SAI,KH,Siem Reap,Siem Reap-Angkor International Airport
+KOS,KH,Preah Sihanouk,Sihanouk International Airport
+IXA,IN,Agartala,Agartala - Maharaja Bir Bikram Airport
+IXB,IN,Siliguri,Bagdogra Airport
+SHL,IN,Shillong,Shillong Airport
+VNS,IN,Varanasi,Lal Bahadur Shastri International Airport
+BBI,IN,Bhubaneswar,Biju Patnaik International Airport
+PAB,IN,Bilaspur,Bilaspur Airport
+CCU,IN,Kolkata,Netaji Subhash Chandra Bose International Airport
+RDP,IN,Durgapur,Kazi Nazrul Islam Airport
+DBR,IN,Darbhanga,Darbhanga Airport
+GOP,IN,Gorakhpur,Gorakhpur Airport
+GAU,IN,Guwahati,Lokpriya Gopinath Bordoloi International Airport
+GAY,IN,Gaya,Gaya Airport
+IMF,IN,Imphal,Bir Tikendrajit International Airport
+JRH,IN,Jorhat,Jorhat Airport
+IXS,IN,Silchar,Silchar Airport
+AJL,IN,Aizawl (Lengpui),Lengpui Airport
+IXI,IN,Lilabari,Lilabari North Lakhimpur Airport
+DIB,IN,Dibrugarh,Dibrugarh Airport
+DMU,IN,Dimapur,Dimapur Airport
+PAT,IN,Patna,Jay Prakash Narayan Airport
+IXR,IN,Ranchi,Birsa Munda Airport
+TEZ,IN,,Tezpur Airport
+UKE,IN,Bhawanipatna,Utkela Airport
+BZL,BD,Barisal,Barisal Airport
+CXB,BD,Cox's Bazar,Cox's Bazar Airport
+CGP,BD,Chattogram (Chittagong),Shah Amanat International Airport
+DAC,BD,Dhaka,Hazrat Shahjalal International Airport
+JSR,BD,Jashore (Jessore),Jessore Airport
+RJH,BD,Rajshahi,Shah Makhdum Airport
+SPD,BD,Saidpur,Saidpur Airport
+ZYL,BD,Sylhet,Osmany International Airport
+HKG,HK,Hong Kong,Hong Kong International Airport
+AGR,IN,Agra,Agra Airport / Agra Air Force Station
+IXD,IN,Allahabad,Prayagraj Airport
+ATQ,IN,Amritsar,Sri Guru Ram Das Ji International Airport
+KUU,IN,Bhuntar,Kullu Manali Airport
+BEK,IN,Bareilly,Bareilly Air Force Station
+IXC,IN,Chandigarh,Shaheed Bhagat Singh International Airport
+KNU,IN,Kanpur,Kanpur Airport
+DED,IN,Dehradun (Jauligrant),Dehradun Jolly Grant Airport
+DEL,IN,New Delhi,Indira Gandhi International Airport
+DHM,IN,Kangra,Kangra Airport
+GWL,IN,Gwalior,Gwalior Airport
+HSS,IN,Hisar,Maharaja Agrasen International Airport
+HWR,IN,Halwara,Halwara International Airport
+JDH,IN,Jodhpur,Jodhpur Airport
+JAI,IN,Jaipur,Jaipur International Airport
+JSA,IN,,Jaisalmer Airport
+IXJ,IN,Jammu,Jammu Airport
+KQH,IN,Ajmer (Kishangarh),Kishangarh Airport Ajmer
+IXL,IN,Leh,Leh Kushok Bakula Rimpochee Airport
+LKO,IN,Lucknow,Chaudhary Charan Singh International Airport
+MZS,IN,Moradabad,Moradabad Airport
+IXP,IN,Pathankot,Pathankot Airport
+PGH,IN,Pantnagar,Pantnagar Airport
+SXR,IN,Srinagar,Srinagar International Airport
+LPQ,LA,Luang Phabang,Luang Phabang International Airport
+PKZ,LA,Pakse,Pakse International Airport
+VTE,LA,Vientiane,Wattay International Airport
+MFM,MO,Nossa Senhora do Carmo,Macau International Airport
+BWA,NP,Siddharthanagar (Bhairahawa),Gautam Buddha International Airport
+JKR,NP,Janakpur,Janakpur Airport
+KTM,NP,Kathmandu,Tribhuvan International Airport
+LUA,NP,Lukla,Tenzing-Hillary Airport
+KEP,NP,Nepalgunj,Nepalgunj Airport
+PKR,NP,Pokhara,Pokhara Domestic Airport
+TPJ,NP,Taplejung,Taplejung Airport
+BIR,NP,Biratnagar,Biratnagar Airport
+AGX,IN,Agatti,Agatti Airport
+BLR,IN,Bengaluru,Kempegowda International Airport Bengaluru
+VGA,IN,Vijayawada,Vijayawada International Airport
+CJB,IN,Coimbatore,Coimbatore International Airport
+COK,IN,Kochi,Cochin International Airport
+CCJ,IN,Calicut,Calicut International Airport
+CDP,IN,Kadapa,Kadapa Airport
+GOX,IN,Mopa,Manohar International Airport
+GOI,IN,Vasco da Gama,Goa Dabolim International Airport
+HYD,IN,Hyderabad,Rajiv Gandhi International Airport
+CNN,IN,Kannur,Kannur International Airport
+KJB,IN,Orvakal,Kurnool Airport
+IXM,IN,Madurai,Madurai Airport
+IXE,IN,Mangaluru,Mangaluru International Airport
+MAA,IN,Chennai,Chennai International Airport
+MYQ,IN,Mysore,Mysore Airport
+IXZ,IN,Port Blair,Veer Savarkar International Airport / INS Utkrosh
+PNY,IN,Puducherry (Pondicherry),Pondicherry Airport
+RJA,IN,Madhurapudi,Rajahmundry Airport
+TIR,IN,Tirupati,Tirupati International Airport
+TRZ,IN,Tiruchirappalli,Tiruchirappalli International Airport
+TRV,IN,Thiruvananthapuram,Thiruvananthapuram International Airport
+VTZ,IN,Visakhapatnam,Alluri Sitarama Raju International Airport (Vizag)
+PBH,BT,Paro,Paro International Airport
+NMF,MV,Noonu Atoll,Maafaru International Airport
+GAN,MV,Gan,Gan International Airport
+HAQ,MV,Haa Dhaalu Atoll,Hanimaadhoo International Airport
+KDO,MV,Kadhdhoo,Kadhdhoo Airport
+MLE,MV,Malé,Velana International Airport
+KDM,MV,Huvadhu Atoll,Kaadedhdhoo Airport
+VAM,MV,Maamigili,Villa International Airport Maamigili
+DMK,TH,Bangkok,Don Mueang International Airport
+TDX,TH,Laem Ngop,Trat Airport
+BKK,TH,Bangkok,Suvarnabhumi Airport
+UTP,TH,Rayong,U-Tapao–Rayong–Pattaya International Airport
+CNX,TH,Chiang Mai,Chiang Mai International Airport
+HGN,TH,Mae Hong Son,Mae Hong Son Airport
+LPT,TH,,Lampang Airport
+NNT,TH,,Nan Airport
+CEI,TH,Chiang Rai,Mae Fah Luang - Chiang Rai International Airport
+PHY,TH,,Phetchabun Airport
+HHQ,TH,Hua Hin,Hua Hin Airport
+MAQ,TH,,Mae Sot Airport
+THS,TH,,Sukhothai Airport
+PHS,TH,Phitsanulok,Phitsanulok Airport
+URT,TH,Surat Thani,Surat Thani Airport
+NAW,TH,,Narathiwat Airport
+CJM,TH,Chumphon,Chumphon Airport
+NST,TH,Nakhon Si Thammarat,Nakhon Si Thammarat Airport
+KBV,TH,Krabi,Krabi International Airport
+USM,TH,Na Thon (Ko Samui Island),Samui International Airport
+HKT,TH,Phuket,Phuket International Airport
+UNN,TH,Ranong,Ranong Airport
+HDY,TH,Hat Yai,Hat Yai International Airport
+TST,TH,Trang,Trang Airport
+UTH,TH,Udon Thani,Udon Thani International Airport
+SNO,TH,,Sakon Nakhon Airport
+PXR,TH,Surin,Surin Airport
+KKC,TH,Khon Kaen,Khon Kaen Airport
+LOE,TH,,Loei Airport
+BFV,TH,Buriram,Buri Ram Airport
+UBP,TH,Ubon Ratchathani,Ubon Ratchathani Airport
+ROI,TH,Roi Et,Roi Et Airport
+KOP,TH,Nakhon Phanom,Nakhon Phanom Airport
+BMV,VN,Buon Ma Thuot,Buon Ma Thuot Airport
+HPH,VN,Haiphong (Hai An),Cat Bi International Airport
+CAH,VN,Ca Mau City,Cà Mau Airport
+CXR,VN,Nha Trang/nha Trang aiurportCam Ranh,Cam Ranh International Airport / Cam Ranh Air Base
+VCS,VN,Con Dao,Con Dao Airport
+VCA,VN,Can Tho,Can Tho International Airport
+DIN,VN,Dien Bien Phu,Dien Bien Phu Airport
+VDH,VN,Dong Hoi,Dong Hoi Airport
+DLI,VN,Da Lat,Lien Khuong Airport
+DAD,VN,Da Nang,Da Nang International Airport
+HAN,VN,Hanoi (Soc Son),Noi Bai International Airport
+HUI,VN,Huế,Phu Bai International Airport
+UIH,VN,Quy Nohn,Phu Cat Airport
+PXU,VN,Pleiku,Pleiku Airport
+PQC,VN,Phu Quoc Island,Phú Quốc International Airport
+VKG,VN,Rach Gia,Rach Gia Airport
+TBB,VN,Tuy Hoa,Dong Tac Airport
+SGN,VN,Ho Chi Minh City,Tan Son Nhat International Airport
+VDO,VN,Van Don,Van Don International Airport
+VII,VN,Vinh,Vinh Airport
+TVY,MM,Dawei,Dawei Airport
+HEH,MM,Heho,Heho Airport
+KET,MM,Kengtung,Kengtung Airport
+KYP,MM,Kyaukpyu,Kyaukpyu Airport
+KAW,MM,Kawthoung,Kawthoung Airport
+LIW,MM,Loikaw,Loikaw Airport
+LSH,MM,Lashio,Lashio Airport
+MDL,MM,Mandalay,Mandalay International Airport
+MGZ,MM,Mkeik,Myeik Airport
+MYT,MM,Myitkyina,Myitkyina Airport
+MOG,MM,Mong Hsat,Mong Hsat Airport
+NYT,MM,Naypyitaw,Nay Pyi Taw International Airport
+PBU,MM,Putao,Putao Airport
+AKY,MM,Sittwe,Sittwe Airport
+SNW,MM,Thandwe,Thandwe Airport
+THL,MM,Tachileik,Tachileik Airport
+RGN,MM,Yangon,Yangon International Airport
+UPG,ID,Makassar,Sultan Hasanuddin International Airport
+BIK,ID,Biak,Frans Kaisiepo Airport
+TIM,ID,Timika,Mozes Kilangin Airport
+BMU,ID,Bima,Sultan Muhammad Salahuddin Airport
+DPS,ID,"Kuta, Badung",Denpasar I Gusti Ngurah Rai International Airport
+LOP,ID,"Mataram (Pujut, Lombok Tengah)",Lombok International Airport
+TTE,ID,Ternate,Sultan Babullah Airport
+TRT,ID,Toraja,Toraja Airport
+PLW,ID,Palu,Mutiara - SIS Al-Jufrie Airport
+PKY,ID,Palangkaraya,Tjilik Riwut Airport
+YIA,ID,Yogyakarta,Yogyakarta International Airport
+CXP,ID,Cilacap,Tunggul Wulung Airport
+DJJ,ID,Sentani,Dortheys Hiyo Eluay International Airport
+OKL,ID,Oksibil,Oksibil Airport
+MKQ,ID,Merauke,Mopah International Airport
+TMH,ID,Tanah Merah,Tanah Merah Airport
+BPN,ID,Balikpapan,Sultan Aji Muhammad Sulaiman Sepinggan International Airport
+TRK,ID,Tarakan,Juwata International Airport / Suharnoko Harbani AFB
+AAP,ID,Samarinda,Aji Pangeran Tumenggung Pranoto International Airport
+NAH,ID,"Tabukan Utara, Sangihe Islands",Naha Airport
+MDC,ID,Manado,Sam Ratulangi International Airport
+TJG,ID,Tanta-Tabalong,Warukin Airport
+BDJ,ID,Banjarbaru,Syamsudin Noor International Airport
+LUV,ID,Langgur,Karel Sadsuitubun Airport
+NAM,ID,Namniwel,Namniwel Airport
+AMQ,ID,Ambon,Pattimura International Airport
+BEJ,ID,Tanjung Redeb - Borneo Island,Kalimarau Airport
+MLG,ID,Malang,Abdul Rachman Saleh Airport
+JOG,ID,Yogyakarta,Adisutjipto International Airport
+SOC,ID,Surakarta,Adisoemarmo International Airport
+SUB,ID,Surabaya,Juanda International Airport
+SRG,ID,Semarang,Jenderal Ahmad Yani Airport
+FKQ,ID,Fakfak,Fakfak Airport
+KNG,ID,Kaimana,Utarom Airport
+MKW,ID,Manokwari,Rendani Airport
+SOQ,ID,Sorong,Domine Eduard Osok Airport
+KOE,ID,Kupang,El Tari Airport
+WMX,ID,Wamena,Wamena Airport
+WNI,ID,Wangi-wangi Island,Matahora Airport
+KXB,ID,Kolaka,Sangia Nibandera Airport
+BTU,MY,Bintulu,Bintulu Airport
+KCH,MY,Kuching,Kuching International Airport
+LMN,MY,Limbang,Limbang Airport
+MKM,MY,Mukah,Mukah Airport
+MUR,MY,Marudi,Marudi Airport
+MYY,MY,Miri,Miri Airport
+SBW,MY,Sibu,Sibu Airport
+BBN,MY,Bario,Bario Airport
+LDU,MY,Lahad Datu,Lahad Datu Airport
+BKI,MY,Kota Kinabalu,Kota Kinabalu International Airport
+LBU,MY,Labuan,Labuan Airport
+SDK,MY,Sandakan,Sandakan Airport
+TWU,MY,Tawau,Tawau Airport
+MZV,MY,Mulu,Mulu Airport
+BWN,BN,Bandar Seri Begawan,Brunei International Airport
+PKU,ID,Pekanbaru,Sultan Syarif Kasim II International Airport / Roesmin Nurjadin AFB
+DUM,ID,Dumai,Pinang Kampai Airport
+KJT,ID,Kertajati,Kertajati International Airport
+BDO,ID,Bandung,Husein Sastranegara International Airport
+BTH,ID,Batam,Hang Nadim International Airport
+TNJ,ID,Tanjung Pinang-Bintan Island,Raja Haji Fisabilillah International Airport
+HLP,ID,Jakarta,Halim Perdanakusuma International Airport
+CGK,ID,Jakarta,Soekarno-Hatta International Airport
+TKG,ID,Bandar Lampung,Radin Inten II International Airport
+GNS,ID,Gunungsitoli,Binaka Airport
+KNO,ID,Beringin,Kualanamu International Airport
+FLZ,ID,Sibolga (Pinangsori),Dr. Ferdinand Lumban Tobing Airport
+LSR,ID,Kutacane,Alas Leuser Airport
+NPO,ID,Nanga Pinoh-Borneo Island,Nanga Pinoh Airport
+KTG,ID,Ketapang,Rahadi Osman Airport
+NTX,ID,Ranai-Natuna Besar Island,Ranai Airport
+PNK,ID,Pontianak,Supadio International Airport
+PSU,ID,Putussibau-Borneo Island,Pangsuma Airport
+SQG,ID,Sintang,Tebelian Airport
+PGK,ID,Pangkal Pinang,Depati Amir Airport
+BKS,ID,Bengkulu,Fatmawati Soekarno Airport
+PLM,ID,Palembang,Sultan Mahmud Badaruddin II Airport
+PDO,ID,Talang Gudang-Sumatra Island,Pendopo Airport
+PDG,ID,Padang (Katapiang),Minangkabau International Airport
+MEQ,ID,Kuala Pesisir,Cut Nyak Dhien Airport
+TXE,ID,Takengon,Rembele Airport
+BTJ,ID,Banda Aceh,Sultan Iskandar Muda International Airport
+TOD,MY,Tioman Island,Tioman Airport
+AOR,MY,Alor Satar,Sultan Abdul Halim Airport
+KBR,MY,Kota Baharu,Sultan Ismail Petra Airport
+KUA,MY,Kuantan,Kuantan Airport
+IPH,MY,Ipoh,Sultan Azlan Shah Airport
+JHB,MY,Johor Bahru,Senai International Airport
+KUL,MY,Sepang,Kuala Lumpur International Airport
+LGK,MY,Langkawi,Langkawi International Airport
+MKZ,MY,Malacca,Malacca International Airport
+TGG,MY,Kuala Terengganu,Sultan Mahmud Airport
+PEN,MY,Penang,Penang International Airport
+SZB,MY,Subang,Sultan Abdul Aziz Shah International Airport
+UAI,TL,Suai,"Commander in Chief of FALINTIL, Kay Rala Xanana Gusmão, International Airport"
+DIL,TL,Dili,Presidente Nicolau Lobato International Airport
+BCH,TL,Baucau,Baucau Airport
+OEC,TL,Oecussi-Ambeno,Oecusse Route of the Sandalwood International Airport
+XSP,SG,Seletar,Seletar Airport
+SIN,SG,Singapore,Singapore Changi Airport
+ALH,AU,Albany,Albany Airport
+ARM,AU,Armidale,Armidale Airport
+AYQ,AU,Yulara,Ayers Rock Connellan Airport
+BCI,AU,Barcaldine,Barcaldine Airport
+ASP,AU,Alice Springs,Alice Springs Airport
+BNE,AU,Brisbane,Brisbane International Airport
+OOL,AU,Gold Coast,Gold Coast Airport
+BKQ,AU,Blackall,Blackall Airport
+CNS,AU,Cairns,Cairns International Airport
+CTL,AU,Charleville,Charleville Airport
+BVI,AU,,Birdsville Airport
+BHQ,AU,Broken Hill,Broken Hill Airport
+HTI,AU,Hamilton Island,Hamilton Island Airport
+BEU,AU,Bedourie,Bedourie Airport
+BRK,AU,,Bourke Airport
+ISA,AU,Mount Isa,Mount Isa Airport
+MKY,AU,Mackay,Mackay Airport
+BNK,AU,Ballina,Ballina Byron Gateway Airport
+OKY,AU,,Oakey Army Aviation Centre
+BQL,AU,,Boulia Airport
+PPP,AU,Proserpine,Proserpine Whitsunday Coast Airport
+ROK,AU,Rockhampton,Rockhampton Airport
+BME,AU,Broome,Broome International Airport
+MCY,AU,Maroochydore,Sunshine Coast Airport
+BHS,AU,Bathurst,Bathurst Airport
+TSV,AU,Townsville,Townsville Airport / RAAF Base Townsville
+BDB,AU,Bundaberg,Bundaberg Airport
+WEI,AU,Weipa,Weipa Airport
+WTB,AU,Toowoomba,Toowoomba Wellcamp Airport
+CVQ,AU,Carnarvon,Carnarvon Airport
+CAZ,AU,,Cobar Airport
+CPD,AU,Coober Pedy,Coober Pedy Airport
+CNJ,AU,Cloncurry,Cloncurry Airport
+CED,AU,,Ceduna Airport
+CFS,AU,Coffs Harbour,Coffs Harbour Airport
+CTN,AU,,Cooktown Airport
+CMA,AU,,Cunnamulla Airport
+CNB,AU,,Coonamble Airport
+CUQ,AU,Coen,Coen Airport
+OOM,AU,Cooma,Cooma Snowy Mountains Airport
+DPO,AU,Devonport,Devonport Airport
+ELC,AU,Elcho Island,Elcho Island Airport
+EMD,AU,Emerald,Emerald Airport
+EPR,AU,Esperance,Esperance Airport
+FIZ,AU,,Fitzroy Crossing Airport
+GET,AU,Moonyoonooka,Geraldton Airport
+GLT,AU,Gladstone,Gladstone Airport
+GTE,AU,Groote Eylandt,Groote Eylandt Airport
+GFF,AU,Griffith,Griffith Airport
+HVB,AU,Hervey Bay,Hervey Bay Airport
+HID,AU,Horn,Horn Island Airport
+MHU,AU,Mount Hotham,Mount Hotham Airport
+KNS,AU,,King Island Airport
+KWM,AU,Kowanyama,Kowanyama Airport
+KGC,AU,,Kingscote Airport
+LNO,AU,Leonora,Leonora Airport
+IRG,AU,Lockhart River,Lockhart River Airport
+LSY,AU,Lismore,Lismore Airport
+LHG,AU,,Lightning Ridge Airport
+LRE,AU,Longreach,Longreach Airport
+LER,AU,,Leinster Airport
+AVV,AU,Geelong/Melbourne,Melbourne Avalon International Airport
+ABX,AU,East Albury,Albury Airport
+MKR,AU,,Meekatharra Airport
+MEB,AU,Essendon Fields,Melbourne Essendon Airport
+MIM,AU,Merimbula,Merimbula Airport
+MNG,AU,Maningrida,Maningrida Airport
+HBA,AU,Hobart (Cambridge),Hobart International Airport
+MQL,AU,Mildura,Mildura Airport
+LST,AU,Launceston (Western Junction),Launceston Airport
+MBW,AU,Melbourne,Melbourne Moorabbin Airport
+MEL,AU,Melbourne,Melbourne Airport
+MMG,AU,,Mount Magnet Airport
+MRZ,AU,Moree,Moree Airport
+MOV,AU,Moranbah,Moranbah Airport
+MYA,AU,Moruya,Moruya Airport
+MGB,AU,Mount Gambier,Mount Gambier Airport
+NRA,AU,Narrandera,Narrandera Airport
+NAA,AU,Narrabri,Narrabri Airport
+NTN,AU,Normanton,Normanton Airport
+ZNE,AU,Newman,Newman Airport
+ADL,AU,Adelaide,Adelaide International Airport
+PUG,AU,,Port Augusta Airport
+PBO,AU,Paraburdoo,Paraburdoo Airport
+CCK,CC,West Island,Cocos (Keeling) Islands Airport
+DRW,AU,Darwin,Darwin International Airport / RAAF Darwin
+GOV,AU,Nhulunbuy,Gove Airport
+KTA,AU,Karratha,Karratha Airport
+KGI,AU,Broadwood,Kalgoorlie Boulder Airport
+PKE,AU,Parkes,Parkes Airport
+KNX,AU,Kununurra,East Kimberley Regional (Kununurra) Airport
+PLO,AU,Port Lincoln,Port Lincoln Airport
+LEA,AU,Exmouth,Learmonth Airport
+PQQ,AU,Port Macquarie,Port Macquarie Airport
+PTJ,AU,,Portland Airport
+PHE,AU,Port Hedland,Port Hedland International Airport
+PER,AU,Perth,Perth International Airport
+XCH,CX,Flying Fish Cove,Christmas Island International Airport
+ULP,AU,,Quilpie Airport
+RMA,AU,Roma,Roma Airport
+CBR,AU,Canberra,Canberra Airport
+DBO,AU,Dubbo,Dubbo City Regional Airport
+MJK,AU,Denham,Shark Bay Airport
+SNB,AU,Milikapiti,Snake Bay Airport
+NLK,NF,Burnt Pine,Norfolk Island International Airport
+SYD,AU,Sydney (Mascot),Sydney Kingsford Smith International Airport
+TMW,AU,Tamworth,Tamworth Airport
+WGA,AU,Forest Hill,Wagga Wagga Airport
+XTG,AU,Thargomindah,Thargomindah Airport
+THG,AU,Biloela,Thangool Airport
+TCA,AU,Tennant Creek,Tennant Creek Airport
+WNR,AU,Windorah,Windorah Airport
+WYA,AU,Whyalla,Whyalla Airport
+WGE,AU,,Walgett Airport
+NTL,AU,Williamtown,Newcastle Airport
+WUN,AU,,Wiluna Airport
+WIN,AU,,Winton Airport
+BWT,AU,Burnie,Wynyard Airport
+PEK,CN,Beijing,Beijing Capital International Airport
+PKX,CN,Beijing,Beijing Daxing International Airport
+CDE,CN,Chengde,Chengde Puning Airport
+CIF,CN,Chifeng,Chifeng Yulong Airport
+BPE,CN,Qinhuangdao (Changli),Qinhuangdao Beidaihe Airport
+DSN,CN,Ordos,Ordos Ejin Horo International Airport
+DAT,CN,Datong,Datong Yungang International Airport
+ERL,CN,Erenhot,Erenhot Saiwusu International Airport
+YIE,CN,Arxan,Arxan Yi'ershi Airport
+HDG,CN,Handan,Handan Airport
+HUO,CN,Holingol,Holingol Huolinhe Airport
+HLD,CN,Hailar,Hulunbuir Hailar Airport
+LFQ,CN,Linfen (Yaodu),Linfen Yaodu Airport
+LLV,CN,Lüliang,Lüliang Dawu Airport
+NZH,CN,Manzhouli,Manzhouli Xijiao Airport
+BAV,CN,Baotou,Baotou Donghe International Airport
+SZH,CN,Shuozhou,Shuozhou Zirun Airport
+SJW,CN,Shijiazhuang,Shijiazhuang Zhengding International Airport
+TSN,CN,Tianjin,Tianjin Binhai International Airport
+TGO,CN,Tongliao,Tongliao Airport
+UCB,CN,Ulanqab,Ulanqab Jining Airport
+WUA,CN,Wuhai,Wuhai Airport
+XIL,CN,Xilinhot,Xilinhot Airport
+YCU,CN,Yuncheng (Yanhu),Yuncheng Yanhu International Airport
+TYN,CN,Taiyuan,Taiyuan Wusu International Airport
+RLK,CN,Bayannur,Bayannur Tianjitai Airport
+ZQZ,CN,Zhangjiakou,Zhangjiakou Ningyuan Airport
+NZL,CN,Zhalantun,Zhalantun Genghis Khan Airport
+BHY,CN,Beihai,Beihai Fucheng Airport
+AEB,CN,Baise (Tianyang),Baise (Bose) Bama Airport
+CGD,CN,Changde (Dingcheng),Changde Taohuayuan Airport
+HJJ,CN,Huaihua,Huaihua Zhijiang Airport
+HCZ,CN,Chenzhou,Chenzhou Beihu Airport
+DYG,CN,Zhangjiajie (Yongding),Zhangjiajie Hehua International Airport
+FUO,CN,Foshan (Nanhai),Foshan Shadi Airport
+CAN,CN,Guangzhou (Huadu),Guangzhou Baiyun International Airport
+CSX,CN,Changsha (Changsha),Changsha Huanghua International Airport
+HCJ,CN,Hechi (Jinchengjiang),Hechi Jinchengjiang Airport
+HNY,CN,Hengyang,Hengyang Nanyue Airport
+HUZ,CN,Huizhou (Pingtan),Huizhou Pingtan Airport
+KWL,CN,Guilin (Lingui),Guilin Liangjiang International Airport
+LLF,CN,Yongzhou,Yongzhou Lingling Airport
+NNG,CN,Nanning (Jiangnan),Nanning Wuxu International Airport
+SWA,CN,Jieyang (Rongcheng),Jieyang Chaoshan International Airport
+ZUH,CN,Zhuhai (Jinwan),Zhuhai Jinwan Airport
+WGN,CN,Shaoyang (Wugang),Shaoyang Wugang Airport
+SZX,CN,Shenzhen,Shenzhen Bao'an International Airport
+WUZ,CN,Tangbu,Wuzhou Xijiang Airport
+YLX,CN,Yulin,Yulin Fumian Airport
+YYA,CN,Yueyang (Yueyanglou),Yueyang Sanhe Airport
+LZH,CN,Liuzhou (Liujiang),Liuzhou Bailian Airport / Bailian Air Base
+ZHA,CN,Zhanjiang,Zhanjiang Wuchuan International Airport
+CGO,CN,Zhengzhou,Zhengzhou Xinzheng International Airport
+EHU,CN,Ezhou,Ezhou Huahu International Airport
+ENH,CN,Enshi (Enshi),Enshi Xujiaping Airport
+WUH,CN,Wuhan (Huangpi),Wuhan Tianhe International Airport
+SHS,CN,Jingzhou (Shashi),Jingzhou Shashi Airport
+LYA,CN,Luoyang (Laocheng),Luoyang Beijiao Airport
+HPG,CN,Shennongjia (Hongping),Shennongjia Hongping Airport
+WDS,CN,Shiyan (Maojian),Shiyan Wudangshan Airport
+XFN,CN,Xiangyang (Xiangzhou),Xiangyang Liuji Airport
+XAI,CN,Xinyang,Xinyang Minggang Airport
+YIH,CN,Yichang (Xiaoting),Yichang Sanxia Airport
+HAK,CN,Haikou (Meilan),Haikou Meilan International Airport
+BAR,CN,Qionghai (Basuo),Qionghai Bo'ao Airport
+SYX,CN,Sanya (Tianya),Sanya Phoenix International Airport
+RGO,KP,Hoemun-ri,Orang (Chongjin) Airport
+FNJ,KP,Pyongyang,Pyongyang Sunan International Airport
+DSO,KP,Sŏndŏng-ni,Sondok Airport
+WOS,KP,Wonsan,Wonsan Kalma Airport
+DNH,CN,Dunhuang,Dunhuang Mogao International Airport
+HXD,CN,Delingha,Haixi Delingha Airport
+GMQ,CN,Golog (Maqên),Golog Maqên Airport
+GOQ,CN,Golmud,Golmud Airport
+GYU,CN,Guyuan (Yuanzhou),Guyuan Liupanshan Airport
+HTT,CN,Mengnai,Huatugou Airport
+HZG,CN,Hanzhong (Chenggu),Hanzhong Chenggu Airport
+INC,CN,Yinchuan,Yinchuan Hedong International Airport
+JIC,CN,Jinchang,Jinchang Jinchuan Airport
+JGN,CN,Jiayuguan,Jiayuguan International Airport
+LHW,CN,Lanzhou (Yongdeng),Lanzhou Zhongchuan International Airport
+LNL,CN,Longnan (Cheng),Longnan Chengzhou Airport
+IQN,CN,Qingyang (Xifeng),Qingyang Xifeng Airport
+THQ,CN,Tianshui (Maiji),Tianshui Maijishan Airport
+GXH,CN,Gannan (Xiahe),Gannan Xiahe Airport
+XNN,CN,Haidong (Huzhu Tu Autonomous County),Xining Caojiabao International Airport
+XIY,CN,Xi'an,Xi'an Xianyang International Airport
+ENY,CN,Yan'an (Baota),Yan'an Nanniwan Airport
+UYN,CN,Yulin,Yulin Yuyang Airport
+YUS,CN,Yushu (Batang),Yushu Batang Airport
+ZHY,CN,Zhongwei (Shapotou),Zhongwei Shapotou Airport
+YZY,CN,Zhangye (Ganzhou),Zhangye Ganzhou Airport
+AVK,MN,Arvaikheer,Arvaikheer Airport
+LTI,MN,Altai,Altai Airport
+BYN,MN,Bayankhongor,Bayankhongor Airport
+UGA,MN,Bulgan,Bulgan Airport
+COQ,MN,,Choibalsan Airport
+UBN,MN,Ulaanbaatar (Sergelen),Ulaanbaatar Chinggis Khaan International Airport
+DLZ,MN,Dalanzadgad,Dalanzadgad Airport
+HVD,MN,Khovd,Khovd Airport
+MXV,MN,Mörön,Mörön Airport
+ULO,MN,Ulaangom,Ulaangom Airport
+ULG,MN,Ölgii,Ölgii Mongolei International Airport
+BSD,CN,Baoshan (Longyang),Baoshan Yunrui Airport
+CWJ,CN,Lincang (Cangyuan),Cangyuan Washan Airport
+DLU,CN,Dali (Xiaguan),Dali Fengyi Airport
+DIG,CN,Diqing (Shangri-La),Diqing Shangri-La Airport
+JHG,CN,Jinghong (Gasa),Xishuangbanna Gasa International Airport
+JMJ,CN,Pu'er (Lancang),Lancang Jingmai Airport
+LNJ,CN,Lincang,Lincang Boshang Airport
+LJG,CN,Lijiang,Lijiang Sanyi International Airport
+LUM,CN,Dehong (Mangshi),Dehong Mangshi International Airport
+KMG,CN,Kunming,Kunming Changshui International Airport
+XMN,CN,Xiamen,Xiamen Gaoqi International Airport
+AQG,CN,Anqing,Anqing Tianzhushan Airport / Anqing North Air Base
+CZX,CN,Changzhou,Changzhou Benniu International Airport
+KHN,CN,Nanchang,Nanchang Changbei International Airport
+DOY,CN,Dongying (Kenli),Dongying Shengli Airport
+FUG,CN,"Yingzhou, Fuyang",Fuyang Xiguan Airport
+FOC,CN,Fuzhou (Changle),Fuzhou Changle International Airport
+HGH,CN,Hangzhou,Hangzhou Xiaoshan International Airport
+HZA,CN,Heze (Dingtao),Heze Mudan Airport
+JDZ,CN,Jingdezhen,Jingdezhen Luojia Airport
+JNG,CN,Jining,Jining Da'an Airport
+TNA,CN,Jinan (Licheng),Jinan Yaoqiang International Airport
+JUZ,CN,Quzhou (Kezheng),Quzhou Airport
+LYG,CN,Lianyungang,Lianyungang Huaguoshan International Airport
+LCX,CN,Longyan (Liancheng),Liancheng Guanzhishan Airport
+HYN,CN,Taizhou (Luqiao),Taizhou Luqiao Airport
+LYI,CN,Linyi (Hedong),Linyi Qiyang Airport
+NGB,CN,Ningbo,Ningbo Lishe International Airport
+NKG,CN,Nanjing,Nanjing Lukou International Airport
+NTG,CN,Nantong (Tongzhou),Nantong Xingdong International Airport
+HFE,CN,Hefei,Hefei Xinqiao International Airport
+PVG,CN,Shanghai (Pudong),Shanghai Pudong International Airport
+TAO,CN,Qingdao (Jiaozhou),Qingdao Jiaodong International Airport
+JJN,CN,Quanzhou,Quanzhou Jinjiang International Airport
+RIZ,CN,Rizhao (Donggang),Rizhao Shanzihe Airport
+HIA,CN,Huai'an,Huai'an Lianshui Airport
+SQJ,CN,Sanming (Sha),Sanming Shaxian Airport
+SQD,CN,Shangrao (Hengfeng),Shangrao Sanqingshan Airport
+SHA,CN,Shanghai (Minhang),Shanghai Hongqiao International Airport
+TXN,CN,Huangshan,Huangshan Tunxi International Airport
+WHA,CN,Wuhu,Wuhu Xuanzhou Airport
+WEF,CN,Weifang (Kuiwen),Weifang Nanyuan Airport
+WEH,CN,Weihai,Weihai Dashuibo Airport
+WUX,CN,Wuxi,Sunan Shuofang International Airport
+WUS,CN,Wuyishan,Nanping Wuyishan Airport
+WNZ,CN,Wenzhou (Longwan),Wenzhou Longwan International Airport
+XUZ,CN,Xuzhou,Xuzhou Guanyin International Airport
+YTY,CN,Yangzhou,Yangzhou Taizhou Airport
+YIC,CN,Yichun,Yichun Mingyueshan Airport
+YNZ,CN,Yancheng (Tinghu),Yancheng Nanyang International Airport
+YNT,CN,Yantai,Yantai Penglai International Airport
+YIW,CN,Yiwu/Jinhua,Yiwu Airport
+HSN,CN,Zhoushan,Zhoushan Putuoshan International Airport
+NGQ,CN,Shiquanhe,Ngari Gunsa Airport
+AVA,CN,Anshun (Xixiu),Anshun Huangguoshu Airport
+BPX,CN,Bangda,Qamdo Bangda Airport
+BFJ,CN,Bijie,Bijie Feixiong Airport
+CKG,CN,Chongqing,Chongqing Jiangbei International Airport
+DZH,CN,Dazhou (Dachuan),Dazhou Jinya Airport
+DCY,CN,Garzê (Daocheng),Daocheng Yading Airport
+GYS,CN,Guangyuan (Lizhou),Guangyuan Panlong Airport
+KWE,CN,Guiyang (Nanming),Guiyang Longdongbao International Airport
+JZH,CN,Ngawa (Songpan),Jiuzhai Huanglong Airport
+KGT,CN,Garzê (Kangding),Kangding Airport
+KJH,CN,Kaili  (Huangping),Kaili Huangping Airport
+LXA,CN,Shannan (Gonggar),Lhasa Gonggar International Airport
+LZO,CN,Luzhou (Yunlong),Luzhou Yunlong Airport
+WMT,CN,Zunyi,Zunyi Maotai Airport
+MIG,CN,Mianyang (Fucheng),Mianyang Nanjiao Airport
+HZH,CN,Liping,Liping Airport
+LZY,CN,Nyingchi (Mainling),Nyingchi Mainling Airport
+LPF,CN,Liupanshui (Zhongshan),Liupanshui Yuezhao Airport
+JIQ,CN,Qianjiang,Qianjiang Wulingshan Airport
+RKZ,CN,Xigazê (Samzhubzê),Xigaze Peace Airport / Shigatse Air Base
+TCZ,CN,Baoshan (Tengchong),Tengchong Tuofeng Airport
+TFU,CN,Chengdu (Jianyang),Chengdu Tianfu International Airport
+TEN,CN,Tongren (Daxing),Tongren Fenghuang Airport
+CTU,CN,Chengdu (Shuangliu),Chengdu Shuangliu International Airport
+CQW,CN,Wulong,Chongqing Xiannüshan Airport
+XIC,CN,Liangshan (Xichang),Xichang Qingshan Airport
+YBP,CN,Yibin (Cuiping),Yibin Wuliangye Airport
+ACX,CN,Xingyi,Xingyi Wanfenglin Airport
+PZI,CN,Panzhihua (Renhe),Panzhihua Bao'anying Airport
+ZYI,CN,Zunyi,Zunyi Xinzhou Airport
+AKU,CN,Aksu (Onsu),Aksu Hongqipo Airport
+AAT,CN,Altay,Altay Xuedu Airport
+BPL,CN,Bole,Bole Alashankou Airport
+IQM,CN,Qiemo,Qiemo Yudu Airport
+FYN,CN,Fuyun,Fuyun Koktokay Airport
+HMI,CN,Hami,Hami Airport
+KRL,CN,Korla,Korla Licheng Airport
+KJI,CN,Burqin,Burqin Kanas Airport
+NLT,CN,Xinyuan,Xinyuan Nalati Airport
+RQA,CN,Ruoqiang Town,Ruoqiang Loulan Airport
+QSZ,CN,Shache,Shache Airport
+KHG,CN,Kashgar,Kashgar Laining International Airport
+TLQ,CN,Turpan,Turpan Jiaohe Airport
+HTN,CN,Hotan,Hotan Airport
+URC,CN,Ürümqi,Ürümqi Tianshan International Airport
+YIN,CN,Ili (Yining / Ghulja),Ili Yining International Airport
+AOG,CN,Anshan,Anshan Teng'ao Airport / Anshan Air Base
+DBC,CN,Baicheng,Baicheng Chang'an Airport
+NBS,CN,Baishan,Changbaishan Airport
+CGQ,CN,Changchun,Changchun Longjia International Airport
+CHG,CN,"Shuangta, Chaoyang",Chaoyang Airport
+DDG,CN,Dandong (Zhenxing),Dandong Langtou International Airport
+DTU,CN,Heihe,Wudalianchi Dedu Airport
+FYJ,CN,Fuyuan,Fuyuan Dongji Airport
+HRB,CN,Harbin,Harbin Taiping International Airport
+HEK,CN,Heihe,Heihe Aihui Airport
+JGD,CN,Jiagedaqi,Daxing'anling Elunchun Airport
+JMU,CN,Jiamusi,Jiamusi Songjiang International Airport
+JSJ,CN,Jiansanjiang,Jiansanjiang Shidi Airport
+JXA,CN,Jixi,Jixi Xingkaihu Airport
+JNZ,CN,Jinzhou (Linghai),Jinzhou Bay Airport
+LDS,CN,Yichun,Yichun Lindu Airport
+MDG,CN,Mudanjiang,Mudanjiang Hailang International Airport
+OHE,CN,Mohe,Mohe Gulian Airport
+NDG,CN,Qiqihar,Qiqihar Sanjiazi Airport
+YSQ,CN,Qian Gorlos Mongol Autonomous County,Songyuan Chaganhu Airport
+DLC,CN,Dalian (Ganjingzi),Dalian Zhoushuizi International Airport
+TNH,CN,Tonghua,Tonghua Sanyuanpu Airport
+SHE,CN,Shenyang,Shenyang Taoxian International Airport
+YNJ,CN,Yanji,Yanji Chaoyangchuan Airport
+YKH,CN,Yingkou (Laobian),Yingkou Lanqi Airport
