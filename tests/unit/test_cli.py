@@ -30,6 +30,7 @@ class FuenteFalsa:
     nombre = "google_flights"
     bloquear_en: int | None = None
     via: str | None = None  # aeropuerto de escala; None = directo
+    vias: list = []  # si hay: una opción por escala, cada una 100.000 más cara que la anterior
     consultas: list = []
     precio_ruta: dict = {}  # (origen, destino) -> precio base; por defecto 5.000.000
 
@@ -45,24 +46,25 @@ class FuenteFalsa:
         if self.bloquear_en and self.n >= self.bloquear_en:
             raise FuenteBloqueada(self.nombre, "CAPTCHA (google.com/sorry)")
         salida = datetime.combine(c.fecha_ida, datetime.min.time())
-        puntos = [c.origen, *([self.via] if self.via else []), c.destino]
+        return [self._vuelo(c, salida, via, i * 100_000) for i, via in enumerate(self.vias or [self.via])]
+
+    def _vuelo(self, c, salida, via, extra):
+        puntos = [c.origen, *([via] if via else []), c.destino]
         tramos = [
             Tramo(origen=a, destino=b, salida=salida, llegada=salida, duracion_min=750)
             for a, b in zip(puntos, puntos[1:], strict=False)
         ]
-        return [
-            Vuelo(
-                aerolineas=["Avianca"],
-                precio=Decimal(self.base(c) + c.fecha_ida.day * 1000),
-                moneda="COP",
-                ida=tramos,
-                escalas=len(tramos) - 1,
-                duracion_min=1500,
-                url_reserva="https://g.test",
-                fuente=self.nombre,
-                consultado_en=datetime(2026, 12, 21),
-            )
-        ]
+        return Vuelo(
+            aerolineas=["Avianca"],
+            precio=Decimal(self.base(c) + c.fecha_ida.day * 1000 + extra),
+            moneda="COP",
+            ida=tramos,
+            escalas=len(tramos) - 1,
+            duracion_min=1500,
+            url_reserva="https://g.test",
+            fuente=self.nombre,
+            consultado_en=datetime(2026, 12, 21),
+        )
 
 
 @pytest.fixture
@@ -73,6 +75,7 @@ def entorno(tmp_path, monkeypatch):
     (tmp_path / "perfil.json").write_text('{"nacionalidad": "CO", "visas": []}', encoding="utf-8")
     FuenteFalsa.bloquear_en = None
     FuenteFalsa.via = None
+    FuenteFalsa.vias = []
     FuenteFalsa.consultas = []
     FuenteFalsa.precio_ruta = {}
     monkeypatch.setattr(cli, "GoogleFlights", FuenteFalsa)
@@ -333,3 +336,11 @@ def test_mejor_agrupa_opciones_por_lista_de_visa(entorno):
     assert "escala" in listas
     r = entorno.invoke(cli.app, MEJOR[:-1])
     assert "Solo escala sin salir del aeropuerto" in r.output
+
+
+def test_mejor_con_visa_no_tapa_la_opcion_sin_visa_de_las_mismas_fechas(entorno):
+    FuenteFalsa.vias = ["MIA", "MAD"]  # la más barata pasa por EE. UU.
+    r = entorno.invoke(cli.app, [*MEJOR, "--incluir-con-visa"])
+    assert r.exit_code == 0, r.output
+    listas = {o["lista"] for o in json.loads(r.output)["opciones"] if o["tipo"] == "directo"}
+    assert {"con_visa", "sin_visa"} <= listas

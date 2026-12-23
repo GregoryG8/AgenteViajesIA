@@ -133,6 +133,17 @@ class BusquedaMejor:
     prefiltro: list[str] = field(default_factory=list)  # qué hizo el prefiltro en cada par de fechas
 
 
+def _mejor_por_lista(matriz, evaluador: Evaluador) -> list[Vuelo]:
+    """La más barata de cada (ruta, fechas) en cada lista de visa: una vía EE. UU. no tapa la de Madrid."""
+    mejores, vistas = [], set()
+    for v in matriz.todos:  # ya ordenados por precio
+        lista = evaluador.categoria(v.origen, v.destino, [t.destino for t in v.ida[:-1]])
+        if (clave := (v.origen, v.destino, v.fecha_ida, v.fecha_regreso, lista)) not in vistas:
+            vistas.add(clave)
+            mejores.append(v)
+    return mejores
+
+
 def buscar_mejor(
     s: SolicitudMatriz,
     hubs: list[str],
@@ -213,7 +224,7 @@ def buscar_mejor(
         detenido_por, motivo = r.detenido_por, r.motivo
     stopovers.sort(key=lambda c: c.precio)
     return BusquedaMejor(
-        matriz.top,
+        _mejor_por_lista(matriz, evaluador) if evaluador else matriz.top,
         stopovers,
         protegida.consultas_red,
         protegida.desde_cache,

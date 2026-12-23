@@ -492,13 +492,19 @@ def mejor(
         [{"tipo": "directo", **_a_dict(v)} for v in b.directos]
         + [_stopover_a_dict(c, entradas[c.hub]) for c in b.stopovers],
         key=lambda o: o["precio"],
-    )[:top]
+    )
+    por_lista: dict[str, int] = {}  # el top cuenta en cada lista: lo barato con visa no tapa lo sin visa
+    elegidas = []
     for o in opciones:
         if o["tipo"] == "directo":
             o["lista"] = evaluador.categoria(o["origen"], o["destino"], o["via"])
         else:
             t1, t2 = o["tiquete1"], o["tiquete2"]
             o["lista"] = evaluador.categoria(t1["origen"], t2["destino"], t1["via"] + t2["via"], o["hub"])
+        por_lista[o["lista"]] = por_lista.get(o["lista"], 0) + 1
+        if por_lista[o["lista"]] <= top:
+            elegidas.append(o)
+    opciones = elegidas
     if como_json:
         typer.echo(
             json.dumps(
@@ -560,7 +566,7 @@ def _visa_de(o: dict) -> tuple[str, list[str]]:
 LISTAS_VUELO = {
     "sin_visa": "1. Sin visa: ninguna escala ni stopover pide nada",
     "escala": "2. Solo escala sin salir del aeropuerto (para entrar ese país pide visa)",
-    "en_linea": "3. Stopover con eVisa o autorización en línea (pagas y te aprueban rápido)",
+    "en_linea": "3. eVisa, autorización o prerregistro en línea (pagas o llenas y te aprueban rápido)",
     "con_visa": "4. Piden visa consular (escala o stopover)",
     "sin_dato": "Sin dato confirmado de tránsito: verifica con la aerolínea",
 }
