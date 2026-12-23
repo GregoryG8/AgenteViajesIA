@@ -493,6 +493,12 @@ def mejor(
         + [_stopover_a_dict(c, entradas[c.hub]) for c in b.stopovers],
         key=lambda o: o["precio"],
     )[:top]
+    for o in opciones:
+        if o["tipo"] == "directo":
+            o["lista"] = evaluador.categoria(o["origen"], o["destino"], o["via"])
+        else:
+            t1, t2 = o["tiquete1"], o["tiquete2"]
+            o["lista"] = evaluador.categoria(t1["origen"], t2["destino"], t1["via"] + t2["via"], o["hub"])
     if como_json:
         typer.echo(
             json.dumps(
@@ -551,6 +557,15 @@ def _visa_de(o: dict) -> tuple[str, list[str]]:
     return max(estados, key=GRAVEDAD.get, default="-"), list(dict.fromkeys(notas))
 
 
+LISTAS_VUELO = {
+    "sin_visa": "1. Sin visa: ninguna escala ni stopover pide nada",
+    "escala": "2. Solo escala sin salir del aeropuerto (para entrar ese país pide visa)",
+    "en_linea": "3. Stopover con eVisa o autorización en línea (pagas y te aprueban rápido)",
+    "con_visa": "4. Piden visa consular (escala o stopover)",
+    "sin_dato": "Sin dato confirmado de tránsito: verifica con la aerolínea",
+}
+
+
 def _imprimir_mejor(opciones: list[dict], b, destino) -> None:
     consola = Console()
     if destino.estado != "libre":
@@ -559,12 +574,15 @@ def _imprimir_mejor(opciones: list[dict], b, destino) -> None:
         )
     if not opciones:
         consola.print("Sin resultados.")
-    t = Table(title="Lo más barato (precio total ida y vuelta, estimado)")
-    for col in ("#", "Tipo", "Precio", "Fechas"):
-        t.add_column(col, no_wrap=True)
-    t.add_column("Detalle")
-    t.add_column("Visa", no_wrap=True)
+    opciones = sorted(opciones, key=lambda o: list(LISTAS_VUELO).index(o["lista"]))  # estable: precio
+    tablas: dict[str, Table] = {}
     for i, o in enumerate(opciones, 1):
+        if (t := tablas.get(o["lista"])) is None:
+            t = tablas[o["lista"]] = Table(title=LISTAS_VUELO[o["lista"]], title_justify="left")
+            for col in ("#", "Tipo", "Precio", "Fechas"):
+                t.add_column(col, no_wrap=True)
+            t.add_column("Detalle")
+            t.add_column("Visa", no_wrap=True)
         visa = _visa_de(o)[0].replace("_", " ")
         if o["tipo"] == "directo":
             via = ", ".join(o["via"]) or "directo"
@@ -587,7 +605,9 @@ def _imprimir_mejor(opciones: list[dict], b, destino) -> None:
                 f"{o['horas_en_hub_ida'] / 24:.1f} / {o['dias_regreso']} días en el hub",
                 visa,
             )
-    consola.print(t)
+    consola.print("[bold]Lo más barato por lista (precio total ida y vuelta, estimado)[/]")
+    for t in tablas.values():
+        consola.print(t)
     for i, o in enumerate(opciones, 1):
         urls = [o["url"]] if o["tipo"] == "directo" else [o["tiquete1"]["url"], o["tiquete2"]["url"]]
         consola.print(f"{i}. " + "\n   ".join(urls), soft_wrap=True)

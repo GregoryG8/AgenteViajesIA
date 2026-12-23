@@ -80,6 +80,32 @@ class Evaluador:
             or self._regla(self.paises.get(h, "?"), "transito").estado != "requiere_visa"
         ]
 
+    def categoria(self, origen: str, destino: str, conexiones: list[str], stopover: str | None = None) -> str:
+        """Lista a la que va una opción: sin_visa, escala (conexión sin salir en un país que pide visa),
+        en_linea (stopover con eVisa o autorización), con_visa o sin_dato. Manda la peor."""
+        extremos = {self.paises.get(origen), self.paises.get(destino), self.paises.get(stopover)}
+        orden = ["sin_visa", "escala", "en_linea", "sin_dato", "con_visa"]
+        peor = "sin_visa"
+        for iata in conexiones:
+            pais = self.paises.get(iata, f"¿{iata}?")
+            if pais in extremos:
+                continue
+            transito = self._regla(pais, "transito").estado
+            if transito == "libre":
+                c = "sin_visa" if self._regla(pais, "entrada").estado == "libre" else "escala"
+            else:
+                c = {"tramite": "en_linea", "requiere_visa": "con_visa"}.get(transito, "sin_dato")
+            peor = max(peor, c, key=orden.index)
+        if stopover:
+            pais = self.paises.get(stopover, f"¿{stopover}?")
+            entrada = self._regla(pais, "entrada").estado
+            en_linea = self.reglas.get(pais, {}).get("tramite") in ("autorizacion", "evisa", "visa_llegada")
+            c = {"libre": "sin_visa", "sin_dato": "sin_dato"}.get(
+                entrada, "en_linea" if entrada == "tramite" and en_linea else "con_visa"
+            )
+            peor = max(peor, c, key=orden.index)
+        return peor
+
     def destino(self, iata: str) -> Migracion:
         return self._regla(self.paises.get(iata, f"¿{iata}?"), "entrada")
 

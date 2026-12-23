@@ -129,3 +129,24 @@ def test_listas_separan_sin_visa_en_linea_escala_y_consulado():
     assert dict(listas["escala"]) == {"CA": "requiere_visa", "GB": "libre", "KR": "libre"}
     con_visa_ca = Evaluador(Perfil(nacionalidad="CO", visas=["CA"]), reglas=reglas, paises={}).listas()
     assert "CA" in [p for p, _ in con_visa_ca["sin_visa"]]
+
+
+def test_categoria_de_una_opcion_segun_escalas_y_stopover():
+    r = {"transito": "libre", "exime_con": [], "nota": "n", "fuente": "f"}
+    reglas = {
+        "CO": {
+            "ES": {**r, "entrada": "libre"},
+            "KR": {**r, "entrada": "tramite", "tramite": "autorizacion"},
+            "GB": {**r, "entrada": "requiere_visa", "tramite": "consular"},
+            "US": {**r, "transito": "requiere_visa", "entrada": "requiere_visa", "tramite": "consular"},
+        }
+    }
+    paises = {"BOG": "CO", "NRT": "JP", "MAD": "ES", "ICN": "KR", "LHR": "GB", "MIA": "US"}
+    ev = Evaluador(SIN_VISAS, reglas=reglas, paises=paises)
+    assert ev.categoria("BOG", "NRT", ["MAD"]) == "sin_visa"
+    assert ev.categoria("BOG", "NRT", ["MAD", "LHR"]) == "escala"  # Londres solo sin salir
+    assert ev.categoria("BOG", "NRT", ["ICN"]) == "escala"  # conexión en Seúl sin K-ETA
+    assert ev.categoria("BOG", "NRT", ["MAD"], stopover="ICN") == "en_linea"
+    assert ev.categoria("BOG", "NRT", ["MIA"]) == "con_visa"
+    assert ev.categoria("BOG", "NRT", [], stopover="LHR") == "con_visa"
+    assert ev.categoria("BOG", "NRT", ["DOH"]) == "sin_dato"

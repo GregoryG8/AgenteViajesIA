@@ -323,3 +323,13 @@ def test_comando_visas_lista_por_categorias(entorno):
     assert {"pais": "GB", "transito": "libre"} in [
         {k: x[k] for k in ("pais", "transito")} for x in listas["escala"]
     ]
+
+
+def test_mejor_agrupa_opciones_por_lista_de_visa(entorno):
+    FuenteFalsa.via = "LHR"  # Londres: conexión sin salir, entrar exige visa
+    r = entorno.invoke(cli.app, MEJOR)
+    assert r.exit_code == 0, r.output
+    listas = {o["lista"] for o in json.loads(r.output)["opciones"]}
+    assert "escala" in listas
+    r = entorno.invoke(cli.app, MEJOR[:-1])
+    assert "Solo escala sin salir del aeropuerto" in r.output
