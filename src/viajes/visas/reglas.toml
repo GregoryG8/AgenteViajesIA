@@ -4,39 +4,48 @@
 # transito: conexión en el aeropuerto con el MISMO tiquete (sin salir de la zona internacional).
 # entrada:  entrar al país (stopover de días o tiquetes separados = hay que pasar migración).
 # Valores: libre | tramite (registro, e-Visa o eTA en línea) | requiere_visa | sin_dato
+# tramite (si entrada no es libre): autorizacion (ETA o prerregistro en línea, sin revisión consular)
+#   | evisa (visa electrónica en línea, aprobación en días) | visa_llegada | consular (proceso con aprobación).
+# tiempo / costo: orientativos, de la fuente; confírmalos antes de pagar.
 # exime_con: visas o residencias del perfil que levantan el requisito.
 
 [CO.US]
 transito = "requiere_visa"
 entrada = "requiere_visa"
+tramite = "consular"
 exime_con = ["US"]
-nota = "EE. UU. no tiene tránsito sin visa: hace falta visa C-1 o una visa de EE. UU. vigente."
+nota = "EE. UU. no tiene tránsito sin visa: hace falta visa C-1 o B1/B2 con entrevista consular."
 fuente = "https://travel.state.gov/content/travel/en/us-visas/other-visa-categories/transit.html"
-verificado_en = 2026-12-21
+verificado_en = 2026-12-22
 
 [CO.CA]
 transito = "requiere_visa"
 entrada = "requiere_visa"
+tramite = "consular"
 exime_con = ["CA"]
-nota = "Canadá exige visa de tránsito a colombianos; el eTA con visa de EE. UU. no está confirmado para Colombia."
+nota = "Canadá exige visa de tránsito a colombianos; se tramita como visa, con aprobación."
 fuente = "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/transit.html"
-verificado_en = 2026-12-21
+verificado_en = 2026-12-22
 
 [CO.JP]
 transito = "sin_dato"
 entrada = "requiere_visa"
+tramite = "consular"
+tiempo = "mínimo 10 días hábiles (sin trámite urgente)"
 exime_con = []
-nota = "Japón recomienda a colombianos visa de turismo previa (nota 10 del MOFA); sin ella pueden negar la entrada."
-fuente = "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html"
-verificado_en = 2026-12-21
+nota = "Visa de turismo en la Embajada de Japón en Bogotá; Colombia no está en la lista de eVisa de Japón."
+fuente = "https://www.colombia.emb-japan.go.jp/files/100407421.pdf"
+verificado_en = 2026-12-22
 
 [CO.MX]
 transito = "tramite"
 entrada = "tramite"
+tramite = "autorizacion"
+tiempo = "inmediato: el QR sale al terminar el formulario"
 exime_con = []
-nota = "Sin visa, pero con prerregistro electrónico del INM antes de volar. Confirma con la aerolínea si la conexión exige pasar migración."
-fuente = "https://www.inm.gob.mx/"
-verificado_en = 2026-12-21
+nota = "Sin visa, con prerregistro electrónico obligatorio del INM antes de volar (también en tránsito, confírmalo con la aerolínea)."
+fuente = "https://www.cancilleria.gov.co/sala-de-prensa/noticias/antes-de-viajar-mexico-diligencie-el-pre-registro"
+verificado_en = 2026-12-22
 
 [CO.TR]
 transito = "libre"
@@ -210,49 +219,126 @@ fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/L
 verificado_en = 2026-12-21
 
 [CO.KR]
-transito = "sin_dato"
+transito = "libre"
 entrada = "tramite"
+tramite = "autorizacion"
+tiempo = "hasta 72 h"
+costo = "10.000 KRW"
 exime_con = []
-nota = "Sin visa, pero exige autorización electrónica K-ETA antes de viajar. Confirma si una conexión sin salir del aeropuerto la exige."
-fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
-verificado_en = 2026-12-21
+nota = "K-ETA en línea para entrar; una conexión sin salir del aeropuerto no la exige. Colombia podría estar exenta en 2026-2027 (fuentes secundarias): confirma en k-eta.go.kr."
+fuente = "https://www.ana.co.jp/en/jp/guide/prepare/information/kr-k-eta/"
+verificado_en = 2026-12-22
 
 [CO.ET]
 transito = "sin_dato"
 entrada = "tramite"
+tramite = "evisa"
+tiempo = "1-5 días hábiles"
+costo = "~52 USD"
 exime_con = []
-nota = "Entrar exige eVisa (30 o 90 días). Tránsito sin salir del aeropuerto: confirma con la aerolínea."
-fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
-verificado_en = 2026-12-21
+nota = "eVisa en evisa.gov.et (no hay visa a la llegada). Tránsito sin salir del aeropuerto: sin fuente oficial, confirma con Ethiopian."
+fuente = "https://www.evisa.gov.et"
+verificado_en = 2026-12-22
 
 [CO.CN]
 transito = "sin_dato"
 entrada = "requiere_visa"
+tramite = "consular"
 exime_con = []
-nota = "China continental exige visa previa en consulado. Tránsito sin salir del aeropuerto: confirma con la aerolínea."
-fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
-verificado_en = 2026-12-21
+nota = "China continental exige visa en consulado. No confirmé que Colombia esté en el tránsito sin visa de 240 h."
+fuente = "https://en.nia.gov.cn/n147418/n147463/c183412/content.html"
+verificado_en = 2026-12-22
 
 [CO.CR]
 transito = "sin_dato"
 entrada = "requiere_visa"
-exime_con = []
-nota = "Costa Rica exige visa a colombianos (Cancillería, mayo 2026). Tránsito: confirma con la aerolínea."
-fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
-verificado_en = 2026-12-21
+tramite = "consular"
+exime_con = ["US", "CA"]
+nota = "Visa consular; exento con visa de EE. UU. o Canadá de entradas múltiples (no C1-C3) o Schengen C múltiple. Exige fiebre amarilla."
+fuente = "https://www.embajadadecostarica.org/wp-content/uploads/2026/03/Excepciones-de-visa-Ingreso.pdf"
+verificado_en = 2026-12-22
 
 [CO.TW]
 transito = "sin_dato"
 entrada = "requiere_visa"
+tramite = "consular"
 exime_con = []
-nota = "Taiwán exige visa; hay eVisa especial si tienes visa o residencia de EE. UU. o Schengen. Tránsito: confirma con la aerolínea."
+nota = "Taiwán exige visa; hay eVisa especial solo si tienes visa o residencia de EE. UU. o Schengen."
 fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
-verificado_en = 2026-12-21
+verificado_en = 2026-12-22
 
 [CO.GB]
 transito = "libre"
 entrada = "requiere_visa"
+tramite = "consular"
 exime_con = []
-nota = "Desde el 3-jul-2025 el tránsito sin salir del aeropuerto no exige visa (DATV); entrar o cambiar de aeropuerto sí exige visa."
+nota = "Tránsito sin salir del aeropuerto sin visa (DATV) desde el 3-jul-2025; entrar o cambiar de aeropuerto exige visa."
 fuente = "https://www.gov.uk/government/news/no-airside-transit-visa-requiered-for-colombians-travelling-through-the-uk"
-verificado_en = 2026-12-21
+verificado_en = 2026-12-22
+
+# Asia (posibles stopovers camino a Japón). Cancillería mayo 2026 salvo que se indique otra fuente.
+
+[CO.TH]
+transito = "libre"
+entrada = "libre"
+exime_con = []
+nota = "Sin visa hasta 60 días; piden fiebre amarilla, tiquete de salida, seguro médico y recursos."
+fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
+verificado_en = 2026-12-22
+
+[CO.PH]
+transito = "libre"
+entrada = "libre"
+exime_con = []
+nota = "Sin visa hasta 30 días (no prorrogable)."
+fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
+verificado_en = 2026-12-22
+
+[CO.ID]
+transito = "libre"
+entrada = "libre"
+exime_con = []
+nota = "Sin visa hasta 30 días (no prorrogable)."
+fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
+verificado_en = 2026-12-22
+
+[CO.VN]
+transito = "sin_dato"
+entrada = "tramite"
+tramite = "evisa"
+tiempo = "3 días hábiles"
+costo = "25 USD (1 entrada)"
+exime_con = []
+nota = "eVisa en línea; usa solo el portal oficial del gobierno."
+fuente = "https://www.vietnam-briefing.com/news/vietnam-visa-application.html"
+verificado_en = 2026-12-22
+
+[CO.KH]
+transito = "sin_dato"
+entrada = "tramite"
+tramite = "evisa"
+tiempo = "3 días hábiles"
+costo = "~36 USD"
+exime_con = []
+nota = "eVisa en evisa.gov.kh (también hay visa a la llegada)."
+fuente = "https://kpmg.com/kh/en/insights/2025/01/technical-update.html"
+verificado_en = 2026-12-22
+
+[CO.IN]
+transito = "sin_dato"
+entrada = "tramite"
+tramite = "evisa"
+tiempo = "hasta 72 h"
+exime_con = []
+nota = "e-Tourist visa en indianvisaonline.gov.in; la tarifa depende de la nacionalidad y no se reembolsa."
+fuente = "https://indianvisaonline.gov.in/evisa/"
+verificado_en = 2026-12-22
+
+[CO.MY]
+transito = "sin_dato"
+entrada = "tramite"
+tramite = "evisa"
+exime_con = []
+nota = "Requiere eVisa (hasta 30 días por entrada). No verifiqué el tiempo de aprobación."
+fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
+verificado_en = 2026-12-22

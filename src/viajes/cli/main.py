@@ -22,7 +22,7 @@ from viajes.servicios.busqueda import (
     estimar_segundos,
     total_consultas,
 )
-from viajes.visas.evaluador import Evaluador, cargar_hubs
+from viajes.visas.evaluador import GRAVEDAD, Evaluador, cargar_hubs
 
 app = typer.Typer(
     help="Agente de viajes personal. Nunca compra ni reserva: solo busca.", no_args_is_help=True
@@ -511,7 +511,7 @@ def mejor(
             )
         )
     else:
-        _imprimir_mejor(opciones, b)
+        _imprimir_mejor(opciones, b, evaluador.destino(destino.upper()))
     if b.detenido_por == "bloqueo":
         raise typer.Exit(EXIT_BLOQUEO)
 
@@ -541,15 +541,31 @@ def _tiquete(t: dict) -> str:
     return f"{ruta} {', '.join(t['aerolineas'])} {_monto(t['precio'], t['moneda'])}"
 
 
-def _imprimir_mejor(opciones: list[dict], b) -> None:
+def _visa_de(o: dict) -> tuple[str, list[str]]:
+    """Peor estado migratorio de la opción y sus avisos (en stopover: ambos tiquetes y entrar al hub)."""
+    if o["tipo"] == "directo":
+        return o["migracion"] or "-", o["notas_migracion"]
+    t1, t2, hub = o["tiquete1"], o["tiquete2"], o["entrada_hub"]
+    estados = [e for e in (t1["migracion"], t2["migracion"], hub["estado"]) if e]
+    notas = [*hub["notas"], *t1["notas_migracion"], *t2["notas_migracion"]]
+    return max(estados, key=GRAVEDAD.get, default="-"), list(dict.fromkeys(notas))
+
+
+def _imprimir_mejor(opciones: list[dict], b, destino) -> None:
     consola = Console()
+    if destino.estado != "libre":
+        consola.print(
+            f"[bold yellow]Destino: {destino.estado.replace('_', ' ')}[/]. " + " ".join(destino.notas)
+        )
     if not opciones:
         consola.print("Sin resultados.")
     t = Table(title="Lo más barato (precio total ida y vuelta, estimado)")
     for col in ("#", "Tipo", "Precio", "Fechas"):
         t.add_column(col, no_wrap=True)
     t.add_column("Detalle")
+    t.add_column("Visa", no_wrap=True)
     for i, o in enumerate(opciones, 1):
+        visa = _visa_de(o)[0].replace("_", " ")
         if o["tipo"] == "directo":
             via = ", ".join(o["via"]) or "directo"
             t.add_row(
@@ -558,6 +574,7 @@ def _imprimir_mejor(opciones: list[dict], b) -> None:
                 _monto(o["precio"], o["moneda"]),
                 f"{o['ida']} → {o['regreso']}",
                 f"{', '.join(o['aerolineas'])} vía {via}",
+                visa,
             )
         else:
             t1, t2 = o["tiquete1"], o["tiquete2"]
@@ -568,11 +585,14 @@ def _imprimir_mejor(opciones: list[dict], b) -> None:
                 f"{t1['ida']} → {t1['regreso']}",
                 f"{_tiquete(t1)} + {_tiquete(t2)} · "
                 f"{o['horas_en_hub_ida'] / 24:.1f} / {o['dias_regreso']} días en el hub",
+                visa,
             )
     consola.print(t)
     for i, o in enumerate(opciones, 1):
         urls = [o["url"]] if o["tipo"] == "directo" else [o["tiquete1"]["url"], o["tiquete2"]["url"]]
         consola.print(f"{i}. " + "\n   ".join(urls), soft_wrap=True)
+        for nota in _visa_de(o)[1]:
+            consola.print(f"   [yellow]⚠ {nota}[/]", soft_wrap=True)
     if any(o["tipo"] == "stopover" for o in opciones):
         consola.print(
             "[yellow]Stopover = 2 tiquetes separados: pasas migración y recoges maletas en el hub, y si "
@@ -588,3 +608,57 @@ def _imprimir_mejor(opciones: list[dict], b) -> None:
             f"[bold red]Búsqueda detenida:[/] {b.motivo}. Resultados parciales arriba. "
             "La caché guarda lo consultado 6 h: repetir el comando después retoma sin repetir peticiones."
         )
+
+
+TITULOS_LISTAS = {
+    "sin_visa": "Sin visa",
+    "en_linea": "Trámite en línea (autorización o eVisa: pagas, envías y te aprueban en horas o días)",
+    "escala": "Si exigen visa para entrar: ¿puedes hacer escala sin salir del aeropuerto?",
+    "con_visa": "Visa con proceso de aprobación (consulado)",
+    "sin_dato": "Sin dato",
+}
+ESCALA = {
+    "libre": "sí, sin visa",
+    "requiere_visa": "no: exige visa de tránsito",
+    "tramite": "con trámite en línea",
+    "sin_dato": "sin dato, confirma con la aerolínea",
+}
+
+
+@app.command()
+def visas(como_json: Annotated[bool, typer.Option("--json", help="Salida JSON")] = False) -> None:
+    """Tus listas de países según tu pasaporte y visas: sin visa, en línea, escala y consulado."""
+    listas = Evaluador(_cargar_perfil()).listas()
+    datos = {
+        nombre: [
+            {"pais": p, "transito": x}
+            if nombre == "escala"
+            else {"pais": p, **{k: x.get(k) for k in ("tramite", "tiempo", "costo", "nota", "fuente")}}
+            for p, x in items
+        ]
+        for nombre, items in listas.items()
+    }
+    if como_json:
+        typer.echo(json.dumps(datos, ensure_ascii=False, default=str))
+        return
+    consola = Console()
+    for nombre, items in datos.items():
+        if not items:
+            continue
+        t = Table(title=TITULOS_LISTAS[nombre], title_justify="left")
+        if nombre == "escala":
+            t.add_column("País", no_wrap=True)
+            t.add_column("Escala sin salir del aeropuerto")
+            for x in items:
+                t.add_row(x["pais"], ESCALA.get(x["transito"], x["transito"]))
+        else:
+            for col in ("País", "Trámite", "Tiempo", "Costo"):
+                t.add_column(col, no_wrap=True)
+            t.add_column("Nota")
+            for x in items:
+                t.add_row(x["pais"], x["tramite"] or "-", x["tiempo"] or "-", x["costo"] or "-", x["nota"])
+        consola.print(t)
+    consola.print(
+        "[dim]Reglas curadas a mano con fuente (visas/reglas.toml); no son oficiales. "
+        "Verifica en la fuente antes de comprar. Países sin regla: sin dato.[/]"
+    )

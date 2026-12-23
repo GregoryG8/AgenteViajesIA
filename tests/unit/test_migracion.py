@@ -79,3 +79,53 @@ def test_hubs_permitidos_excluyen_paises_que_exigen_visa():
 
 def test_hubs_incluyen_eeuu_si_el_perfil_tiene_visa():
     assert "MIA" in Evaluador(Perfil(nacionalidad="CO", visas=["US"])).hubs("CLO", "NRT")
+
+
+TRAMITES = {"autorizacion", "evisa", "visa_llegada", "consular"}
+
+
+def test_toda_regla_con_tramite_o_visa_dice_que_tipo_de_tramite_es():
+    for nac, paises in cargar_reglas().items():
+        for pais, r in paises.items():
+            if r["entrada"] in ("tramite", "requiere_visa"):
+                assert r.get("tramite") in TRAMITES, (nac, pais)
+
+
+def test_listas_separan_sin_visa_en_linea_escala_y_consulado():
+    reglas = {
+        "CO": {
+            "ES": {"transito": "libre", "entrada": "libre", "exime_con": [], "nota": "n", "fuente": "f"},
+            "KR": {
+                "transito": "libre",
+                "entrada": "tramite",
+                "tramite": "autorizacion",
+                "tiempo": "72 h",
+                "exime_con": [],
+                "nota": "n",
+                "fuente": "f",
+            },
+            "GB": {
+                "transito": "libre",
+                "entrada": "requiere_visa",
+                "tramite": "consular",
+                "exime_con": [],
+                "nota": "n",
+                "fuente": "f",
+            },
+            "CA": {
+                "transito": "requiere_visa",
+                "entrada": "requiere_visa",
+                "tramite": "consular",
+                "exime_con": ["CA"],
+                "nota": "n",
+                "fuente": "f",
+            },
+        }
+    }
+    listas = Evaluador(SIN_VISAS, reglas=reglas, paises={}).listas()
+    assert [p for p, _ in listas["sin_visa"]] == ["ES"]
+    assert [p for p, _ in listas["en_linea"]] == ["KR"]
+    assert [p for p, _ in listas["con_visa"]] == ["CA", "GB"]
+    assert dict(listas["escala"]) == {"CA": "requiere_visa", "GB": "libre"}
+    con_visa_ca = Evaluador(Perfil(nacionalidad="CO", visas=["CA"]), reglas=reglas, paises={}).listas()
+    assert "CA" in [p for p, _ in con_visa_ca["sin_visa"]]

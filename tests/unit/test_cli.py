@@ -304,3 +304,22 @@ def test_con_key_de_serpapi_busca_por_serpapi(entorno, monkeypatch):
     r = entorno.invoke(cli.app, [*ARGS, "--json"])
     assert r.exit_code == 0, r.output
     assert json.loads(r.output)["opciones"][0]["fuente"] == "serpapi"
+
+
+def test_mejor_muestra_columna_y_avisos_de_visa(entorno):
+    FuenteFalsa.via = "PVG"  # China: tránsito sin dato
+    r = entorno.invoke(cli.app, [*MEJOR[:-1]])
+    assert r.exit_code == 0, r.output
+    assert "Visa" in r.output
+    assert "CN:" in r.output
+
+
+def test_comando_visas_lista_por_categorias(entorno):
+    r = entorno.invoke(cli.app, ["visas", "--json"])
+    assert r.exit_code == 0, r.output
+    listas = json.loads(r.output)
+    assert "ES" in [x["pais"] for x in listas["sin_visa"]]
+    assert "JP" in [x["pais"] for x in listas["con_visa"]]
+    assert {"pais": "GB", "transito": "libre"} in [
+        {k: x[k] for k in ("pais", "transito")} for x in listas["escala"]
+    ]

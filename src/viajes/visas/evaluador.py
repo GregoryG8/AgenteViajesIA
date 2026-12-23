@@ -82,3 +82,27 @@ class Evaluador:
 
     def destino(self, iata: str) -> Migracion:
         return self._regla(self.paises.get(iata, f"¿{iata}?"), "entrada")
+
+    def listas(self) -> dict[str, list]:
+        """Países con regla, agrupados para decidir: sin visa, trámite en línea, visa consular,
+        y para los que exigen visa, qué pasa en una escala sin salir del aeropuerto."""
+        listas: dict[str, list] = {
+            "sin_visa": [],
+            "en_linea": [],
+            "con_visa": [],
+            "escala": [],
+            "sin_dato": [],
+        }
+        for pais, r in sorted(self.reglas.items()):
+            exento = bool(set(r["exime_con"]) & set(self.perfil.visas))
+            entrada = "libre" if exento else r["entrada"]
+            if entrada == "libre":
+                listas["sin_visa"].append((pais, r))
+            elif entrada == "tramite" and r.get("tramite") in ("autorizacion", "evisa", "visa_llegada"):
+                listas["en_linea"].append((pais, r))
+            elif entrada in ("tramite", "requiere_visa"):
+                listas["con_visa"].append((pais, r))
+                listas["escala"].append((pais, r["transito"]))
+            else:
+                listas["sin_dato"].append((pais, r))
+        return listas
