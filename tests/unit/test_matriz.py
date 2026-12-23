@@ -25,8 +25,16 @@ def vuelo(c: ConsultaVuelo, precio: int) -> Vuelo:
         aerolineas=["X"],
         precio=Decimal(precio),
         moneda="COP",
-        ida=[Tramo(origen=c.origen, destino=c.destino, salida=salida, llegada=salida,
-                   aerolinea="X", duracion_min=60)],
+        ida=[
+            Tramo(
+                origen=c.origen,
+                destino=c.destino,
+                salida=salida,
+                llegada=salida,
+                aerolinea="X",
+                duracion_min=60,
+            )
+        ],
         escalas=0,
         duracion_min=60,
         url_reserva="https://example.test",
@@ -37,8 +45,9 @@ def vuelo(c: ConsultaVuelo, precio: int) -> Vuelo:
 
 
 def test_generar_pares_respeta_rango_y_duracion():
-    pares = generar_pares(solicitud(fecha_desde=date(2027, 3, 1), fecha_hasta=date(2027, 3, 12),
-                                    duraciones=[10, 11]))
+    pares = generar_pares(
+        solicitud(fecha_desde=date(2027, 3, 1), fecha_hasta=date(2027, 3, 12), duraciones=[10, 11])
+    )
     # el regreso nunca pasa de fecha_hasta
     assert pares == [
         (date(2027, 3, 1), date(2027, 3, 11)),
@@ -125,7 +134,8 @@ def test_top_muestra_una_opcion_por_combinacion_de_fechas():
 
 
 def test_duraciones_sueltas_solo_generan_esas():
-    pares = generar_pares(solicitud(fecha_desde=date(2027, 11, 1), fecha_hasta=date(2028, 1, 10),
-                                    duraciones=[15, 20, 30]))
+    pares = generar_pares(
+        solicitud(fecha_desde=date(2027, 11, 1), fecha_hasta=date(2028, 1, 10), duraciones=[15, 20, 30])
+    )
     assert {(r - i).days for i, r in pares} == {15, 20, 30}
     assert max(r for _, r in pares) <= date(2028, 1, 10)

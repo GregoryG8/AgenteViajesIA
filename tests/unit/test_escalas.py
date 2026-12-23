@@ -96,3 +96,12 @@ def test_bloqueo_devuelve_lo_que_haya():
     r = ejecutar_escalas(solicitud(), buscar)
     assert r.detenido_por == "bloqueo"
     assert [c.hub for c in r.combinaciones] == ["MAD"]
+
+
+def test_ordenar_hubs_por_precio_estimado_de_los_dos_tiquetes():
+    from viajes.motor.escalas import ordenar_hubs
+
+    t1 = {"MAD": Decimal(3), "IST": Decimal(5), "CDG": None, "DOH": Decimal(1)}
+    t2 = {"MAD": Decimal(3), "IST": Decimal(2), "CDG": Decimal(1), "DOH": None}
+    # primero los que tienen ambos datos (MAD 6, IST 7); CDG solo tiene el 2; DOH, sin el 2, al final
+    assert ordenar_hubs(["DOH", "CDG", "IST", "MAD"], t1, t2) == ["MAD", "IST", "CDG", "DOH"]

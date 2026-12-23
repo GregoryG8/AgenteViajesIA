@@ -17,14 +17,19 @@ from viajes.dominio.puertos import FuenteVuelos
 
 
 class FuenteProtegida:
-    def __init__(self, fuente: FuenteVuelos, repo: RepoSQLite, *,
-                 ttl: timedelta = timedelta(hours=6),
-                 pausa: tuple[float, float] = (2.0, 4.0),
-                 bloqueo: timedelta = timedelta(hours=24),
-                 usar_cache: bool = True,
-                 ahora: Callable[[], datetime] = datetime.now,
-                 dormir: Callable[[float], None] = time.sleep,
-                 aleatorio: Callable[[float, float], float] = random.uniform):
+    def __init__(
+        self,
+        fuente: FuenteVuelos,
+        repo: RepoSQLite,
+        *,
+        ttl: timedelta = timedelta(hours=6),
+        pausa: tuple[float, float] = (2.0, 4.0),
+        bloqueo: timedelta = timedelta(hours=24),
+        usar_cache: bool = True,
+        ahora: Callable[[], datetime] = datetime.now,
+        dormir: Callable[[float], None] = time.sleep,
+        aleatorio: Callable[[float, float], float] = random.uniform,
+    ):
         self.fuente, self.repo = fuente, repo
         self.nombre = fuente.nombre
         self.ttl, self.pausa, self.bloqueo, self.usar_cache = ttl, pausa, bloqueo, usar_cache

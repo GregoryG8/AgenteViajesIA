@@ -97,3 +97,22 @@ def _mejor(hub: str, t1: dict[int, list[Vuelo]], t2: dict[int, list[Vuelo]]) -> 
     )
     validas = [c for c in candidatas if c.horas_en_hub_ida >= MIN_HORAS_EN_HUB]
     return min(validas, key=lambda c: c.precio, default=None)
+
+
+def ordenar_hubs(
+    hubs: list[str], tiquete1: dict[str, Decimal | None], tiquete2: dict[str, Decimal | None]
+) -> list[str]:
+    """Ordena hubs por precio estimado (tiquete 1 + tiquete 2) con precios orientativos.
+
+    Primero los hubs con dato de ambos tiquetes (por la suma); luego los que solo tienen el
+    tiquete 2 (por ese precio); al final los que no tienen tiquete 2. No se inventa el tiquete 1
+    que falta: un tramo hub→destino corto y barato (ICN→NRT) no dice nada de llegar al hub.
+    """
+
+    def clave(h: str):
+        t1, t2 = tiquete1.get(h), tiquete2.get(h)
+        if t2 is None:
+            return (2, Decimal(0))
+        return (1, t2) if t1 is None else (0, t1 + t2)
+
+    return sorted(hubs, key=clave)

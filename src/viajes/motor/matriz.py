@@ -88,7 +88,9 @@ def ejecutar_matriz(s: SolicitudMatriz, buscar: Buscar) -> ResultadoMatriz:
         while len(hechos) < s.max_consultas:
             mejores = sorted(mejor_por_candidato, key=mejor_por_candidato.get)[:3]
             pendientes = [
-                v for c in mejores for v in _vecinos((c[0], c[1]), (c[2], c[3]))
+                v
+                for c in mejores
+                for v in _vecinos((c[0], c[1]), (c[2], c[3]))
                 if v not in hechos and (v[2], v[3]) in validos
             ]
             if not pendientes:
@@ -109,5 +111,6 @@ def _resultado(s, vuelos, consultas, detenido_por=None, motivo=None) -> Resultad
         if clave not in vistas:
             vistas.add(clave)
             mejores.append(v)
-    return ResultadoMatriz(top=mejores[: s.top], consultas=consultas,
-                           detenido_por=detenido_por, motivo=motivo, todos=ordenados)
+    return ResultadoMatriz(
+        top=mejores[: s.top], consultas=consultas, detenido_por=detenido_por, motivo=motivo, todos=ordenados
+    )

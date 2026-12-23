@@ -13,8 +13,9 @@ FIXTURES = Path(__file__).parent.parent / "fixtures" / "google_flights"
 URL_OK = "https://www.google.com/travel/flights/search?tfs=abc&hl=es&curr=COP"
 AHORA = datetime(2026, 12, 21, 12, 0)
 
-CONSULTA = ConsultaVuelo(origen="CLO", destino="NRT", fecha_ida=date(2027, 3, 5),
-                         fecha_regreso=date(2027, 3, 17))
+CONSULTA = ConsultaVuelo(
+    origen="CLO", destino="NRT", fecha_ida=date(2027, 3, 5), fecha_regreso=date(2027, 3, 17)
+)
 
 
 def html_real() -> str:
@@ -37,8 +38,11 @@ def test_lee_tambien_el_bloque_de_mejores_vuelos():
 def test_mapea_respuesta_real_a_vuelos():
     vuelos = fuente(html=html_real()).buscar(CONSULTA)
 
-    v = next(x for x in vuelos if x.precio == Decimal(8115200) and x.ida[1].origen == "MIA"
-             and x.ida[1].destino == "SFO")
+    v = next(
+        x
+        for x in vuelos
+        if x.precio == Decimal(8115200) and x.ida[1].origen == "MIA" and x.ida[1].destino == "SFO"
+    )
     assert v.precio == Decimal(8115200)
     assert v.moneda == "COP"
     assert v.aerolineas == ["American", "JAL"]
@@ -54,14 +58,17 @@ def test_mapea_respuesta_real_a_vuelos():
     assert "tfs=" in v.url_reserva
 
 
-@pytest.mark.parametrize("status,url,html,motivo", [
-    (429, URL_OK, "", "HTTP 429"),
-    (200, "https://www.google.com/sorry/index?continue=x", "", "CAPTCHA"),
-    (200, "https://consent.google.com/ml?continue=x", "", "consentimiento"),
-    (200, URL_OK, "<html><body>nada</body></html>", "respuesta inesperada"),
-    # sintético, con el <title> de la página real que llegó el 21-dic-2026
-    (200, URL_OK, "<html><head><title>Verifying...</title></head></html>", "verificación anti-bots"),
-])
+@pytest.mark.parametrize(
+    "status,url,html,motivo",
+    [
+        (429, URL_OK, "", "HTTP 429"),
+        (200, "https://www.google.com/sorry/index?continue=x", "", "CAPTCHA"),
+        (200, "https://consent.google.com/ml?continue=x", "", "consentimiento"),
+        (200, URL_OK, "<html><body>nada</body></html>", "respuesta inesperada"),
+        # sintético, con el <title> de la página real que llegó el 21-dic-2026
+        (200, URL_OK, "<html><head><title>Verifying...</title></head></html>", "verificación anti-bots"),
+    ],
+)
 def test_detecta_bloqueo(status, url, html, motivo):
     with pytest.raises(FuenteBloqueada) as e:
         fuente(status, url, html).buscar(CONSULTA)
@@ -70,8 +77,10 @@ def test_detecta_bloqueo(status, url, html, motivo):
 
 def test_sin_resultados_devuelve_lista_vacia():
     # sintético: así marca Google "no hay vuelos" dentro del payload
-    html = ("<script class=\"ds:1\">AF_initDataCallback({key: 'ds:1', hash: '1', "
-            "data: errorHasStatus: true, sideChannel: {}});</script>")
+    html = (
+        "<script class=\"ds:1\">AF_initDataCallback({key: 'ds:1', hash: '1', "
+        "data: errorHasStatus: true, sideChannel: {}});</script>"
+    )
     assert fuente(html=html).buscar(CONSULTA) == []
 
 
@@ -83,8 +92,11 @@ def test_construir_query_lleva_moneda_y_regreso():
 
 
 def test_guarda_html_inesperado_para_diagnostico(tmp_path):
-    f = GoogleFlights(descargar=lambda q: Respuesta(200, URL_OK, "<html>raro</html>"),
-                      ahora=lambda: AHORA, carpeta_depuracion=tmp_path)
+    f = GoogleFlights(
+        descargar=lambda q: Respuesta(200, URL_OK, "<html>raro</html>"),
+        ahora=lambda: AHORA,
+        carpeta_depuracion=tmp_path,
+    )
     with pytest.raises(FuenteBloqueada):
         f.buscar(CONSULTA)
     guardados = list(tmp_path.glob("*.html"))

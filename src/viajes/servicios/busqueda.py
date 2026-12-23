@@ -1,15 +1,15 @@
 """Caso de uso: matriz de fechas. Une el motor (puro) con la fuente protegida y el repositorio."""
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from viajes.almacen.sqlite_repo import RepoSQLite
 from viajes.dominio.modelos import SolicitudEscalas, SolicitudMatriz, Vuelo
-from viajes.dominio.puertos import FuenteVuelos
+from viajes.dominio.puertos import FuentePrecios, FuenteVuelos
 from viajes.fuentes.base import FuenteProtegida
-from viajes.motor.escalas import Combinacion, ResultadoEscalas, ejecutar_escalas
+from viajes.motor.escalas import Combinacion, ResultadoEscalas, ejecutar_escalas, ordenar_hubs
 from viajes.motor.matriz import ResultadoMatriz, ejecutar_matriz, generar_pares
-from viajes.visas.evaluador import Evaluador
+from viajes.visas.evaluador import Evaluador, cargar_paises
 
 SEG_POR_PETICION = 3.0  # medido a ojo con fast-flights; solo para el aviso de tiempo
 
@@ -130,6 +130,7 @@ class BusquedaMejor:
     hubs_con_visa: list[str]
     detenido_por: str | None = None
     motivo: str | None = None
+    prefiltro: list[str] = field(default_factory=list)  # qué hizo el prefiltro en cada par de fechas
 
 
 def buscar_mejor(
@@ -146,10 +147,14 @@ def buscar_mejor(
     evaluador: Evaluador | None = None,
     incluir_con_visa: bool = False,
     al_avanzar: Callable[[], None] | None = None,
+    precios: FuentePrecios | None = None,
+    hubs_google: int = 4,
 ) -> BusquedaMejor:
     """Etapa 1: matriz directa (40 % del presupuesto) para hallar las fechas baratas.
     Etapa 2: stopovers en los `top_fechas` mejores pares de fechas con el resto, repartido.
     Una sola fuente protegida: la caché y el cortacircuito valen para las dos etapas.
+    Con `precios` (Travelpayouts), los hubs se ordenan gratis por precio orientativo y Google
+    solo confirma los `hubs_google` mejores.
     """
     protegida = FuenteProtegida(fuente, repo, usar_cache=usar_cache, pausa=pausa)
     buscar, descartados = _filtrada(protegida, evaluador, incluir_con_visa, al_avanzar)
@@ -160,16 +165,40 @@ def buscar_mejor(
     usadas, stopovers = matriz.consultas, []
     detenido_por, motivo = matriz.detenido_por, matriz.motivo
     fechas = matriz.top[:top_fechas]
+    paises, memo, prefiltro = cargar_paises(), {}, []
+
+    def minimo(o, d, mes):
+        if (o, d, mes) not in memo:
+            memo[o, d, mes] = precios.minimo(o, d, mes)
+        return memo[o, d, mes]
+
     for i, v in enumerate(fechas):
         if detenido_por or usadas >= total:
             break
+        extremos = {paises.get(v.origen), paises.get(v.destino)}
+        hubs_fecha = [h for h in viables if paises.get(h) not in extremos]
+        if precios:
+            mes = f"{v.fecha_ida:%Y-%m}"
+            try:
+                t1 = {h: minimo(v.origen, h, mes) for h in hubs_fecha}
+                t2 = {h: minimo(h, v.destino, mes) for h in hubs_fecha}
+                ordenados = ordenar_hubs(hubs_fecha, t1, t2)
+                prefiltro.append(
+                    f"{v.origen} {v.fecha_ida}: Travelpayouts ordenó {len(ordenados)} hubs; "
+                    f"Google confirma {', '.join(ordenados[:hubs_google])}"
+                )
+                hubs_fecha = ordenados[:hubs_google]
+            except Exception as e:  # el prefiltro es opcional: si falla se sigue solo con Google
+                prefiltro.append(
+                    f"{v.origen} {v.fecha_ida}: prefiltro no disponible ({e!r:.80}); solo Google"
+                )
         cupo = (total - usadas) // (len(fechas) - i)  # lo que sobre de un par pasa al siguiente
         se = SolicitudEscalas(
             origen=v.origen,
             destino=v.destino,
             ida=v.fecha_ida,
             regreso=v.fecha_regreso,
-            hubs=viables,
+            hubs=hubs_fecha,
             dias=dias_hub,
             top_hubs=top_hubs,
             max_consultas=max(1, cupo),
@@ -192,4 +221,5 @@ def buscar_mejor(
         con_visa,
         detenido_por,
         motivo,
+        prefiltro,
     )

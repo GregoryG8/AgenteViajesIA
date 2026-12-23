@@ -41,11 +41,23 @@ def descargar_primp(q: Query) -> Respuesta:
 
 
 def construir_query(c: ConsultaVuelo) -> Query:
-    tramos = [FlightQuery(date=c.fecha_ida.isoformat(), from_airport=c.origen, to_airport=c.destino,
-                          connecting_airports=c.conexiones)]
+    tramos = [
+        FlightQuery(
+            date=c.fecha_ida.isoformat(),
+            from_airport=c.origen,
+            to_airport=c.destino,
+            connecting_airports=c.conexiones,
+        )
+    ]
     if c.fecha_regreso:
-        tramos.append(FlightQuery(date=c.fecha_regreso.isoformat(), from_airport=c.destino,
-                                  to_airport=c.origen, connecting_airports=c.conexiones))
+        tramos.append(
+            FlightQuery(
+                date=c.fecha_regreso.isoformat(),
+                from_airport=c.destino,
+                to_airport=c.origen,
+                connecting_airports=c.conexiones,
+            )
+        )
     return create_query(
         flights=tramos,
         trip="round-trip" if c.fecha_regreso else "one-way",
@@ -104,9 +116,12 @@ def detectar_bloqueo(r: Respuesta) -> str | None:
 class GoogleFlights:
     nombre = NOMBRE
 
-    def __init__(self, descargar: Callable[[Query], Respuesta] = descargar_primp,
-                 ahora: Callable[[], datetime] = datetime.now,
-                 carpeta_depuracion: Path | None = None):
+    def __init__(
+        self,
+        descargar: Callable[[Query], Respuesta] = descargar_primp,
+        ahora: Callable[[], datetime] = datetime.now,
+        carpeta_depuracion: Path | None = None,
+    ):
         self._descargar = descargar
         self._ahora = ahora
         self._depuracion = carpeta_depuracion
@@ -134,22 +149,30 @@ class GoogleFlights:
         for f in resultados:
             if f.price is None or not f.flights:
                 continue
-            tramos = [Tramo(origen=s.from_airport.code, destino=s.to_airport.code,
-                            salida=_dt(s.departure), llegada=_dt(s.arrival), duracion_min=s.duration)
-                      for s in f.flights]
+            tramos = [
+                Tramo(
+                    origen=s.from_airport.code,
+                    destino=s.to_airport.code,
+                    salida=_dt(s.departure),
+                    llegada=_dt(s.arrival),
+                    duracion_min=s.duration,
+                )
+                for s in f.flights
+            ]
             # escala = misma ciudad, misma zona horaria: la resta de horas locales es válida
-            esperas = sum(int((b.salida - a.llegada).total_seconds() // 60)
-                          for a, b in pairwise(tramos))
-            vuelos.append(Vuelo(
-                aerolineas=list(f.airlines),
-                precio=Decimal(f.price),
-                moneda=c.moneda,
-                ida=tramos,
-                fecha_regreso=c.fecha_regreso,
-                escalas=len(tramos) - 1,
-                duracion_min=sum(t.duracion_min for t in tramos) + esperas,
-                url_reserva=q.url(),
-                fuente=NOMBRE,
-                consultado_en=ahora,
-            ))
+            esperas = sum(int((b.salida - a.llegada).total_seconds() // 60) for a, b in pairwise(tramos))
+            vuelos.append(
+                Vuelo(
+                    aerolineas=list(f.airlines),
+                    precio=Decimal(f.price),
+                    moneda=c.moneda,
+                    ida=tramos,
+                    fecha_regreso=c.fecha_regreso,
+                    escalas=len(tramos) - 1,
+                    duracion_min=sum(t.duracion_min for t in tramos) + esperas,
+                    url_reserva=q.url(),
+                    fuente=NOMBRE,
+                    consultado_en=ahora,
+                )
+            )
         return vuelos

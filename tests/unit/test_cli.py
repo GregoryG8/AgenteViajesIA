@@ -9,8 +9,21 @@ from viajes.cli import main as cli
 from viajes.dominio.errores import FuenteBloqueada
 from viajes.dominio.modelos import Tramo, Vuelo
 
-ARGS = ["matriz", "CLO", "NRT", "--desde", "2027-03-01", "--hasta", "2027-03-20",
-        "--dias", "10-12", "--max-consultas", "6", "--pausa", "0"]
+ARGS = [
+    "matriz",
+    "CLO",
+    "NRT",
+    "--desde",
+    "2027-03-01",
+    "--hasta",
+    "2027-03-20",
+    "--dias",
+    "10-12",
+    "--max-consultas",
+    "6",
+    "--pausa",
+    "0",
+]
 
 
 class FuenteFalsa:
@@ -33,17 +46,29 @@ class FuenteFalsa:
             raise FuenteBloqueada(self.nombre, "CAPTCHA (google.com/sorry)")
         salida = datetime.combine(c.fecha_ida, datetime.min.time())
         puntos = [c.origen, *([self.via] if self.via else []), c.destino]
-        tramos = [Tramo(origen=a, destino=b, salida=salida, llegada=salida, duracion_min=750)
-                  for a, b in zip(puntos, puntos[1:], strict=False)]
-        return [Vuelo(aerolineas=["Avianca"], precio=Decimal(self.base(c) + c.fecha_ida.day * 1000),
-                      moneda="COP", ida=tramos, escalas=len(tramos) - 1, duracion_min=1500,
-                      url_reserva="https://g.test", fuente=self.nombre,
-                      consultado_en=datetime(2026, 12, 21))]
+        tramos = [
+            Tramo(origen=a, destino=b, salida=salida, llegada=salida, duracion_min=750)
+            for a, b in zip(puntos, puntos[1:], strict=False)
+        ]
+        return [
+            Vuelo(
+                aerolineas=["Avianca"],
+                precio=Decimal(self.base(c) + c.fecha_ida.day * 1000),
+                moneda="COP",
+                ida=tramos,
+                escalas=len(tramos) - 1,
+                duracion_min=1500,
+                url_reserva="https://g.test",
+                fuente=self.nombre,
+                consultado_en=datetime(2026, 12, 21),
+            )
+        ]
 
 
 @pytest.fixture
 def entorno(tmp_path, monkeypatch):
     monkeypatch.setenv("VIAJES_DB", str(tmp_path / "v.db"))
+    monkeypatch.setenv("TRAVELPAYOUTS_TOKEN", "")  # sin prefiltro salvo que el test lo active
     (tmp_path / "perfil.json").write_text('{"nacionalidad": "CO", "visas": []}', encoding="utf-8")
     FuenteFalsa.bloquear_en = None
     FuenteFalsa.via = None
@@ -114,11 +139,28 @@ def test_informa_requisito_del_destino(entorno):
 
 
 def test_dias_como_lista(entorno):
-    args = ["matriz", "CLO", "NRT", "--desde", "2027-11-01", "--hasta", "2028-01-10",
-            "--dias", "15,20,30", "--max-consultas", "200", "--pausa", "0", "--json", "--top", "50"]
+    args = [
+        "matriz",
+        "CLO",
+        "NRT",
+        "--desde",
+        "2027-11-01",
+        "--hasta",
+        "2028-01-10",
+        "--dias",
+        "15,20,30",
+        "--max-consultas",
+        "200",
+        "--pausa",
+        "0",
+        "--json",
+        "--top",
+        "50",
+    ]
     datos = json.loads(entorno.invoke(cli.app, args).output)
-    duraciones = {(date.fromisoformat(o["regreso"]) - date.fromisoformat(o["ida"])).days
-                  for o in datos["opciones"]}
+    duraciones = {
+        (date.fromisoformat(o["regreso"]) - date.fromisoformat(o["ida"])).days for o in datos["opciones"]
+    }
     assert duraciones == {15, 20, 30}
 
 
@@ -133,7 +175,9 @@ def test_perfil_guarda_nacionalidad_y_visas(entorno, tmp_path):
     r = entorno.invoke(cli.app, ["perfil", "--nacionalidad", "co", "--visa", "us"])
     assert r.exit_code == 0, r.output
     assert json.loads((tmp_path / "perfil.json").read_text(encoding="utf-8")) == {
-        "nacionalidad": "CO", "visas": ["US"]}
+        "nacionalidad": "CO",
+        "visas": ["US"],
+    }
 
 
 def test_desbloquear_levanta_el_cortacircuito(entorno):
@@ -158,8 +202,22 @@ def test_incluir_con_visa_no_restringe_escalas(entorno):
     assert FuenteFalsa.consultas[0].conexiones is None
 
 
-ESCALAS = ["escalas", "BOG", "NRT", "--ida", "2027-03-07", "--regreso", "2027-03-22",
-           "--dias", "1-3", "--hubs", "MAD,JFK", "--pausa", "0", "--json"]
+ESCALAS = [
+    "escalas",
+    "BOG",
+    "NRT",
+    "--ida",
+    "2027-03-07",
+    "--regreso",
+    "2027-03-22",
+    "--dias",
+    "1-3",
+    "--hubs",
+    "MAD,JFK",
+    "--pausa",
+    "0",
+    "--json",
+]
 
 
 def test_escalas_compara_con_el_directo_y_omite_hubs_con_visa_de_entrada(entorno):
@@ -174,8 +232,26 @@ def test_escalas_compara_con_el_directo_y_omite_hubs_con_visa_de_entrada(entorno
     assert datos["directo"]["precio"] == 5_007_000
 
 
-MEJOR = ["mejor", "BOG", "NRT", "--desde", "2027-03-01", "--hasta", "2027-03-31", "--dias", "15",
-         "--dias-hub", "1-2", "--hubs", "MAD,JFK", "--max-consultas", "30", "--pausa", "0", "--json"]
+MEJOR = [
+    "mejor",
+    "BOG",
+    "NRT",
+    "--desde",
+    "2027-03-01",
+    "--hasta",
+    "2027-03-31",
+    "--dias",
+    "15",
+    "--dias-hub",
+    "1-2",
+    "--hubs",
+    "MAD,JFK",
+    "--max-consultas",
+    "30",
+    "--pausa",
+    "0",
+    "--json",
+]
 
 
 def test_mejor_mezcla_directos_y_stopovers_ordenados_por_precio(entorno):
@@ -192,3 +268,21 @@ def test_mejor_mezcla_directos_y_stopovers_ordenados_por_precio(entorno):
     assert opciones[0]["tiquete1"]["ida"] == "2027-03-01"
     assert datos["hubs_con_visa"] == ["JFK"]
     assert datos["consultas_red"] <= 30
+
+
+class PreciosFalsos:
+    def __init__(self, token, **_):
+        assert token == "tok"
+
+    def minimo(self, origen, destino, mes):
+        return {"IST": Decimal(1_000_000)}.get(origen if destino == "NRT" else destino, Decimal(9_000_000))
+
+
+def test_mejor_con_prefiltro_solo_confirma_en_google_los_hubs_mas_baratos(entorno, monkeypatch):
+    monkeypatch.setenv("TRAVELPAYOUTS_TOKEN", "tok")
+    monkeypatch.setattr(cli, "Travelpayouts", PreciosFalsos)
+    r = entorno.invoke(cli.app, [*MEJOR[:-1], "--hubs", "MAD,CDG,IST", "--hubs-google", "1", "--json"])
+    assert r.exit_code == 0, r.output
+    hubs_en_google = {x for c in FuenteFalsa.consultas for x in (c.origen, c.destino)} - {"BOG", "NRT"}
+    assert hubs_en_google == {"IST"}
+    assert any("IST" in linea for linea in json.loads(r.output)["prefiltro"])

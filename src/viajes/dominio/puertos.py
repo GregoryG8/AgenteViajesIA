@@ -1,3 +1,4 @@
+from decimal import Decimal
 from typing import Protocol
 
 from viajes.dominio.modelos import ConsultaVuelo, Vuelo
@@ -9,3 +10,9 @@ class FuenteVuelos(Protocol):
     nombre: str
 
     def buscar(self, c: ConsultaVuelo) -> list[Vuelo]: ...
+
+
+class FuentePrecios(Protocol):
+    """Precios orientativos (en caché, no en vivo): solo para ordenar candidatos antes de confirmarlos."""
+
+    def minimo(self, origen: str, destino: str, mes: str) -> Decimal | None: ...

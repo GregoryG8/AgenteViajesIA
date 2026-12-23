@@ -73,8 +73,12 @@ class Evaluador:
     def hubs(self, origen: str, destino: str) -> list[str]:
         """Escalas que se pueden pedir a la fuente: las de países sin `requiere_visa` en tránsito."""
         extremos = {self.paises.get(origen), self.paises.get(destino)}
-        return [h for h in cargar_hubs() if self.paises.get(h) in extremos
-                or self._regla(self.paises.get(h, "?"), "transito").estado != "requiere_visa"]
+        return [
+            h
+            for h in cargar_hubs()
+            if self.paises.get(h) in extremos
+            or self._regla(self.paises.get(h, "?"), "transito").estado != "requiere_visa"
+        ]
 
     def destino(self, iata: str) -> Migracion:
         return self._regla(self.paises.get(iata, f"¿{iata}?"), "entrada")

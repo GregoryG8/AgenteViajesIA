@@ -36,13 +36,26 @@ class RepoSQLite:
         ).fetchone()
         return _VUELOS.validate_json(fila[0]) if fila else None
 
-    def guardar_cache(self, clave: str, fuente: str, consulta_json: str, vuelos: list[Vuelo],
-                      ahora: datetime, expira: datetime) -> None:
+    def guardar_cache(
+        self,
+        clave: str,
+        fuente: str,
+        consulta_json: str,
+        vuelos: list[Vuelo],
+        ahora: datetime,
+        expira: datetime,
+    ) -> None:
         with self.db:
             self.db.execute(
                 "INSERT OR REPLACE INTO cache_consultas VALUES (?, ?, ?, ?, ?, ?)",
-                (clave, fuente, consulta_json, _VUELOS.dump_json(vuelos).decode(),
-                 ahora.isoformat(), expira.isoformat()),
+                (
+                    clave,
+                    fuente,
+                    consulta_json,
+                    _VUELOS.dump_json(vuelos).decode(),
+                    ahora.isoformat(),
+                    expira.isoformat(),
+                ),
             )
 
     # --- historial ---
@@ -54,9 +67,18 @@ class RepoSQLite:
             self.db.execute(
                 "INSERT INTO historial_precios (origen, destino, fecha_ida, fecha_regreso, fuente,"
                 " aerolineas, escalas, precio, moneda, consultado_en) VALUES (?,?,?,?,?,?,?,?,?,?)",
-                (c.origen, c.destino, c.fecha_ida.isoformat(),
-                 c.fecha_regreso.isoformat() if c.fecha_regreso else None, fuente,
-                 json.dumps(v.aerolineas), v.escalas, str(v.precio), v.moneda, ahora.isoformat()),
+                (
+                    c.origen,
+                    c.destino,
+                    c.fecha_ida.isoformat(),
+                    c.fecha_regreso.isoformat() if c.fecha_regreso else None,
+                    fuente,
+                    json.dumps(v.aerolineas),
+                    v.escalas,
+                    str(v.precio),
+                    v.moneda,
+                    ahora.isoformat(),
+                ),
             )
 
     def historial(self, origen: str, destino: str) -> list[dict]:
@@ -81,5 +103,6 @@ class RepoSQLite:
 
     def bloquear(self, fuente: str, hasta: datetime, motivo: str) -> None:
         with self.db:
-            self.db.execute("INSERT OR REPLACE INTO estado_fuentes VALUES (?, ?, ?)",
-                            (fuente, hasta.isoformat(), motivo))
+            self.db.execute(
+                "INSERT OR REPLACE INTO estado_fuentes VALUES (?, ?, ?)", (fuente, hasta.isoformat(), motivo)
+            )

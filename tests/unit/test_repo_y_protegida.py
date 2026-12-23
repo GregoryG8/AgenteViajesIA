@@ -14,9 +14,17 @@ C2 = C1.model_copy(update={"fecha_ida": date(2027, 3, 6)})
 
 
 def vuelo(precio: int) -> Vuelo:
-    return Vuelo(aerolineas=["X"], precio=Decimal(precio), moneda="COP",
-                 ida=[Tramo(origen="CLO", destino="NRT", salida=T0, llegada=T0, duracion_min=60)],
-                 escalas=0, duracion_min=60, url_reserva="u", fuente="falsa", consultado_en=T0)
+    return Vuelo(
+        aerolineas=["X"],
+        precio=Decimal(precio),
+        moneda="COP",
+        ida=[Tramo(origen="CLO", destino="NRT", salida=T0, llegada=T0, duracion_min=60)],
+        escalas=0,
+        duracion_min=60,
+        url_reserva="u",
+        fuente="falsa",
+        consultado_en=T0,
+    )
 
 
 class Reloj:
@@ -48,9 +56,14 @@ def repo():
 
 
 def protegida(fuente, repo, reloj, dormidas=None, **kw):
-    return FuenteProtegida(fuente, repo, ahora=reloj,
-                           dormir=(dormidas.append if dormidas is not None else lambda s: None),
-                           aleatorio=lambda a, b: 3.0, **kw)
+    return FuenteProtegida(
+        fuente,
+        repo,
+        ahora=reloj,
+        dormir=(dormidas.append if dormidas is not None else lambda s: None),
+        aleatorio=lambda a, b: 3.0,
+        **kw,
+    )
 
 
 def test_segunda_busqueda_igual_sale_de_cache_sin_red(repo):
@@ -83,9 +96,9 @@ def test_sin_cache_ignora_lectura(repo):
 def test_pausa_solo_entre_peticiones_de_red(repo):
     dormidas = []
     p = protegida(FuenteFalsa(), repo, Reloj(), dormidas)
-    p.buscar(C1)   # red, primera: sin pausa
-    p.buscar(C1)   # caché: sin pausa
-    p.buscar(C2)   # red: pausa
+    p.buscar(C1)  # red, primera: sin pausa
+    p.buscar(C1)  # caché: sin pausa
+    p.buscar(C2)  # red: pausa
     assert dormidas == [3.0]
 
 

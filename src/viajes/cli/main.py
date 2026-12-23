@@ -13,6 +13,7 @@ from rich.table import Table
 from viajes.almacen.sqlite_repo import RepoSQLite
 from viajes.dominio.modelos import Perfil, SolicitudEscalas, SolicitudMatriz, Vuelo
 from viajes.fuentes.google_flights import GoogleFlights
+from viajes.fuentes.travelpayouts import Travelpayouts
 from viajes.servicios.busqueda import (
     buscar_escalas,
     buscar_matriz,
@@ -20,7 +21,7 @@ from viajes.servicios.busqueda import (
     estimar_segundos,
     total_consultas,
 )
-from viajes.visas.evaluador import Evaluador
+from viajes.visas.evaluador import Evaluador, cargar_hubs
 
 app = typer.Typer(
     help="Agente de viajes personal. Nunca compra ni reserva: solo busca.", no_args_is_help=True
@@ -423,7 +424,11 @@ def mejor(
     hasta: Annotated[datetime, typer.Option(formats=["%Y-%m-%d"], help="Última fecha de regreso")],
     dias: Annotated[str, typer.Option(help="Días de viaje: 15,20,30 o un rango 10-14")],
     dias_hub: Annotated[str, typer.Option(help="Días de stopover en el hub: 1-4")] = "1-4",
-    hubs: Annotated[str, typer.Option(help="Ciudades de stopover (IATA)")] = HUBS_STOPOVER,
+    hubs: Annotated[
+        str | None,
+        typer.Option(help="Ciudades de stopover (IATA). Por defecto: todas con prefiltro, si no 10"),
+    ] = None,
+    hubs_google: Annotated[int, typer.Option(help="Hubs que Google confirma tras el prefiltro")] = 4,
     top_fechas: Annotated[int, typer.Option(help="Pares de fechas baratos donde probar stopovers")] = 2,
     top_hubs: Annotated[int, typer.Option(help="Hubs que se prueban con todos los días")] = 3,
     adultos: int = 1,
@@ -462,8 +467,13 @@ def mejor(
         pausa=(pausa * 2 / 3, pausa * 4 / 3),
         evaluador=evaluador,
         incluir_con_visa=incluir_con_visa,
+        hubs_google=hubs_google,
     )
-    args = (s, _codigos(hubs), _duraciones(dias_hub), fuente, RepoSQLite(ruta_db))
+    token = _token_travelpayouts()
+    if token:
+        kwargs["precios"] = Travelpayouts(token)
+    lista_hubs = _codigos(hubs) if hubs else (cargar_hubs() if token else _codigos(HUBS_STOPOVER))
+    args = (s, lista_hubs, _duraciones(dias_hub), fuente, RepoSQLite(ruta_db))
     if como_json:
         b = buscar_mejor(*args, **kwargs)
     else:
@@ -494,6 +504,7 @@ def mejor(
                     "descartados_por_visa": b.descartados_por_visa,
                     "detenido_por": b.detenido_por,
                     "motivo": b.motivo,
+                    "prefiltro": b.prefiltro,
                 },
                 ensure_ascii=False,
             )
@@ -502,6 +513,19 @@ def mejor(
         _imprimir_mejor(opciones, b)
     if b.detenido_por == "bloqueo":
         raise typer.Exit(EXIT_BLOQUEO)
+
+
+def _token_travelpayouts() -> str:
+    """De la variable de entorno o, si no existe, del `.env` (git-ignorado). Vacío = sin prefiltro."""
+    if "TRAVELPAYOUTS_TOKEN" in os.environ:
+        return os.environ["TRAVELPAYOUTS_TOKEN"].strip()
+    env = Path(".env")
+    if env.exists():
+        for linea in env.read_text(encoding="utf-8").splitlines():
+            clave, _, valor = linea.partition("=")
+            if clave.strip() == "TRAVELPAYOUTS_TOKEN":
+                return valor.strip().strip("\"'")
+    return ""
 
 
 def _tiquete(t: dict) -> str:
@@ -548,6 +572,8 @@ def _imprimir_mejor(opciones: list[dict], b) -> None:
         )
     if b.hubs_con_visa:
         consola.print(f"[dim]Hubs omitidos porque entrar exige visa: {', '.join(b.hubs_con_visa)}.[/]")
+    for linea in b.prefiltro:
+        consola.print(f"[dim]Prefiltro: {linea}[/]")
     consola.print(f"[dim]{b.consultas_red} consultas de red, {b.desde_cache} desde caché.[/]")
     if b.detenido_por:
         consola.print(

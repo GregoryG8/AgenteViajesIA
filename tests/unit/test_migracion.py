@@ -10,10 +10,21 @@ SIN_VISAS = Perfil(nacionalidad="CO", visas=[])
 
 
 def vuelo(*aeropuertos: str) -> Vuelo:
-    tramos = [Tramo(origen=a, destino=b, salida=T, llegada=T, duracion_min=60)
-              for a, b in zip(aeropuertos, aeropuertos[1:], strict=False)]
-    return Vuelo(aerolineas=["X"], precio=Decimal(1), moneda="COP", ida=tramos, escalas=len(tramos) - 1,
-                 duracion_min=60, url_reserva="u", fuente="f", consultado_en=T)
+    tramos = [
+        Tramo(origen=a, destino=b, salida=T, llegada=T, duracion_min=60)
+        for a, b in zip(aeropuertos, aeropuertos[1:], strict=False)
+    ]
+    return Vuelo(
+        aerolineas=["X"],
+        precio=Decimal(1),
+        moneda="COP",
+        ida=tramos,
+        escalas=len(tramos) - 1,
+        duracion_min=60,
+        url_reserva="u",
+        fuente="f",
+        consultado_en=T,
+    )
 
 
 def test_escala_en_eeuu_sin_visa_requiere_visa():
