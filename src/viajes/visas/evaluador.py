@@ -85,7 +85,7 @@ class Evaluador:
 
     def listas(self) -> dict[str, list]:
         """Países con regla, agrupados para decidir: sin visa, trámite en línea, visa consular,
-        y para los que exigen visa, qué pasa en una escala sin salir del aeropuerto."""
+        y para los que piden algo para entrar, qué pasa en una escala sin salir del aeropuerto."""
         listas: dict[str, list] = {
             "sin_visa": [],
             "en_linea": [],
@@ -100,6 +100,7 @@ class Evaluador:
                 listas["sin_visa"].append((pais, r))
             elif entrada == "tramite" and r.get("tramite") in ("autorizacion", "evisa", "visa_llegada"):
                 listas["en_linea"].append((pais, r))
+                listas["escala"].append((pais, r["transito"]))
             elif entrada in ("tramite", "requiere_visa"):
                 listas["con_visa"].append((pais, r))
                 listas["escala"].append((pais, r["transito"]))

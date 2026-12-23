@@ -241,30 +241,30 @@ fuente = "https://www.evisa.gov.et"
 verificado_en = 2026-12-22
 
 [CO.CN]
-transito = "sin_dato"
+transito = "libre"
 entrada = "requiere_visa"
 tramite = "consular"
 exime_con = []
-nota = "China continental exige visa en consulado. No confirmé que Colombia esté en el tránsito sin visa de 240 h."
-fuente = "https://en.nia.gov.cn/n147418/n147463/c183412/content.html"
+nota = "China continental exige visa en consulado. Tránsito de hasta 24 h sin visa para todas las nacionalidades con tiquete a un tercer país (no al país de origen) sin salir de la zona del puerto; Colombia no está confirmada en el tránsito de 240 h."
+fuente = "https://en.nia.gov.cn/n147418/n147463/c156086/content.html"
 verificado_en = 2026-12-22
 
 [CO.CR]
-transito = "sin_dato"
+transito = "libre"
 entrada = "requiere_visa"
 tramite = "consular"
 exime_con = ["US", "CA"]
-nota = "Visa consular; exento con visa de EE. UU. o Canadá de entradas múltiples (no C1-C3) o Schengen C múltiple. Exige fiebre amarilla."
+nota = "Visa consular; exento con visa de EE. UU. o Canadá de entradas múltiples (no C1-C3) o Schengen C múltiple. Exige fiebre amarilla. Escala de menos de 12 h sin pasar migración: sin visa ni vacuna (fuentes secundarias)."
 fuente = "https://www.embajadadecostarica.org/wp-content/uploads/2026/03/Excepciones-de-visa-Ingreso.pdf"
 verificado_en = 2026-12-22
 
 [CO.TW]
-transito = "sin_dato"
+transito = "libre"
 entrada = "requiere_visa"
 tramite = "consular"
 exime_con = []
-nota = "Taiwán exige visa; hay eVisa especial solo si tienes visa o residencia de EE. UU. o Schengen."
-fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
+nota = "Taiwán exige visa para entrar (eVisa especial solo con visa o residencia de EE. UU. o Schengen). Conexión sin pasar migración ni recoger maletas: sin visa."
+fuente = "https://www.roc-taiwan.org/nzakl_en/post/6877.html"
 verificado_en = 2026-12-22
 
 [CO.GB]
@@ -303,13 +303,13 @@ fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/L
 verificado_en = 2026-12-22
 
 [CO.VN]
-transito = "sin_dato"
+transito = "libre"
 entrada = "tramite"
 tramite = "evisa"
 tiempo = "3 días hábiles"
 costo = "25 USD (1 entrada)"
 exime_con = []
-nota = "eVisa en línea; usa solo el portal oficial del gobierno."
+nota = "eVisa en línea (portal oficial). Conexión de menos de 24 h en la zona de tránsito de HAN, SGN o DAD sin visa; no en vuelos domésticos ni con maletas por recoger. Fuentes secundarias: confirma con la aerolínea."
 fuente = "https://www.vietnam-briefing.com/news/vietnam-visa-application.html"
 verificado_en = 2026-12-22
 
@@ -325,20 +325,39 @@ fuente = "https://kpmg.com/kh/en/insights/2025/01/technical-update.html"
 verificado_en = 2026-12-22
 
 [CO.IN]
-transito = "sin_dato"
+transito = "libre"
 entrada = "tramite"
 tramite = "evisa"
 tiempo = "hasta 72 h"
 exime_con = []
-nota = "e-Tourist visa en indianvisaonline.gov.in; la tarifa depende de la nacionalidad y no se reembolsa."
-fuente = "https://indianvisaonline.gov.in/evisa/"
+nota = "e-Tourist visa en indianvisaonline.gov.in (hasta 72 h, no reembolsable). Conexión de hasta 24 h sin salir del aeropuerto sin visa, con maletas facturadas al destino final."
+fuente = "https://www.eoiparis.gov.in/page/transit-visa/"
 verificado_en = 2026-12-22
 
 [CO.MY]
-transito = "sin_dato"
+transito = "libre"
 entrada = "tramite"
 tramite = "evisa"
 exime_con = []
-nota = "Requiere eVisa (hasta 30 días por entrada). No verifiqué el tiempo de aprobación."
-fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
+nota = "Requiere eVisa para entrar (no verifiqué el tiempo de aprobación). Conexión sin salir de la zona de tránsito sin visa, pero KLIA y klia2 no se conectan por dentro: cambiar de terminal exige entrar."
+fuente = "https://klia2.com.my/visa/transit_policy.htm"
+verificado_en = 2026-12-22
+
+[CO.SA]
+transito = "sin_dato"
+entrada = "tramite"
+tramite = "autorizacion"
+tiempo = "al comprar el tiquete o en unas 4 h"
+costo = "gratis con Saudia; con flynas ~40 SAR + seguro"
+exime_con = []
+nota = "Visa de stopover de hasta 96 h solo volando Saudia o flynas, emitida al reservar. La lista de nacionalidades elegibles cambió en 2025-2026: confirma en la reserva."
+fuente = "https://visitsaudi.com/en/saudi-stopover"
+verificado_en = 2026-12-22
+
+[CO.OM]
+transito = "libre"
+entrada = "libre"
+exime_con = []
+nota = "Sin visa hasta 14 días con tiquete de salida, hotel y seguro (lista de la Policía Real de Omán; fuentes de prensa)."
+fuente = "https://gulfbusiness.com/en/2023/tourism/oman-visa-free-entry-see-countries-on-the-list/"
 verificado_en = 2026-12-22

@@ -307,11 +307,11 @@ def test_con_key_de_serpapi_busca_por_serpapi(entorno, monkeypatch):
 
 
 def test_mejor_muestra_columna_y_avisos_de_visa(entorno):
-    FuenteFalsa.via = "PVG"  # China: tránsito sin dato
+    FuenteFalsa.via = "ADD"  # Etiopía: tránsito sin dato
     r = entorno.invoke(cli.app, [*MEJOR[:-1]])
     assert r.exit_code == 0, r.output
     assert "Visa" in r.output
-    assert "CN:" in r.output
+    assert "ET:" in r.output
 
 
 def test_comando_visas_lista_por_categorias(entorno):

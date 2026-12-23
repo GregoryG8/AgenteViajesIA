@@ -126,6 +126,6 @@ def test_listas_separan_sin_visa_en_linea_escala_y_consulado():
     assert [p for p, _ in listas["sin_visa"]] == ["ES"]
     assert [p for p, _ in listas["en_linea"]] == ["KR"]
     assert [p for p, _ in listas["con_visa"]] == ["CA", "GB"]
-    assert dict(listas["escala"]) == {"CA": "requiere_visa", "GB": "libre"}
+    assert dict(listas["escala"]) == {"CA": "requiere_visa", "GB": "libre", "KR": "libre"}
     con_visa_ca = Evaluador(Perfil(nacionalidad="CO", visas=["CA"]), reglas=reglas, paises={}).listas()
     assert "CA" in [p for p, _ in con_visa_ca["sin_visa"]]
