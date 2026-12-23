@@ -19,6 +19,7 @@ Agente de viajes personal (Python 3.12, `uv`, Windows). El diseño completo, las
 ## Arquitectura (hexagonal ligera)
 - `dominio/` (modelos pydantic, `FuenteVuelos` Protocol, `FuenteBloqueada`) y `motor/` (lógica pura) no importan infraestructura.
 - `fuentes/google_flights.py`: descarga con `primp` propio (para ver HTTP status y URL final → detectar 429, `/sorry/`, consentimiento) y parsea con `fast_flights.parser.parse`. API de fast-flights 3.x (`create_query`/`FlightQuery`), no la 2.x.
+- Fuente de vuelos: si hay `SERPAPI_KEY` (entorno o `.env`), la CLI usa `fuentes/serpapi.py` (Google Flights por API: 250 búsquedas/mes gratis, 50/h; `exclude_conns` = hubs de `datos/hubs.txt` no permitidos); si no, la descarga directa de Google, que desde el 21-dic-2026 devuelve «Verifying...» tras pocas consultas. Elección en `cli._fuente_vuelos`.
 - `fuentes/base.py` `FuenteProtegida`: caché SQLite (TTL 6 h), pausa aleatoria solo entre peticiones de red, y cortacircuito persistente de 24 h en `estado_fuentes`. Toda fuente nueva debe ir detrás de ella.
 - `servicios/` une motor + fuente protegida + repo; la CLI (`cli/main.py`, Typer) y futuras interfaces solo llaman a `servicios/`.
 - Migraciones: archivos `almacen/migraciones/NNN_*.sql`, versión en `PRAGMA user_version`.

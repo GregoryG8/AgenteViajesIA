@@ -1,0 +1,1106 @@
+{
+  "search_metadata": {
+    "id": "6b2b3aaccf5e48dac1d8cd01",
+    "status": "Success",
+    "json_endpoint": "https://serpapi.com/searches/LKA0BEqWRjWG2CNV_AZU-qpVQCbbJm3QupT_NmbDEOM/6b2b3aaccf5e48dac1d8cd01.json",
+    "markdown_endpoint": "https://serpapi.com/searches/LKA0BEqWRjWG2CNV_AZU-qpVQCbbJm3QupT_NmbDEOM/6b2b3aaccf5e48dac1d8cd01.md",
+    "created_at": "2026-12-23 03:06:20 UTC",
+    "processed_at": "2026-12-23 03:06:20 UTC",
+    "google_flights_url": "https://www.google.com/travel/flights?hl=es&gl=co&curr=COP&tfs=CBwQAhpsEgoyMDI3LTAzLTAzagcIARIDQk9HcgcIARIDTlJUggEDTUlBggEDRkxMggEDSkZLggEDRVdSggEDSUFIggEDQVRMggEDREZXggEDTEFYggEDU0ZPggEDT1JEggEDWVlaggEDWVZSggEDWVVMGmwSCjIwMjctMDMtMThqBwgBEgNOUlRyBwgBEgNCT0eCAQNNSUGCAQNGTEyCAQNKRkuCAQNFV1KCAQNJQUiCAQNBVEyCAQNERleCAQNMQViCAQNTRk-CAQNPUkSCAQNZWVqCAQNZVlKCAQNZVUxAAUgBcAGYAQE&tfu=EgIIAQ",
+    "raw_html_file": "https://serpapi.com/searches/LKA0BEqWRjWG2CNV_AZU-qpVQCbbJm3QupT_NmbDEOM/6b2b3aaccf5e48dac1d8cd01.html",
+    "prettify_html_file": "https://serpapi.com/searches/LKA0BEqWRjWG2CNV_AZU-qpVQCbbJm3QupT_NmbDEOM/6b2b3aaccf5e48dac1d8cd01.prettify",
+    "total_time_taken": 4.41
+  },
+  "search_parameters": {
+    "engine": "google_flights",
+    "hl": "es",
+    "gl": "co",
+    "type": "1",
+    "departure_id": "BOG",
+    "arrival_id": "NRT",
+    "outbound_date": "2027-03-03",
+    "return_date": "2027-03-18",
+    "exclude_conns": "MIA,FLL,JFK,EWR,IAH,ATL,DFW,LAX,SFO,ORD,YYZ,YVR,YUL",
+    "currency": "COP"
+  },
+  "best_flights": [
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Aeropuerto Internacional El Dorado",
+            "id": "BOG",
+            "time": "2027-03-03 16:05"
+          },
+          "arrival_airport": {
+            "name": "Aeropuerto Internacional Rafael Núñez",
+            "id": "CTG",
+            "time": "2027-03-03 17:35"
+          },
+          "duration": 90,
+          "airplane": "Boeing 787",
+          "airline": "KLM",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/KL.png",
+          "travel_class": "Economy",
+          "flight_number": "KL 741",
+          "legroom": "79 cm",
+          "extensions": [
+            "Average legroom (79 cm)",
+            "Wi-Fi for a fee",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 71 kg"
+          ]
+        },
+        {
+          "departure_airport": {
+            "name": "Aeropuerto Internacional Rafael Núñez",
+            "id": "CTG",
+            "time": "2027-03-03 18:55"
+          },
+          "arrival_airport": {
+            "name": "Amsterdam Airport Schiphol",
+            "id": "AMS",
+            "time": "2027-03-04 10:45"
+          },
+          "duration": 590,
+          "airplane": "Boeing 787",
+          "airline": "KLM",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/KL.png",
+          "travel_class": "Economy",
+          "flight_number": "KL 741",
+          "legroom": "79 cm",
+          "extensions": [
+            "Average legroom (79 cm)",
+            "Wi-Fi for a fee",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 496 kg"
+          ],
+          "overnight": true
+        },
+        {
+          "departure_airport": {
+            "name": "Amsterdam Airport Schiphol",
+            "id": "AMS",
+            "time": "2027-03-04 14:15"
+          },
+          "arrival_airport": {
+            "name": "Aeropuerto Internacional de Narita",
+            "id": "NRT",
+            "time": "2027-03-05 11:45"
+          },
+          "duration": 810,
+          "airplane": "Boeing 777",
+          "airline": "KLM",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/KL.png",
+          "travel_class": "Economy",
+          "flight_number": "KL 861",
+          "legroom": "79 cm",
+          "extensions": [
+            "Average legroom (79 cm)",
+            "Wi-Fi for a fee",
+            "In-seat USB outlet",
+            "On-demand video",
+            "Carbon emissions estimate: 913 kg"
+          ],
+          "overnight": true
+        }
+      ],
+      "layovers": [
+        {
+          "duration": 80,
+          "name": "Aeropuerto Internacional Rafael Núñez",
+          "id": "CTG"
+        },
+        {
+          "duration": 210,
+          "name": "Amsterdam Airport Schiphol",
+          "id": "AMS"
+        }
+      ],
+      "total_duration": 1780,
+      "carbon_emissions": {
+        "this_flight": 1482000,
+        "typical_for_this_route": 1271000,
+        "difference_percent": 17
+      },
+      "price": 8271840,
+      "type": "Round trip",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/KL.png",
+      "departure_token": "WyJDalJJUzBSTGIzSnpiRVF0U2poQlJFWlBjMEZDUnkwdExTMHRMUzB0TFMxdmVXTnlOMEZCUVVGQlIzTnlUM0V3U0c1T1RuRkJFaEZMVERjME1YeExURGMwTVh4TFREZzJNUm9NQ09EditBTVFBQm9EUTA5UU9CeHcwOWdPIixbWyJCT0ciLCIyMDI3LTAzLTAzIiwiQ1RHIixudWxsLCJLTCIsIjc0MSJdLFsiQ1RHIiwiMjAyNy0wMy0wMyIsIkFNUyIsbnVsbCwiS0wiLCI3NDEiXSxbIkFNUyIsIjIwMjctMDMtMDQiLCJOUlQiLG51bGwsIktMIiwiODYxIl1dXQ=="
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Aeropuerto Internacional El Dorado",
+            "id": "BOG",
+            "time": "2027-03-03 21:10"
+          },
+          "arrival_airport": {
+            "name": "Aeropuerto Internacional Rafael Núñez",
+            "id": "CTG",
+            "time": "2027-03-03 22:40"
+          },
+          "duration": 90,
+          "airplane": "Airbus A350",
+          "airline": "Edelweiss Air",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/WK.png",
+          "travel_class": "Economy",
+          "flight_number": "WK 92",
+          "ticket_also_sold_by": [
+            "SWISS"
+          ],
+          "legroom": "79 cm",
+          "extensions": [
+            "Average legroom (79 cm)",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 88 kg"
+          ]
+        },
+        {
+          "departure_airport": {
+            "name": "Aeropuerto Internacional Rafael Núñez",
+            "id": "CTG",
+            "time": "2027-03-03 23:55"
+          },
+          "arrival_airport": {
+            "name": "Aeropuerto de Zúrich",
+            "id": "ZRH",
+            "time": "2027-03-04 15:55"
+          },
+          "duration": 600,
+          "airplane": "Airbus A350",
+          "airline": "Edelweiss Air",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/WK.png",
+          "travel_class": "Economy",
+          "flight_number": "WK 92",
+          "ticket_also_sold_by": [
+            "SWISS"
+          ],
+          "legroom": "79 cm",
+          "extensions": [
+            "Average legroom (79 cm)",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 561 kg"
+          ],
+          "overnight": true,
+          "often_delayed_by_over_30_min": true
+        },
+        {
+          "departure_airport": {
+            "name": "Aeropuerto de Zúrich",
+            "id": "ZRH",
+            "time": "2027-03-05 13:05"
+          },
+          "arrival_airport": {
+            "name": "Aeropuerto Internacional de Narita",
+            "id": "NRT",
+            "time": "2027-03-06 10:20"
+          },
+          "duration": 795,
+          "airplane": "Boeing 777",
+          "airline": "SWISS",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/LX.png",
+          "travel_class": "Economy",
+          "flight_number": "LX 160",
+          "legroom": "79 cm",
+          "extensions": [
+            "Average legroom (79 cm)",
+            "Wi-Fi for a fee",
+            "In-seat USB outlet",
+            "On-demand video",
+            "Carbon emissions estimate: 846 kg"
+          ],
+          "overnight": true
+        }
+      ],
+      "layovers": [
+        {
+          "duration": 75,
+          "name": "Aeropuerto Internacional Rafael Núñez",
+          "id": "CTG"
+        },
+        {
+          "duration": 1270,
+          "name": "Aeropuerto de Zúrich",
+          "id": "ZRH"
+        }
+      ],
+      "total_duration": 2830,
+      "carbon_emissions": {
+        "this_flight": 1497000,
+        "typical_for_this_route": 1271000,
+        "difference_percent": 18
+      },
+      "price": 9214840,
+      "type": "Round trip",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/multi.png",
+      "departure_token": "WyJDalJJUzBSTGIzSnpiRVF0U2poQlJFWlBjMEZDUnkwdExTMHRMUzB0TFMxdmVXTnlOMEZCUVVGQlIzTnlUM0V3U0c1T1RuRkJFZzlYU3preWZGZExPVEo4VEZneE5qQWFEQWo0dHJJRUVBQWFBME5QVURnY2NJYXZFQT09IixbWyJCT0ciLCIyMDI3LTAzLTAzIiwiQ1RHIixudWxsLCJXSyIsIjkyIl0sWyJDVEciLCIyMDI3LTAzLTAzIiwiWlJIIixudWxsLCJXSyIsIjkyIl0sWyJaUkgiLCIyMDI3LTAzLTA1IiwiTlJUIixudWxsLCJMWCIsIjE2MCJdXV0="
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Aeropuerto Internacional El Dorado",
+            "id": "BOG",
+            "time": "2027-03-03 16:00"
+          },
+          "arrival_airport": {
+            "name": "Aeropuerto Internacional de la Ciudad de México",
+            "id": "MEX",
+            "time": "2027-03-03 20:15"
+          },
+          "duration": 315,
+          "airplane": "Boeing 737MAX 8 Passenger",
+          "airline": "Aeromexico",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/AM.png",
+          "travel_class": "Economy",
+          "flight_number": "AM 762",
+          "legroom": "79 cm",
+          "extensions": [
+            "Average legroom (79 cm)",
+            "Wi-Fi for a fee",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 268 kg"
+          ]
+        },
+        {
+          "departure_airport": {
+            "name": "Aeropuerto Internacional de la Ciudad de México",
+            "id": "MEX",
+            "time": "2027-03-03 22:00"
+          },
+          "arrival_airport": {
+            "name": "Aeropuerto Internacional de Monterrey",
+            "id": "MTY",
+            "time": "2027-03-03 23:51"
+          },
+          "duration": 111,
+          "airplane": "Boeing 737MAX 9 Passenger",
+          "airline": "Aeromexico",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/AM.png",
+          "travel_class": "Economy",
+          "flight_number": "AM 964",
+          "legroom": "79 cm",
+          "extensions": [
+            "Average legroom (79 cm)",
+            "Wi-Fi for a fee",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 76 kg"
+          ]
+        },
+        {
+          "departure_airport": {
+            "name": "Aeropuerto Internacional de Monterrey",
+            "id": "MTY",
+            "time": "2027-03-04 01:35"
+          },
+          "arrival_airport": {
+            "name": "Aeropuerto Internacional de Narita",
+            "id": "NRT",
+            "time": "2027-03-05 06:30"
+          },
+          "duration": 835,
+          "airplane": "Boeing 787",
+          "airline": "Aeromexico",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/AM.png",
+          "travel_class": "Economy",
+          "flight_number": "AM 58",
+          "legroom": "81 cm",
+          "extensions": [
+            "Above average legroom (81 cm)",
+            "Wi-Fi for a fee",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 709 kg"
+          ],
+          "overnight": true
+        }
+      ],
+      "layovers": [
+        {
+          "duration": 105,
+          "name": "Aeropuerto Internacional de la Ciudad de México",
+          "id": "MEX"
+        },
+        {
+          "duration": 104,
+          "name": "Aeropuerto Internacional de Monterrey",
+          "id": "MTY"
+        }
+      ],
+      "total_duration": 1470,
+      "carbon_emissions": {
+        "this_flight": 1055000,
+        "typical_for_this_route": 1271000,
+        "difference_percent": -17
+      },
+      "price": 11629490,
+      "type": "Round trip",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/AM.png",
+      "departure_token": "WyJDalJJUzBSTGIzSnpiRVF0U2poQlJFWlBjMEZDUnkwdExTMHRMUzB0TFMxdmVXTnlOMEZCUVVGQlIzTnlUM0V3U0c1T1RuRkJFaEJCVFRjMk1ueEJUVGsyTkh4QlRUVTRHZ3dJc3VmRkJSQUFHZ05EVDFBNEhIQ0UxQlE9IixbWyJCT0ciLCIyMDI3LTAzLTAzIiwiTUVYIixudWxsLCJBTSIsIjc2MiJdLFsiTUVYIiwiMjAyNy0wMy0wMyIsIk1UWSIsbnVsbCwiQU0iLCI5NjQiXSxbIk1UWSIsIjIwMjctMDMtMDQiLCJOUlQiLG51bGwsIkFNIiwiNTgiXV1d"
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Aeropuerto Internacional El Dorado",
+            "id": "BOG",
+            "time": "2027-03-03 19:15"
+          },
+          "arrival_airport": {
+            "name": "Aeropuerto Internacional de la Ciudad de México",
+            "id": "MEX",
+            "time": "2027-03-03 22:55"
+          },
+          "duration": 280,
+          "airplane": "Airbus A320",
+          "airline": "Avianca",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/AV.png",
+          "travel_class": "Economy",
+          "flight_number": "AV 186",
+          "legroom": "71 cm",
+          "extensions": [
+            "Below average legroom (71 cm)",
+            "In-seat USB outlet",
+            "Stream media to your device",
+            "Carbon emissions estimate: 307 kg"
+          ],
+          "often_delayed_by_over_30_min": true
+        },
+        {
+          "departure_airport": {
+            "name": "Aeropuerto Internacional de la Ciudad de México",
+            "id": "MEX",
+            "time": "2027-03-04 06:15"
+          },
+          "arrival_airport": {
+            "name": "Aeropuerto Internacional de Narita",
+            "id": "NRT",
+            "time": "2027-03-05 12:00"
+          },
+          "duration": 885,
+          "airplane": "Boeing 787",
+          "airline": "ANA",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/NH.png",
+          "travel_class": "Economy",
+          "flight_number": "NH 179",
+          "legroom": "86 cm",
+          "extensions": [
+            "Above average legroom (86 cm)",
+            "Wi-Fi for a fee",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 1105 kg"
+          ],
+          "often_delayed_by_over_30_min": true
+        }
+      ],
+      "layovers": [
+        {
+          "duration": 440,
+          "name": "Aeropuerto Internacional de la Ciudad de México",
+          "id": "MEX"
+        }
+      ],
+      "total_duration": 1605,
+      "carbon_emissions": {
+        "this_flight": 1412000,
+        "typical_for_this_route": 1271000,
+        "difference_percent": 11
+      },
+      "price": 12631200,
+      "type": "Round trip",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/multi.png",
+      "departure_token": "WyJDalJJUzBSTGIzSnpiRVF0U2poQlJFWlBjMEZDUnkwdExTMHRMUzB0TFMxdmVXTnlOMEZCUVVGQlIzTnlUM0V3U0c1T1RuRkJFZ3RCVmpFNE5ueE9TREUzT1JvTUNLRDVnZ1lRQUJvRFEwOVFPQnh3NDdjVyIsW1siQk9HIiwiMjAyNy0wMy0wMyIsIk1FWCIsbnVsbCwiQVYiLCIxODYiXSxbIk1FWCIsIjIwMjctMDMtMDQiLCJOUlQiLG51bGwsIk5IIiwiMTc5Il1dXQ=="
+    }
+  ],
+  "other_flights": [
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Aeropuerto Internacional El Dorado",
+            "id": "BOG",
+            "time": "2027-03-03 23:15"
+          },
+          "arrival_airport": {
+            "name": "Aeropuerto de Fráncfort del Meno",
+            "id": "FRA",
+            "time": "2027-03-04 15:55"
+          },
+          "duration": 640,
+          "airplane": "Boeing 787",
+          "airline": "Lufthansa",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/LH.png",
+          "travel_class": "Economy",
+          "flight_number": "LH 543",
+          "ticket_also_sold_by": [
+            "SWISS"
+          ],
+          "legroom": "79 cm",
+          "extensions": [
+            "Average legroom (79 cm)",
+            "Wi-Fi for a fee",
+            "In-seat USB outlet",
+            "On-demand video",
+            "Carbon emissions estimate: 541 kg"
+          ],
+          "overnight": true
+        },
+        {
+          "departure_airport": {
+            "name": "Aeropuerto de Fráncfort del Meno",
+            "id": "FRA",
+            "time": "2027-03-04 18:05"
+          },
+          "arrival_airport": {
+            "name": "Aeropuerto de Zúrich",
+            "id": "ZRH",
+            "time": "2027-03-04 19:00"
+          },
+          "duration": 55,
+          "airplane": "Airbus A320",
+          "airline": "Lufthansa",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/LH.png",
+          "travel_class": "Economy",
+          "flight_number": "LH 1196",
+          "ticket_also_sold_by": [
+            "SWISS"
+          ],
+          "legroom": "76 cm",
+          "extensions": [
+            "Average legroom (76 cm)",
+            "Wi-Fi for a fee",
+            "Carbon emissions estimate: 56 kg"
+          ]
+        },
+        {
+          "departure_airport": {
+            "name": "Aeropuerto de Zúrich",
+            "id": "ZRH",
+            "time": "2027-03-05 13:05"
+          },
+          "arrival_airport": {
+            "name": "Aeropuerto Internacional de Narita",
+            "id": "NRT",
+            "time": "2027-03-06 10:20"
+          },
+          "duration": 795,
+          "airplane": "Boeing 777",
+          "airline": "SWISS",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/LX.png",
+          "travel_class": "Economy",
+          "flight_number": "LX 160",
+          "legroom": "79 cm",
+          "extensions": [
+            "Average legroom (79 cm)",
+            "Wi-Fi for a fee",
+            "In-seat USB outlet",
+            "On-demand video",
+            "Carbon emissions estimate: 846 kg"
+          ],
+          "overnight": true
+        }
+      ],
+      "layovers": [
+        {
+          "duration": 130,
+          "name": "Aeropuerto de Fráncfort del Meno",
+          "id": "FRA"
+        },
+        {
+          "duration": 1085,
+          "name": "Aeropuerto de Zúrich",
+          "id": "ZRH"
+        }
+      ],
+      "total_duration": 2705,
+      "carbon_emissions": {
+        "this_flight": 1445000,
+        "typical_for_this_route": 1271000,
+        "difference_percent": 14
+      },
+      "price": 9846900,
+      "type": "Round trip",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/multi.png",
+      "departure_token": "WyJDalJJUzBSTGIzSnpiRVF0U2poQlJFWlBjMEZDUnkwdExTMHRMUzB0TFMxdmVXTnlOMEZCUVVGQlIzTnlUM0V3U0c1T1RuRkJFaEpNU0RVME0zeE1TREV4T1RaOFRGZ3hOakFhREFqMGdOa0VFQUFhQTBOUFVEZ2NjT0MrRVE9PSIsW1siQk9HIiwiMjAyNy0wMy0wMyIsIkZSQSIsbnVsbCwiTEgiLCI1NDMiXSxbIkZSQSIsIjIwMjctMDMtMDQiLCJaUkgiLG51bGwsIkxIIiwiMTE5NiJdLFsiWlJIIiwiMjAyNy0wMy0wNSIsIk5SVCIsbnVsbCwiTFgiLCIxNjAiXV1d"
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Aeropuerto Internacional El Dorado",
+            "id": "BOG",
+            "time": "2027-03-03 15:15"
+          },
+          "arrival_airport": {
+            "name": "Aeropuerto Internacional de Tocumen",
+            "id": "PTY",
+            "time": "2027-03-03 17:10"
+          },
+          "duration": 115,
+          "airplane": "Airbus A350",
+          "airline": "Turkish Airlines",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/TK.png",
+          "travel_class": "Economy",
+          "flight_number": "TK 800",
+          "legroom": "79 cm",
+          "extensions": [
+            "Average legroom (79 cm)",
+            "Wi-Fi for a fee",
+            "In-seat USB outlet",
+            "On-demand video",
+            "Carbon emissions estimate: 92 kg"
+          ],
+          "often_delayed_by_over_30_min": true
+        },
+        {
+          "departure_airport": {
+            "name": "Aeropuerto Internacional de Tocumen",
+            "id": "PTY",
+            "time": "2027-03-03 18:50"
+          },
+          "arrival_airport": {
+            "name": "Istanbul Airport",
+            "id": "IST",
+            "time": "2027-03-04 15:35"
+          },
+          "duration": 765,
+          "airplane": "Airbus A350",
+          "airline": "Turkish Airlines",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/TK.png",
+          "travel_class": "Economy",
+          "flight_number": "TK 800",
+          "legroom": "79 cm",
+          "extensions": [
+            "Average legroom (79 cm)",
+            "Wi-Fi for a fee",
+            "In-seat USB outlet",
+            "On-demand video",
+            "Carbon emissions estimate: 713 kg"
+          ],
+          "overnight": true,
+          "often_delayed_by_over_30_min": true
+        },
+        {
+          "departure_airport": {
+            "name": "Istanbul Airport",
+            "id": "IST",
+            "time": "2027-03-05 15:25"
+          },
+          "arrival_airport": {
+            "name": "Aeropuerto Internacional de Narita",
+            "id": "NRT",
+            "time": "2027-03-06 08:40"
+          },
+          "duration": 675,
+          "airplane": "Boeing 787",
+          "airline": "Turkish Airlines",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/TK.png",
+          "travel_class": "Economy",
+          "flight_number": "TK 50",
+          "legroom": "79 cm",
+          "extensions": [
+            "Average legroom (79 cm)",
+            "Wi-Fi for a fee",
+            "In-seat USB outlet",
+            "On-demand video",
+            "Carbon emissions estimate: 567 kg"
+          ],
+          "overnight": true
+        }
+      ],
+      "layovers": [
+        {
+          "duration": 100,
+          "name": "Aeropuerto Internacional de Tocumen",
+          "id": "PTY"
+        },
+        {
+          "duration": 1430,
+          "name": "Istanbul Airport",
+          "id": "IST"
+        }
+      ],
+      "total_duration": 3085,
+      "carbon_emissions": {
+        "this_flight": 1374000,
+        "typical_for_this_route": 1271000,
+        "difference_percent": 8
+      },
+      "price": 10167490,
+      "type": "Round trip",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/TK.png",
+      "departure_token": "WyJDalJJUzBSTGIzSnpiRVF0U2poQlJFWlBjMEZDUnkwdExTMHRMUzB0TFMxdmVXTnlOMEZCUVVGQlIzTnlUM0V3U0c1T1RuRkJFaEJVU3pnd01IeFVTemd3TUh4VVN6VXdHZ3dJd3Nuc0JCQUFHZ05EVDFBNEhIRFJoeEk9IixbWyJCT0ciLCIyMDI3LTAzLTAzIiwiUFRZIixudWxsLCJUSyIsIjgwMCJdLFsiUFRZIiwiMjAyNy0wMy0wMyIsIklTVCIsbnVsbCwiVEsiLCI4MDAiXSxbIklTVCIsIjIwMjctMDMtMDUiLCJOUlQiLG51bGwsIlRLIiwiNTAiXV1d"
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Aeropuerto Internacional El Dorado",
+            "id": "BOG",
+            "time": "2027-03-03 22:35"
+          },
+          "arrival_airport": {
+            "name": "Aeropuerto Adolfo Suárez Madrid-Barajas",
+            "id": "MAD",
+            "time": "2027-03-04 14:10"
+          },
+          "duration": 575,
+          "airplane": "Airbus A350",
+          "airline": "Iberia",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/IB.png",
+          "travel_class": "Economy",
+          "flight_number": "IB 154",
+          "ticket_also_sold_by": [
+            "Cathay Pacific"
+          ],
+          "legroom": "79 cm",
+          "extensions": [
+            "Average legroom (79 cm)",
+            "Wi-Fi for a fee",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 541 kg"
+          ],
+          "overnight": true
+        },
+        {
+          "departure_airport": {
+            "name": "Aeropuerto Adolfo Suárez Madrid-Barajas",
+            "id": "MAD",
+            "time": "2027-03-04 22:30"
+          },
+          "arrival_airport": {
+            "name": "Aeropuerto Internacional de Hong Kong",
+            "id": "HKG",
+            "time": "2027-03-05 18:00"
+          },
+          "duration": 750,
+          "airplane": "Airbus A350",
+          "airline": "Cathay Pacific",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/CX.png",
+          "travel_class": "Economy",
+          "flight_number": "CX 298",
+          "legroom": "81 cm",
+          "extensions": [
+            "Above average legroom (81 cm)",
+            "Wi-Fi for a fee",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 679 kg"
+          ],
+          "overnight": true,
+          "often_delayed_by_over_30_min": true
+        },
+        {
+          "departure_airport": {
+            "name": "Aeropuerto Internacional de Hong Kong",
+            "id": "HKG",
+            "time": "2027-03-06 01:25"
+          },
+          "arrival_airport": {
+            "name": "Aeropuerto Internacional de Narita",
+            "id": "NRT",
+            "time": "2027-03-06 06:30"
+          },
+          "duration": 245,
+          "airplane": "Airbus A330",
+          "airline": "Cathay Pacific",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/CX.png",
+          "travel_class": "Economy",
+          "flight_number": "CX 524",
+          "legroom": "81 cm",
+          "extensions": [
+            "Above average legroom (81 cm)",
+            "Wi-Fi for a fee",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 218 kg"
+          ],
+          "overnight": true
+        }
+      ],
+      "layovers": [
+        {
+          "duration": 500,
+          "name": "Aeropuerto Adolfo Suárez Madrid-Barajas",
+          "id": "MAD"
+        },
+        {
+          "duration": 445,
+          "name": "Aeropuerto Internacional de Hong Kong",
+          "id": "HKG"
+        }
+      ],
+      "total_duration": 2515,
+      "carbon_emissions": {
+        "this_flight": 1440000,
+        "typical_for_this_route": 1271000,
+        "difference_percent": 13
+      },
+      "price": 11735440,
+      "type": "Round trip",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/multi.png",
+      "departure_token": "WyJDalJJUzBSTGIzSnpiRVF0U2poQlJFWlBjMEZDUnkwdExTMHRMUzB0TFMxdmVXTnlOMEZCUVVGQlIzTnlUM0V3U0c1T1RuRkJFaEZKUWpFMU5IeERXREk1T0h4RFdEVXlOQm9NQ0pDanpBVVFBQm9EUTA5UU9CeHdqK3dVIixbWyJCT0ciLCIyMDI3LTAzLTAzIiwiTUFEIixudWxsLCJJQiIsIjE1NCJdLFsiTUFEIiwiMjAyNy0wMy0wNCIsIkhLRyIsbnVsbCwiQ1giLCIyOTgiXSxbIkhLRyIsIjIwMjctMDMtMDYiLCJOUlQiLG51bGwsIkNYIiwiNTI0Il1dXQ=="
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Aeropuerto Internacional El Dorado",
+            "id": "BOG",
+            "time": "2027-03-03 16:35"
+          },
+          "arrival_airport": {
+            "name": "Aeropuerto Adolfo Suárez Madrid-Barajas",
+            "id": "MAD",
+            "time": "2027-03-04 08:10"
+          },
+          "duration": 575,
+          "airplane": "Boeing 787",
+          "airline": "Avianca",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/AV.png",
+          "travel_class": "Economy",
+          "flight_number": "AV 182",
+          "ticket_also_sold_by": [
+            "Etihad"
+          ],
+          "legroom": "76 cm",
+          "extensions": [
+            "Average legroom (76 cm)",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 481 kg"
+          ],
+          "overnight": true
+        },
+        {
+          "departure_airport": {
+            "name": "Aeropuerto Adolfo Suárez Madrid-Barajas",
+            "id": "MAD",
+            "time": "2027-03-04 09:45"
+          },
+          "arrival_airport": {
+            "name": "Zayed International Airport",
+            "id": "AUH",
+            "time": "2027-03-04 19:35"
+          },
+          "duration": 410,
+          "airplane": "Airbus A350",
+          "airline": "Etihad",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/EY.png",
+          "travel_class": "Economy",
+          "flight_number": "EY 102",
+          "legroom": "79 cm",
+          "extensions": [
+            "Average legroom (79 cm)",
+            "Wi-Fi for a fee",
+            "In-seat USB outlet",
+            "On-demand video",
+            "Carbon emissions estimate: 387 kg"
+          ]
+        },
+        {
+          "departure_airport": {
+            "name": "Zayed International Airport",
+            "id": "AUH",
+            "time": "2027-03-04 21:05"
+          },
+          "arrival_airport": {
+            "name": "Aeropuerto Internacional de Narita",
+            "id": "NRT",
+            "time": "2027-03-05 11:50"
+          },
+          "duration": 585,
+          "airplane": "Airbus A350",
+          "airline": "Etihad",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/EY.png",
+          "travel_class": "Economy",
+          "flight_number": "EY 800",
+          "legroom": "79 cm",
+          "extensions": [
+            "Average legroom (79 cm)",
+            "Wi-Fi for a fee",
+            "In-seat USB outlet",
+            "On-demand video",
+            "Carbon emissions estimate: 506 kg"
+          ],
+          "overnight": true,
+          "often_delayed_by_over_30_min": true
+        }
+      ],
+      "layovers": [
+        {
+          "duration": 95,
+          "name": "Aeropuerto Adolfo Suárez Madrid-Barajas",
+          "id": "MAD"
+        },
+        {
+          "duration": 90,
+          "name": "Zayed International Airport",
+          "id": "AUH"
+        }
+      ],
+      "total_duration": 1755,
+      "carbon_emissions": {
+        "this_flight": 1376000,
+        "typical_for_this_route": 1271000,
+        "difference_percent": 8
+      },
+      "price": 20068890,
+      "type": "Round trip",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/multi.png",
+      "departure_token": "WyJDalJJUzBSTGIzSnpiRVF0U2poQlJFWlBjMEZDUnkwdExTMHRMUzB0TFMxdmVXTnlOMEZCUVVGQlIzTnlUM0V3U0c1T1RuRkJFaE5CVmpFNE1ueEZXVEV3TW54RldUZ3dNQ015R2d3SW12VElDUkFBR2dORFQxQTRISERqMGlNPSIsW1siQk9HIiwiMjAyNy0wMy0wMyIsIk1BRCIsbnVsbCwiQVYiLCIxODIiXSxbIk1BRCIsIjIwMjctMDMtMDQiLCJBVUgiLG51bGwsIkVZIiwiMTAyIl0sWyJBVUgiLCIyMDI3LTAzLTA0IiwiTlJUIixudWxsLCJFWSIsIjgwMCJdXV0="
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Aeropuerto Internacional El Dorado",
+            "id": "BOG",
+            "time": "2027-03-03 23:15"
+          },
+          "arrival_airport": {
+            "name": "Aeropuerto de Fráncfort del Meno",
+            "id": "FRA",
+            "time": "2027-03-04 15:55"
+          },
+          "duration": 640,
+          "airplane": "Boeing 787",
+          "airline": "Lufthansa",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/LH.png",
+          "travel_class": "Economy",
+          "flight_number": "LH 543",
+          "ticket_also_sold_by": [
+            "Air China"
+          ],
+          "legroom": "79 cm",
+          "extensions": [
+            "Average legroom (79 cm)",
+            "Wi-Fi for a fee",
+            "In-seat USB outlet",
+            "On-demand video",
+            "Carbon emissions estimate: 541 kg"
+          ],
+          "overnight": true
+        },
+        {
+          "departure_airport": {
+            "name": "Aeropuerto de Fráncfort del Meno",
+            "id": "FRA",
+            "time": "2027-03-04 18:40"
+          },
+          "arrival_airport": {
+            "name": "Aeropuerto Internacional Pudong",
+            "id": "PVG",
+            "time": "2027-03-05 12:40"
+          },
+          "duration": 660,
+          "airplane": "Airbus A350",
+          "airline": "Air China",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/CA.png",
+          "travel_class": "Economy",
+          "flight_number": "CA 936",
+          "legroom": "79 cm",
+          "extensions": [
+            "Average legroom (79 cm)",
+            "Free Wi-Fi",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 661 kg"
+          ],
+          "overnight": true
+        },
+        {
+          "departure_airport": {
+            "name": "Aeropuerto Internacional Pudong",
+            "id": "PVG",
+            "time": "2027-03-06 09:40"
+          },
+          "arrival_airport": {
+            "name": "Aeropuerto Internacional de Narita",
+            "id": "NRT",
+            "time": "2027-03-06 13:40"
+          },
+          "duration": 180,
+          "airplane": "Airbus A350",
+          "airline": "Air China",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/CA.png",
+          "travel_class": "Economy",
+          "flight_number": "CA 929",
+          "legroom": "79 cm",
+          "extensions": [
+            "Average legroom (79 cm)",
+            "Free Wi-Fi",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 163 kg"
+          ]
+        }
+      ],
+      "layovers": [
+        {
+          "duration": 165,
+          "name": "Aeropuerto de Fráncfort del Meno",
+          "id": "FRA"
+        },
+        {
+          "duration": 1260,
+          "name": "Aeropuerto Internacional Pudong",
+          "id": "PVG"
+        }
+      ],
+      "total_duration": 2905,
+      "carbon_emissions": {
+        "this_flight": 1367000,
+        "typical_for_this_route": 1271000,
+        "difference_percent": 8
+      },
+      "price": 45532600,
+      "type": "Round trip",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/multi.png",
+      "departure_token": "WyJDalJJUzBSTGIzSnpiRVF0U2poQlJFWlBjMEZDUnkwdExTMHRMUzB0TFMxdmVXTnlOMEZCUVVGQlIzTnlUM0V3U0c1T1RuRkJFaE5NU0RVME0zeERRVGt6Tm54RFFUa3lPU015R2d3SXVJdmJGUkFBR2dORFQxQTRISENNOEZBPSIsW1siQk9HIiwiMjAyNy0wMy0wMyIsIkZSQSIsbnVsbCwiTEgiLCI1NDMiXSxbIkZSQSIsIjIwMjctMDMtMDQiLCJQVkciLG51bGwsIkNBIiwiOTM2Il0sWyJQVkciLCIyMDI3LTAzLTA2IiwiTlJUIixudWxsLCJDQSIsIjkyOSJdXV0="
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Aeropuerto Internacional El Dorado",
+            "id": "BOG",
+            "time": "2027-03-03 23:30"
+          },
+          "arrival_airport": {
+            "name": "Aeropuerto Internacional de la Ciudad de México",
+            "id": "MEX",
+            "time": "2027-03-04 03:10"
+          },
+          "duration": 280,
+          "airplane": "Airbus A320",
+          "airline": "Avianca",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/AV.png",
+          "travel_class": "Economy",
+          "flight_number": "AV 44",
+          "legroom": "71 cm",
+          "extensions": [
+            "Below average legroom (71 cm)",
+            "In-seat USB outlet",
+            "Stream media to your device",
+            "Carbon emissions estimate: 307 kg"
+          ],
+          "overnight": true,
+          "often_delayed_by_over_30_min": true
+        },
+        {
+          "departure_airport": {
+            "name": "Aeropuerto Internacional de la Ciudad de México",
+            "id": "MEX",
+            "time": "2027-03-04 06:15"
+          },
+          "arrival_airport": {
+            "name": "Aeropuerto Internacional de Narita",
+            "id": "NRT",
+            "time": "2027-03-05 12:00"
+          },
+          "duration": 885,
+          "airplane": "Boeing 787",
+          "airline": "ANA",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/NH.png",
+          "travel_class": "Economy",
+          "flight_number": "NH 179",
+          "legroom": "86 cm",
+          "extensions": [
+            "Above average legroom (86 cm)",
+            "Wi-Fi for a fee",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 1105 kg"
+          ],
+          "often_delayed_by_over_30_min": true
+        }
+      ],
+      "layovers": [
+        {
+          "duration": 185,
+          "name": "Aeropuerto Internacional de la Ciudad de México",
+          "id": "MEX"
+        }
+      ],
+      "total_duration": 1350,
+      "carbon_emissions": {
+        "this_flight": 1412000,
+        "typical_for_this_route": 1271000,
+        "difference_percent": 11
+      },
+      "price": 54696650,
+      "type": "Round trip",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/multi.png",
+      "departure_token": "WyJDalJJUzBSTGIzSnpiRVF0U2poQlJFWlBjMEZDUnkwdExTMHRMUzB0TFMxdmVXTnlOMEZCUVVGQlIzTnlUM0V3U0c1T1RuRkJFZ3hCVmpRMGZFNUlNVGM1SXpFYURBakt0WW9hRUFBYUEwTlBVRGdjY015VFlRPT0iLFtbIkJPRyIsIjIwMjctMDMtMDMiLCJNRVgiLG51bGwsIkFWIiwiNDQiXSxbIk1FWCIsIjIwMjctMDMtMDQiLCJOUlQiLG51bGwsIk5IIiwiMTc5Il1dXQ=="
+    }
+  ],
+  "airports": [
+    {
+      "departure": [
+        {
+          "airport": {
+            "id": "BOG",
+            "name": "Aeropuerto Internacional El Dorado"
+          },
+          "city": "Bogotá",
+          "country": "Colombia",
+          "country_code": "CO",
+          "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcQbtcBsGfGa0uo75yD0qTm7U07SGebsTE16mhsldZ-Sf4fNMoLlSMxujfnmzcNxaA3YTMzw8FzgMBU-yA",
+          "thumbnail": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcSqm71KiEEpJ9v4n76TSrywWmNERejtes9mwE5yTpQM1Xp3U5aZJ5HpIaBwbTrH13E97p_h7aB4NA_WFzLykvNRqCKasUfjPwC8QniELRk"
+        }
+      ],
+      "arrival": [
+        {
+          "airport": {
+            "id": "NRT",
+            "name": "Aeropuerto Internacional de Narita"
+          },
+          "city": "Tokio",
+          "country": "Japón",
+          "country_code": "JP",
+          "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcTqHkzEeI2bSglPzmSGZL7bxXmn0wJgOn2ZtEN8I47uBnzY1CnHzGtD-YseJXqyexcAcw_uJp-D5HTkCg",
+          "thumbnail": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcRLnIToEgwiM_jV3cbw5eQZoUAIg6XqdrJAiClDyyg0w-JBSRN5ZeOT-iFb3SvwkwP1uoBCmT-gKE5VcyCYf-xq4guL4NAFICSaNyOnYOA"
+        }
+      ]
+    },
+    {
+      "departure": [
+        {
+          "airport": {
+            "id": "NRT",
+            "name": "Aeropuerto Internacional de Narita"
+          },
+          "city": "Tokio",
+          "country": "Japón",
+          "country_code": "JP",
+          "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcTqHkzEeI2bSglPzmSGZL7bxXmn0wJgOn2ZtEN8I47uBnzY1CnHzGtD-YseJXqyexcAcw_uJp-D5HTkCg",
+          "thumbnail": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcRLnIToEgwiM_jV3cbw5eQZoUAIg6XqdrJAiClDyyg0w-JBSRN5ZeOT-iFb3SvwkwP1uoBCmT-gKE5VcyCYf-xq4guL4NAFICSaNyOnYOA"
+        }
+      ],
+      "arrival": [
+        {
+          "airport": {
+            "id": "BOG",
+            "name": "Aeropuerto Internacional El Dorado"
+          },
+          "city": "Bogotá",
+          "country": "Colombia",
+          "country_code": "CO",
+          "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcQbtcBsGfGa0uo75yD0qTm7U07SGebsTE16mhsldZ-Sf4fNMoLlSMxujfnmzcNxaA3YTMzw8FzgMBU-yA",
+          "thumbnail": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcSqm71KiEEpJ9v4n76TSrywWmNERejtes9mwE5yTpQM1Xp3U5aZJ5HpIaBwbTrH13E97p_h7aB4NA_WFzLykvNRqCKasUfjPwC8QniELRk"
+        }
+      ]
+    }
+  ]
+}

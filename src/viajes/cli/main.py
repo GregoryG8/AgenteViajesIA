@@ -13,6 +13,7 @@ from rich.table import Table
 from viajes.almacen.sqlite_repo import RepoSQLite
 from viajes.dominio.modelos import Perfil, SolicitudEscalas, SolicitudMatriz, Vuelo
 from viajes.fuentes.google_flights import GoogleFlights
+from viajes.fuentes.serpapi import SerpApi
 from viajes.fuentes.travelpayouts import Travelpayouts
 from viajes.servicios.busqueda import (
     buscar_escalas,
@@ -164,10 +165,9 @@ def matriz(
     except ValueError as e:
         raise typer.BadParameter(str(e)) from None
 
-    rango_pausa = (pausa * 2 / 3, pausa * 4 / 3)
     ruta_db = _ruta_db()
     repo = RepoSQLite(ruta_db)
-    fuente = GoogleFlights(carpeta_depuracion=ruta_db.parent / "depuracion")
+    fuente, rango_pausa = _fuente_vuelos(ruta_db, pausa)
     consola = Console(stderr=True)
 
     if como_json:
@@ -314,13 +314,13 @@ def escalas(
     except ValueError as e:
         raise typer.BadParameter(str(e)) from None
     ruta_db = _ruta_db()
+    fuente, rango_pausa = _fuente_vuelos(ruta_db, pausa)
     kwargs = dict(
         usar_cache=not sin_cache,
-        pausa=(pausa * 2 / 3, pausa * 4 / 3),
+        pausa=rango_pausa,
         evaluador=evaluador,
         incluir_con_visa=incluir_con_visa,
     )
-    fuente = GoogleFlights(carpeta_depuracion=ruta_db.parent / "depuracion")
     if como_json:
         b = buscar_escalas(s, fuente, RepoSQLite(ruta_db), **kwargs)
     else:
@@ -459,17 +459,17 @@ def mejor(
     except ValueError as e:
         raise typer.BadParameter(str(e)) from None
     ruta_db = _ruta_db()
-    fuente = GoogleFlights(carpeta_depuracion=ruta_db.parent / "depuracion")
+    fuente, rango_pausa = _fuente_vuelos(ruta_db, pausa)
     kwargs = dict(
         top_fechas=top_fechas,
         top_hubs=top_hubs,
         usar_cache=not sin_cache,
-        pausa=(pausa * 2 / 3, pausa * 4 / 3),
+        pausa=rango_pausa,
         evaluador=evaluador,
         incluir_con_visa=incluir_con_visa,
         hubs_google=hubs_google,
     )
-    token = _token_travelpayouts()
+    token = _secreto("TRAVELPAYOUTS_TOKEN")
     if token:
         kwargs["precios"] = Travelpayouts(token)
     lista_hubs = _codigos(hubs) if hubs else (cargar_hubs() if token else _codigos(HUBS_STOPOVER))
@@ -478,8 +478,9 @@ def mejor(
         b = buscar_mejor(*args, **kwargs)
     else:
         consola = Console(stderr=True)
+        minutos = round(max_consultas * (sum(rango_pausa) / 2 + 3) / 60) + 1
         consola.print(
-            f"Hasta {max_consultas} consultas, ≈ {max_consultas * (pausa + 3) // 60 + 1} min en el peor "
+            f"Hasta {max_consultas} consultas, ≈ {minutos} min en el peor "
             "caso (lo que ya esté en caché no cuenta)."
         )
         with Progress(console=consola, transient=True) as prog:
@@ -515,17 +516,24 @@ def mejor(
         raise typer.Exit(EXIT_BLOQUEO)
 
 
-def _token_travelpayouts() -> str:
-    """De la variable de entorno o, si no existe, del `.env` (git-ignorado). Vacío = sin prefiltro."""
-    if "TRAVELPAYOUTS_TOKEN" in os.environ:
-        return os.environ["TRAVELPAYOUTS_TOKEN"].strip()
+def _secreto(nombre: str) -> str:
+    """De la variable de entorno o, si no existe, del `.env` (git-ignorado). Vacío = no configurado."""
+    if nombre in os.environ:
+        return os.environ[nombre].strip()
     env = Path(".env")
     if env.exists():
         for linea in env.read_text(encoding="utf-8").splitlines():
             clave, _, valor = linea.partition("=")
-            if clave.strip() == "TRAVELPAYOUTS_TOKEN":
+            if clave.strip() == nombre:
                 return valor.strip().strip("\"'")
     return ""
+
+
+def _fuente_vuelos(ruta_db: Path, pausa: float):
+    """SerpApi si hay key (API con permiso, sin bloqueos); si no, descarga directa de Google Flights."""
+    if key := _secreto("SERPAPI_KEY"):
+        return SerpApi(key), (0.5, 1.0)  # el límite lo pone la cuota mensual, no hace falta esperar
+    return GoogleFlights(carpeta_depuracion=ruta_db.parent / "depuracion"), (pausa * 2 / 3, pausa * 4 / 3)
 
 
 def _tiquete(t: dict) -> str:

@@ -1,0 +1,110 @@
+"""SerpApi (Google Flights por API, con permiso). Plan gratis: 250 búsquedas/mes, 50/hora.
+
+Cada `buscar` gasta 1 búsqueda (la caché de `FuenteProtegida` evita repetirlas). Como Google,
+en ida y vuelta solo detalla la ida y `price` es el total.
+"""
+
+import json
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections.abc import Callable
+from datetime import datetime
+from decimal import Decimal
+
+from viajes.dominio.errores import FuenteBloqueada
+from viajes.dominio.modelos import ConsultaVuelo, Tramo, Vuelo
+from viajes.visas.evaluador import cargar_hubs
+
+NOMBRE = "serpapi"
+URL = "https://serpapi.com/search.json"
+SIN_RESULTADOS = "hasn't returned any results"
+
+
+def descargar_urllib(url: str) -> str:
+    try:
+        with urllib.request.urlopen(url, timeout=90) as r:
+            return r.read().decode("utf-8")
+    except urllib.error.HTTPError as e:  # SerpApi explica el error en el cuerpo JSON
+        return e.read().decode("utf-8")
+
+
+def _dt(texto: str) -> datetime:
+    return datetime.strptime(texto, "%Y-%m-%d %H:%M")
+
+
+class SerpApi:
+    nombre = NOMBRE
+
+    def __init__(
+        self,
+        key: str,
+        descargar: Callable[[str], str] = descargar_urllib,
+        ahora: Callable[[], datetime] = datetime.now,
+    ):
+        self._key, self._descargar, self._ahora = key, descargar, ahora
+
+    def buscar(self, c: ConsultaVuelo) -> list[Vuelo]:
+        q = {
+            "engine": "google_flights",
+            "departure_id": c.origen,
+            "arrival_id": c.destino,
+            "outbound_date": c.fecha_ida.isoformat(),
+            "type": 1 if c.fecha_regreso else 2,
+            "adults": c.adultos,
+            "currency": c.moneda,
+            "hl": "es",
+            "gl": "co",
+            "travel_class": {"economy": 1, "premium-economy": 2, "business": 3, "first": 4}.get(c.cabina, 1),
+        }
+        if c.fecha_regreso:
+            q["return_date"] = c.fecha_regreso.isoformat()
+        if c.max_escalas is not None:
+            q["stops"] = c.max_escalas + 1
+        if c.conexiones is not None:
+            # SerpApi solo admite lista de EXCLUIDOS: excluimos los hubs conocidos que no están permitidos;
+            # una escala no listada en hubs.txt la sigue atrapando el evaluador de migración
+            q["exclude_conns"] = ",".join(h for h in cargar_hubs() if h not in c.conexiones)
+        # shortcut: SerpApi no filtra maletas de bodega (`bags` es equipaje de mano); se ignora maletas_bodega
+        q["api_key"] = self._key  # la URL con la key nunca se guarda ni se muestra
+        datos = json.loads(self._descargar(f"{URL}?{urllib.parse.urlencode(q)}"))
+        if error := datos.get("error"):
+            if SIN_RESULTADOS in error:
+                return []
+            raise FuenteBloqueada(NOMBRE, error)
+
+        url = datos.get("search_metadata", {}).get(
+            "google_flights_url", "https://www.google.com/travel/flights"
+        )
+        ahora = self._ahora()
+        vuelos = []
+        for f in datos.get("best_flights", []) + datos.get("other_flights", []):
+            if not f.get("price") or not f.get("flights"):
+                continue
+            tramos = [
+                Tramo(
+                    origen=s["departure_airport"]["id"],
+                    destino=s["arrival_airport"]["id"],
+                    salida=_dt(s["departure_airport"]["time"]),
+                    llegada=_dt(s["arrival_airport"]["time"]),
+                    aerolinea=s.get("airline"),
+                    numero_vuelo=s.get("flight_number"),
+                    duracion_min=s.get("duration", 0),
+                )
+                for s in f["flights"]
+            ]
+            vuelos.append(
+                Vuelo(
+                    aerolineas=list(dict.fromkeys(t.aerolinea for t in tramos if t.aerolinea)),
+                    precio=Decimal(f["price"]),
+                    moneda=c.moneda,
+                    ida=tramos,
+                    fecha_regreso=c.fecha_regreso,
+                    escalas=len(tramos) - 1,
+                    duracion_min=f.get("total_duration", 0),
+                    url_reserva=url,
+                    fuente=NOMBRE,
+                    consultado_en=ahora,
+                )
+            )
+        return vuelos

@@ -69,6 +69,7 @@ class FuenteFalsa:
 def entorno(tmp_path, monkeypatch):
     monkeypatch.setenv("VIAJES_DB", str(tmp_path / "v.db"))
     monkeypatch.setenv("TRAVELPAYOUTS_TOKEN", "")  # sin prefiltro salvo que el test lo active
+    monkeypatch.setenv("SERPAPI_KEY", "")  # sin SerpApi: se usa GoogleFlights (FuenteFalsa)
     (tmp_path / "perfil.json").write_text('{"nacionalidad": "CO", "visas": []}', encoding="utf-8")
     FuenteFalsa.bloquear_en = None
     FuenteFalsa.via = None
@@ -286,3 +287,20 @@ def test_mejor_con_prefiltro_solo_confirma_en_google_los_hubs_mas_baratos(entorn
     hubs_en_google = {x for c in FuenteFalsa.consultas for x in (c.origen, c.destino)} - {"BOG", "NRT"}
     assert hubs_en_google == {"IST"}
     assert any("IST" in linea for linea in json.loads(r.output)["prefiltro"])
+
+
+class SerpApiFalsa(FuenteFalsa):
+    nombre = "serpapi"
+
+    def __init__(self, key, **_):
+        super().__init__()
+        assert key == "k"
+
+
+def test_con_key_de_serpapi_busca_por_serpapi(entorno, monkeypatch):
+    monkeypatch.setenv("SERPAPI_KEY", "k")
+    monkeypatch.setattr(cli, "SerpApi", SerpApiFalsa)
+    monkeypatch.setattr(cli, "GoogleFlights", None)  # si se usara, fallaría
+    r = entorno.invoke(cli.app, [*ARGS, "--json"])
+    assert r.exit_code == 0, r.output
+    assert json.loads(r.output)["opciones"][0]["fuente"] == "serpapi"
