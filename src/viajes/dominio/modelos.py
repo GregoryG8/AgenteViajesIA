@@ -71,6 +71,21 @@ class ConsultaVuelo(BaseModel):
     moneda: str = "COP"
     max_escalas: int | None = None
     conexiones: list[str] | None = None  # aeropuertos de escala permitidos; None = cualquiera
+    # Multi-ciudad con un solo tiquete: origen→escala_en (fecha_ida), escala_en→destino (fecha_escala),
+    # destino→origen (fecha_regreso). Vacíos no salen en el JSON: la clave de caché de lo demás no cambia.
+    escala_en: str | None = Field(None, exclude_if=lambda v: v is None)
+    fecha_escala: date | None = Field(None, exclude_if=lambda v: v is None)
+    aerolineas: list[str] | None = Field(None, exclude_if=lambda v: v is None)  # IATA permitidas
+
+    @model_validator(mode="after")
+    def _escala_dentro_del_viaje(self):
+        if self.escala_en and not (
+            self.fecha_escala
+            and self.fecha_regreso
+            and self.fecha_ida < self.fecha_escala < self.fecha_regreso
+        ):
+            raise ValueError("la salida del hub debe quedar entre la ida y el regreso")
+        return self
 
 
 class Perfil(BaseModel):

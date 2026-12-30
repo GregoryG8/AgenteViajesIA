@@ -1,4 +1,5 @@
 import json
+import urllib.parse
 from datetime import date, datetime
 from pathlib import Path
 
@@ -63,3 +64,40 @@ def test_disponibles_es_lo_que_queda_esta_hora_o_este_mes():
     assert pedidas[0].startswith("https://serpapi.com/account.json?")
     cuenta.update(total_searches_left=3, this_hour_searches=0)
     assert fuente(json.dumps(cuenta)).disponibles() == 3
+
+
+def test_multi_ciudad_pide_los_tres_tramos_y_solo_esa_aerolinea():
+    pedidas = []
+    c = CONSULTA.model_copy(
+        update={"escala_en": "IST", "fecha_escala": date(2027, 3, 6), "aerolineas": ["TK"]}
+    )
+    fuente(json.dumps({"other_flights": []}), pedidas).buscar(c)
+    q = urllib.parse.parse_qs(urllib.parse.urlsplit(pedidas[0]).query)
+    assert q["type"] == ["3"] and q["include_airlines"] == ["TK"]
+    # SerpApi rechaza type=3 si los aeropuertos también van fuera de multi_city_json (visto el 29-dic-2026)
+    assert not {"outbound_date", "return_date", "departure_id", "arrival_id"} & q.keys()
+    assert [(t["departure_id"], t["arrival_id"], t["date"]) for t in json.loads(q["multi_city_json"][0])] == [
+        ("BOG", "IST", "2027-03-03"),
+        ("IST", "NRT", "2027-03-06"),
+        ("NRT", "BOG", "2027-03-18"),
+    ]
+
+
+def test_mapea_la_respuesta_real_multi_ciudad():
+    # respuesta real de SerpApi (29-dic-2026): BOG→IST 17-oct, IST→NRT 20-oct, NRT→BOG 16-nov, solo Turkish
+    multi = Path(__file__).parent.parent / "fixtures" / "serpapi" / "bog_ist_nrt_tk_2027_10_17.json"
+    c = ConsultaVuelo(
+        origen="BOG",
+        destino="NRT",
+        fecha_ida=date(2027, 10, 17),
+        fecha_regreso=date(2027, 11, 16),
+        escala_en="IST",
+        fecha_escala=date(2027, 10, 20),
+        aerolineas=["TK"],
+    )
+    v = min(fuente(multi.read_text(encoding="utf-8")).buscar(c), key=lambda x: x.precio)
+    assert v.precio == 8_208_460  # total del viaje, no solo el primer tramo
+    assert (v.origen, v.destino) == ("BOG", "IST")  # Google solo detalla el primer tramo
+    assert [t.destino for t in v.ida[:-1]] == ["PTY"]
+    assert v.aerolineas == ["Turkish Airlines"]
+    assert v.fecha_regreso == date(2027, 11, 16)

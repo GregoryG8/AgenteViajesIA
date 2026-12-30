@@ -41,6 +41,8 @@ def descargar_primp(q: Query) -> Respuesta:
 
 
 def construir_query(c: ConsultaVuelo) -> Query:
+    if c.escala_en or c.aerolineas:  # no se traducen a la URL: callar daría precios de otra búsqueda
+        raise ValueError("multi-ciudad y filtro de aerolínea solo están en SerpApi")
     tramos = [
         FlightQuery(
             date=c.fecha_ida.isoformat(),

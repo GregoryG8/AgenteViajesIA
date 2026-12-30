@@ -48,10 +48,13 @@ class FuenteFalsa:
         if self.bloquear_en and self.n >= self.bloquear_en:
             raise FuenteBloqueada(self.nombre, "CAPTCHA (google.com/sorry)")
         salida = datetime.combine(c.fecha_ida, datetime.min.time())
-        return [self._vuelo(c, salida, via, i * 100_000) for i, via in enumerate(self.vias or [self.via])]
+        extra = 200_000 if c.escala_en else 0  # parar en el hub cuesta un poco más
+        return [
+            self._vuelo(c, salida, via, extra + i * 100_000) for i, via in enumerate(self.vias or [self.via])
+        ]
 
     def _vuelo(self, c, salida, via, extra):
-        puntos = [c.origen, *([via] if via else []), c.destino]
+        puntos = [c.origen, *([via] if via else []), c.escala_en or c.destino]  # multi: el 1.er tramo
         tramos = [
             Tramo(origen=a, destino=b, salida=salida, llegada=salida, duracion_min=750)
             for a, b in zip(puntos, puntos[1:], strict=False)
@@ -480,4 +483,49 @@ def test_con_serpapi_sin_cuota_no_busca(entorno, monkeypatch):
     monkeypatch.setattr(SerpApiFalsa, "libres", 0)
     r = entorno.invoke(cli.app, MEJOR)
     assert r.exit_code == 3
+    assert not FuenteFalsa.consultas
+
+
+PROGRAMA = [
+    "programa",
+    "BOG",
+    "NRT",
+    "--hub",
+    "IST",
+    "--aerolinea",
+    "TK",
+    "--ida",
+    "2027-03-01",
+    "--regreso",
+    "2027-03-16",
+    "--dias",
+    "2,3",
+    "--json",
+]
+
+
+def test_programa_compara_parar_en_el_hub_con_el_mismo_tiquete_sin_parar(entorno, monkeypatch):
+    monkeypatch.setenv("SERPAPI_KEY", "k")
+    monkeypatch.setattr(cli, "SerpApi", SerpApiFalsa)
+    FuenteFalsa.via, FuenteFalsa.aerolineas = "PTY", ["Turkish Airlines"]
+    r = entorno.invoke(cli.app, PROGRAMA)
+    assert r.exit_code == 0, r.output
+    d = json.loads(r.stdout)
+    assert [(c.escala_en, c.fecha_escala) for c in FuenteFalsa.consultas] == [
+        (None, None),
+        ("IST", date(2027, 3, 3)),
+        ("IST", date(2027, 3, 4)),
+    ]
+    assert all(c.aerolineas == ["TK"] for c in FuenteFalsa.consultas)
+    assert [o["dias"] for o in d["opciones"]] == [2, 3]
+    assert d["opciones"][0]["diferencia"] == 200_000
+    assert d["opciones"][0]["sale_del_hub"] == "2027-03-03"
+    assert d["opciones"][0]["lista"] == "sin_visa"  # Panamá y Turquía no piden visa a colombianos
+    assert d["programas"][0]["aerolinea"] == "Turkish Airlines"
+
+
+def test_programa_necesita_serpapi(entorno):
+    r = entorno.invoke(cli.app, PROGRAMA)
+    assert r.exit_code == 2
+    assert "SERPAPI_KEY" in r.output
     assert not FuenteFalsa.consultas

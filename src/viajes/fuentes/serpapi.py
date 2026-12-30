@@ -68,6 +68,19 @@ class SerpApi:
         }
         if c.fecha_regreso:
             q["return_date"] = c.fecha_regreso.isoformat()
+        if c.escala_en:  # un solo tiquete con stopover a la ida; los resultados son el 1.er tramo
+            del q["departure_id"], q["arrival_id"], q["outbound_date"], q["return_date"]
+            q["type"] = 3
+            tramos = [
+                (c.origen, c.escala_en, c.fecha_ida),
+                (c.escala_en, c.destino, c.fecha_escala),
+                (c.destino, c.origen, c.fecha_regreso),
+            ]
+            q["multi_city_json"] = json.dumps(
+                [{"departure_id": a, "arrival_id": b, "date": f.isoformat()} for a, b, f in tramos]
+            )
+        if c.aerolineas:
+            q["include_airlines"] = ",".join(c.aerolineas)
         if c.max_escalas is not None:
             q["stops"] = c.max_escalas + 1
         if c.conexiones is not None:

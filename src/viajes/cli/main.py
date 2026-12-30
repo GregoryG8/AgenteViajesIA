@@ -11,7 +11,7 @@ from rich.progress import Progress
 from rich.table import Table
 
 from viajes.almacen.sqlite_repo import RepoSQLite
-from viajes.dominio.modelos import Perfil, SolicitudEscalas, SolicitudMatriz, Vuelo
+from viajes.dominio.modelos import ConsultaVuelo, Perfil, SolicitudEscalas, SolicitudMatriz, Vuelo
 from viajes.fuentes.google_flights import GoogleFlights
 from viajes.fuentes.serpapi import SerpApi
 from viajes.fuentes.travelpayouts import Travelpayouts
@@ -24,6 +24,7 @@ from viajes.servicios.busqueda import (
     total_consultas,
 )
 from viajes.servicios.grafo import armar_grafo
+from viajes.servicios.programa import buscar_programa
 from viajes.visas.evaluador import GRAVEDAD, Evaluador, cargar_hubs
 
 app = typer.Typer(
@@ -644,23 +645,147 @@ def _fuente_vuelos(ruta_db: Path, pausa: float):
     return GoogleFlights(carpeta_depuracion=ruta_db.parent / "depuracion"), (pausa * 2 / 3, pausa * 4 / 3)
 
 
-def _con_cuota(s, fuente):
-    """Con SerpApi, baja `max_consultas` a lo que queda esta hora y este mes (pasarse bloquea 24 h)."""
+def _libres(fuente) -> int | None:
+    """Búsquedas de SerpApi que se pueden gastar ya; None si la fuente no tiene cuota o no se leyó.
+    Si no queda ninguna, sale con código 3 (pasarse del límite bloquea 24 h)."""
     if not hasattr(fuente, "disponibles"):
-        return s
+        return None
     try:
         libres = fuente.disponibles()
     except Exception as e:  # si la API de cuenta falla, se sigue con lo pedido
-        typer.echo(f"No pude leer la cuota de SerpApi ({e!r:.80}); sigo con --max-consultas.", err=True)
-        return s
+        typer.echo(f"No pude leer la cuota de SerpApi ({e!r:.80}); sigo con lo pedido.", err=True)
+        return None
     if libres <= 0:
         typer.echo("SerpApi: no quedan búsquedas esta hora o este mes; prueba en una hora.", err=True)
         raise typer.Exit(3)
-    if libres >= s.max_consultas:
+    return libres
+
+
+def _con_cuota(s, fuente):
+    """Con SerpApi, baja `max_consultas` a lo que queda esta hora y este mes."""
+    libres = _libres(fuente)
+    if libres is None or libres >= s.max_consultas:
         return s
     # shortcut: las consultas en caché también cuentan contra el límite; recorta de más, no de menos
     typer.echo(f"SerpApi: quedan {libres} búsquedas ahora; bajo --max-consultas a {libres}.", err=True)
     return s.model_copy(update={"max_consultas": libres})
+
+
+@app.command()
+def programa(
+    origen: Annotated[str, typer.Argument(help="IATA de salida, ej. BOG")],
+    destino: Annotated[str, typer.Argument(help="IATA de llegada, ej. NRT")],
+    hub: Annotated[str, typer.Option(help="Hub del programa de stopover, ej. IST")],
+    aerolinea: Annotated[str, typer.Option(help="Código IATA de la aerolínea, ej. TK")],
+    ida: Annotated[datetime, typer.Option(formats=["%Y-%m-%d"], help="Salida desde tu ciudad")],
+    regreso: Annotated[datetime, typer.Option(formats=["%Y-%m-%d"], help="Salida desde el destino")],
+    dias: Annotated[str, typer.Option(help="Días entre tu salida y la salida del hub: 2,3 o 2-4")] = "2-4",
+    adultos: int = 1,
+    sin_cache: Annotated[bool, typer.Option("--sin-cache", help="Ignora la caché al leer")] = False,
+    como_json: Annotated[bool, typer.Option("--json", help="Salida JSON estable")] = False,
+) -> None:
+    """Stopover con el programa de una aerolínea: un solo tiquete multi-ciudad por su hub, comparado
+    con el mismo tiquete sin parar. Solo por SerpApi."""
+    if not (key := _secreto("SERPAPI_KEY")):
+        typer.echo("Falta SERPAPI_KEY: el multi-ciudad solo se pide por SerpApi.", err=True)
+        raise typer.Exit(2)
+    evaluador = Evaluador(_cargar_perfil())
+    _en_venta(regreso.date(), regreso.date())  # fechas fijas: si el regreso aún no se vende, error
+    hub, ks = hub.upper(), _duraciones(dias)
+    fuente = SerpApi(key)
+    if (libres := _libres(fuente)) is not None and libres < 1 + len(ks):
+        ks = ks[: libres - 1]  # shortcut: las de caché no gastan, pero se cuentan igual
+        typer.echo(f"SerpApi: quedan {libres} búsquedas ahora; pruebo solo {ks or 'el directo'}.", err=True)
+    try:
+        base = ConsultaVuelo(
+            origen=origen.upper(),
+            destino=destino.upper(),
+            fecha_ida=ida.date(),
+            fecha_regreso=regreso.date(),
+            adultos=adultos,
+            aerolineas=[aerolinea.upper()],
+        )
+        b = buscar_programa(base, hub, ks, fuente, RepoSQLite(_ruta_db()), usar_cache=not sin_cache)
+    except ValueError as e:
+        raise typer.BadParameter(str(e)) from None
+
+    def fila(k, v):
+        sin_parar = b.directo.precio if b.directo else None
+        return {
+            "dias": k,
+            "precio": int(v.precio),
+            "diferencia": int(v.precio - sin_parar) if sin_parar is not None else None,
+            "llega_al_hub": v.ida[-1].llegada.isoformat(),
+            "sale_del_hub": (base.fecha_ida + timedelta(days=k)).isoformat(),
+            "aerolineas": v.aerolineas,
+            "via": [t.destino for t in v.ida[:-1]],
+            "lista": evaluador.categoria(
+                base.origen, base.destino, [t.destino for t in v.ida[:-1]], stopover=hub
+            ),
+            "url": v.url_reserva,
+        }
+
+    opciones = [fila(k, v) for k, v in b.opciones]
+    progs = programas_en([hub])
+    if como_json:
+        d = b.directo
+        directo = d and {
+            "precio": int(d.precio),
+            "aerolineas": d.aerolineas,
+            "via": [t.destino for t in d.ida[:-1]],
+        }
+        datos = {
+            "moneda": base.moneda,
+            "directo": directo,
+            "opciones": opciones,
+            "programas": progs,
+            "consultas_red": b.consultas_red,
+            "desde_cache": b.desde_cache,
+            "detenido_por": b.detenido_por,
+            "motivo": b.motivo,
+        }
+        typer.echo(json.dumps(datos, ensure_ascii=False, default=str))
+    else:
+        consola = Console()
+        if b.directo:
+            consola.print(
+                f"Sin parar, mismo tiquete: [bold]{_cop(b.directo)}[/] ({', '.join(b.directo.aerolineas)})"
+            )
+        tabla = Table(
+            title=f"{base.origen} → {hub} (stopover) → {base.destino}, un solo tiquete {aerolinea.upper()}"
+        )
+        for col in ("Días", f"Llegas a {hub}", f"Sales de {hub}", "Total", "vs. sin parar", "Vía", "Lista"):
+            tabla.add_column(col)
+        for o in opciones:
+            dif = (
+                "-"
+                if o["diferencia"] is None
+                else ("+" if o["diferencia"] >= 0 else "") + _monto(o["diferencia"], "")
+            )
+            tabla.add_row(
+                str(o["dias"]),
+                o["llega_al_hub"].replace("T", " ")[:16],
+                o["sale_del_hub"],
+                _monto(o["precio"], base.moneda),
+                dif.strip(),
+                ", ".join(o["via"]) or "directo",
+                CORTOS_LISTAS.get(o["lista"], o["lista"]),
+            )
+        consola.print(tabla)
+        if not opciones:
+            consola.print(
+                f"No salieron tiquetes de {aerolinea.upper()} con stopover en {hub} en esas fechas."
+            )
+        for p in progs:
+            consola.print(f"★ {p['aerolinea']}: {p['beneficio']}. {p['condiciones']} ({p['fuente']})")
+        consola.print(
+            "[dim]Google solo detalla el primer tramo: la hora de salida del hub se ve al reservar "
+            "(el programa pide un mínimo de horas). El hotel se pide a la aerolínea, no va incluido solo.[/]"
+        )
+        if b.detenido_por:
+            consola.print(f"[bold red]Búsqueda detenida:[/] {b.motivo}. No se reintentará durante 24 h.")
+    if b.detenido_por == "bloqueo":
+        raise typer.Exit(EXIT_BLOQUEO)
 
 
 def _tiquete(t: dict) -> str:

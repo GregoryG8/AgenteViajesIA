@@ -133,3 +133,21 @@ def test_migracion_es_idempotente(tmp_path):
     db = tmp_path / "v.db"
     RepoSQLite(db).guardar_cache("k", "falsa", "{}", [vuelo(1)], T0, T0 + timedelta(hours=1))
     assert RepoSQLite(db).obtener_cache("k", T0) is not None
+
+
+def test_multi_ciudad_no_cambia_la_clave_de_cache_de_las_consultas_normales():
+    c = ConsultaVuelo(
+        origen="BOG", destino="NRT", fecha_ida=date(2027, 3, 3), fecha_regreso=date(2027, 3, 18)
+    )
+    texto = c.model_dump_json()
+    assert "escala_en" not in texto and "fecha_escala" not in texto and "aerolineas" not in texto
+
+
+def test_stopover_de_un_tiquete_pide_salir_del_hub_entre_la_ida_y_el_regreso():
+    datos = dict(origen="BOG", destino="NRT", fecha_ida=date(2027, 3, 3), fecha_regreso=date(2027, 3, 18))
+    ok = ConsultaVuelo(**datos, escala_en="IST", fecha_escala=date(2027, 3, 6))
+    assert '"escala_en":"IST"' in ok.model_dump_json()
+    with pytest.raises(ValueError):
+        ConsultaVuelo(**datos, escala_en="IST", fecha_escala=date(2027, 3, 18))
+    with pytest.raises(ValueError):
+        ConsultaVuelo(**datos, escala_en="IST")

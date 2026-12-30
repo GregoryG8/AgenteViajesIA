@@ -1,0 +1,189 @@
+{
+  "search_metadata": {
+    "id": "6b3481da412f4367c2531b5b",
+    "status": "Success",
+    "json_endpoint": "https://serpapi.com/searches/F8-0-dftiQLKZ7HSMyzcdznPsp6bIVsuJhPuBnESAEY/6b3481da412f4367c2531b5b.json",
+    "markdown_endpoint": "https://serpapi.com/searches/F8-0-dftiQLKZ7HSMyzcdznPsp6bIVsuJhPuBnESAEY/6b3481da412f4367c2531b5b.md",
+    "created_at": "2026-12-30 04:00:26 UTC",
+    "processed_at": "2026-12-30 04:00:26 UTC",
+    "google_flights_url": "https://www.google.com/travel/flights?hl=es&gl=co&curr=COP&tfs=CBwQAhoiEgoyMDI3LTEwLTE3MgJUS2oHCAESA0JPR3IHCAESA0lTVBoiEgoyMDI3LTEwLTIwMgJUS2oHCAESA0lTVHIHCAESA05SVBoiEgoyMDI3LTExLTE2MgJUS2oHCAESA05SVHIHCAESA0JPR0ABSAFwAZgBAw&tfu=EgIIAQ",
+    "raw_html_file": "https://serpapi.com/searches/F8-0-dftiQLKZ7HSMyzcdznPsp6bIVsuJhPuBnESAEY/6b3481da412f4367c2531b5b.html",
+    "prettify_html_file": "https://serpapi.com/searches/F8-0-dftiQLKZ7HSMyzcdznPsp6bIVsuJhPuBnESAEY/6b3481da412f4367c2531b5b.prettify",
+    "total_time_taken": 3.29
+  },
+  "search_parameters": {
+    "engine": "google_flights",
+    "hl": "es",
+    "gl": "co",
+    "type": "3",
+    "travel_class": 1,
+    "adults": 1,
+    "include_airlines": "TK",
+    "currency": "COP",
+    "multi_city_json": "[{\"departure_id\": \"BOG\", \"arrival_id\": \"IST\", \"date\": \"2027-10-17\"}, {\"departure_id\": \"IST\", \"arrival_id\": \"NRT\", \"date\": \"2027-10-20\"}, {\"departure_id\": \"NRT\", \"arrival_id\": \"BOG\", \"date\": \"2027-11-16\"}]"
+  },
+  "other_flights": [
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Aeropuerto Internacional El Dorado",
+            "id": "BOG",
+            "time": "2027-10-17 16:50"
+          },
+          "arrival_airport": {
+            "name": "Aeropuerto Internacional de Tocumen",
+            "id": "PTY",
+            "time": "2027-10-17 18:35"
+          },
+          "duration": 105,
+          "airplane": "Airbus A350",
+          "airline": "Turkish Airlines",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/TK.png",
+          "travel_class": "Economy",
+          "flight_number": "TK 800",
+          "legroom": "79 cm",
+          "extensions": [
+            "Average legroom (79 cm)",
+            "Wi-Fi for a fee",
+            "In-seat USB outlet",
+            "On-demand video",
+            "Carbon emissions estimate: 86 kg"
+          ],
+          "often_delayed_by_over_30_min": true
+        },
+        {
+          "departure_airport": {
+            "name": "Aeropuerto Internacional de Tocumen",
+            "id": "PTY",
+            "time": "2027-10-17 20:15"
+          },
+          "arrival_airport": {
+            "name": "Istanbul Airport",
+            "id": "IST",
+            "time": "2027-10-18 17:05"
+          },
+          "duration": 770,
+          "airplane": "Airbus A350",
+          "airline": "Turkish Airlines",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/TK.png",
+          "travel_class": "Economy",
+          "flight_number": "TK 800",
+          "legroom": "79 cm",
+          "extensions": [
+            "Average legroom (79 cm)",
+            "Wi-Fi for a fee",
+            "In-seat USB outlet",
+            "On-demand video",
+            "Carbon emissions estimate: 669 kg"
+          ],
+          "overnight": true,
+          "often_delayed_by_over_30_min": true
+        }
+      ],
+      "layovers": [
+        {
+          "duration": 100,
+          "name": "Aeropuerto Internacional de Tocumen",
+          "id": "PTY"
+        }
+      ],
+      "total_duration": 975,
+      "carbon_emissions": {
+        "this_flight": 756000,
+        "typical_for_this_route": 704000,
+        "difference_percent": 7
+      },
+      "price": 8208460,
+      "type": "Multi-city",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/TK.png",
+      "departure_token": "WyJDalJJTUhKdGJVNXNWakZJVWpoQlEyNTRZMEZDUnkwdExTMHRMUzB0TFMxdmEyTmxNVUZCUVVGQlIzTXdaMlIzVEhoNlMyZEJFZ3RVU3pnd01IeFVTemd3TUJvTUNNeUE5UU1RQUJvRFEwOVFPQnh3MmNzTyIsW1siQk9HIiwiMjAyNy0xMC0xNyIsIlBUWSIsbnVsbCwiVEsiLCI4MDAiXSxbIlBUWSIsIjIwMjctMTAtMTciLCJJU1QiLG51bGwsIlRLIiwiODAwIl1dXQ=="
+    }
+  ],
+  "airports": [
+    {
+      "departure": [
+        {
+          "airport": {
+            "id": "BOG",
+            "name": "Aeropuerto Internacional El Dorado"
+          },
+          "city": "Bogotá",
+          "country": "Colombia",
+          "country_code": "CO",
+          "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcQbtcBsGfGa0uo75yD0qTm7U07SGebsTE16mhsldZ-Sf4fNMoLlSMxujfnmzcNxaA3YTMzw8FzgMBU-yA",
+          "thumbnail": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcSqm71KiEEpJ9v4n76TSrywWmNERejtes9mwE5yTpQM1Xp3U5aZJ5HpIaBwbTrH13E97p_h7aB4NA_WFzLykvNRqCKasUfjPwC8QniELRk"
+        }
+      ],
+      "arrival": [
+        {
+          "airport": {
+            "id": "IST",
+            "name": "Istanbul Airport"
+          },
+          "city": "Estambul",
+          "country": "Turquía",
+          "country_code": "TR",
+          "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcTCxBjNwAoLrTOKowDJwZyOgqpPqpGuPY1umCd0ey6x2mma7s1rFxR63gC-wiSQxRp8LzzpwbK_vjhTOg",
+          "thumbnail": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcRiCjiMuHyH5raqgVAMRbLlsvhbz3F-vRqjoeVsLl90nMoNQwTytaomGjUfudBUtd2MtI9VLBNX1nuQ2S3W5ilNuO2DRBxUVEgdJX-XYQQ"
+        }
+      ]
+    },
+    {
+      "departure": [
+        {
+          "airport": {
+            "id": "IST",
+            "name": "Istanbul Airport"
+          },
+          "city": "Estambul",
+          "country": "Turquía",
+          "country_code": "TR",
+          "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcTCxBjNwAoLrTOKowDJwZyOgqpPqpGuPY1umCd0ey6x2mma7s1rFxR63gC-wiSQxRp8LzzpwbK_vjhTOg",
+          "thumbnail": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcRiCjiMuHyH5raqgVAMRbLlsvhbz3F-vRqjoeVsLl90nMoNQwTytaomGjUfudBUtd2MtI9VLBNX1nuQ2S3W5ilNuO2DRBxUVEgdJX-XYQQ"
+        }
+      ],
+      "arrival": [
+        {
+          "airport": {
+            "id": "NRT",
+            "name": "Aeropuerto Internacional de Narita"
+          },
+          "city": "Tokio",
+          "country": "Japón",
+          "country_code": "JP",
+          "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcTqHkzEeI2bSglPzmSGZL7bxXmn0wJgOn2ZtEN8I47uBnzY1CnHzGtD-YseJXqyexcAcw_uJp-D5HTkCg",
+          "thumbnail": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcRLnIToEgwiM_jV3cbw5eQZoUAIg6XqdrJAiClDyyg0w-JBSRN5ZeOT-iFb3SvwkwP1uoBCmT-gKE5VcyCYf-xq4guL4NAFICSaNyOnYOA"
+        }
+      ]
+    },
+    {
+      "departure": [
+        {
+          "airport": {
+            "id": "NRT",
+            "name": "Aeropuerto Internacional de Narita"
+          },
+          "city": "Tokio",
+          "country": "Japón",
+          "country_code": "JP",
+          "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcTqHkzEeI2bSglPzmSGZL7bxXmn0wJgOn2ZtEN8I47uBnzY1CnHzGtD-YseJXqyexcAcw_uJp-D5HTkCg",
+          "thumbnail": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcRLnIToEgwiM_jV3cbw5eQZoUAIg6XqdrJAiClDyyg0w-JBSRN5ZeOT-iFb3SvwkwP1uoBCmT-gKE5VcyCYf-xq4guL4NAFICSaNyOnYOA"
+        }
+      ],
+      "arrival": [
+        {
+          "airport": {
+            "id": "BOG",
+            "name": "Aeropuerto Internacional El Dorado"
+          },
+          "city": "Bogotá",
+          "country": "Colombia",
+          "country_code": "CO",
+          "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcQbtcBsGfGa0uo75yD0qTm7U07SGebsTE16mhsldZ-Sf4fNMoLlSMxujfnmzcNxaA3YTMzw8FzgMBU-yA",
+          "thumbnail": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcSqm71KiEEpJ9v4n76TSrywWmNERejtes9mwE5yTpQM1Xp3U5aZJ5HpIaBwbTrH13E97p_h7aB4NA_WFzLykvNRqCKasUfjPwC8QniELRk"
+        }
+      ]
+    }
+  ]
+}
