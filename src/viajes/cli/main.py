@@ -24,8 +24,9 @@ from viajes.servicios.busqueda import (
     total_consultas,
 )
 from viajes.servicios.grafo import armar_grafo
+from viajes.servicios.historial import historial_precios
 from viajes.servicios.programa import buscar_programa
-from viajes.visas.evaluador import GRAVEDAD, Evaluador, cargar_hubs
+from viajes.visas.evaluador import GRAVEDAD, Evaluador, aeropuertos_de, cargar_hubs
 
 app = typer.Typer(
     help="Agente de viajes personal. Nunca compra ni reserva: solo busca.", no_args_is_help=True
@@ -197,7 +198,7 @@ def matriz(
 
     ruta_db = _ruta_db()
     repo = RepoSQLite(ruta_db)
-    fuente, rango_pausa = _fuente_vuelos(ruta_db, pausa)
+    fuente, rango_pausa = _fuente_vuelos(ruta_db, pausa, *s.origenes, *s.destinos)
     s = _con_cuota(s, fuente)
     consola = Console(stderr=True)
 
@@ -347,7 +348,7 @@ def escalas(
     except ValueError as e:
         raise typer.BadParameter(str(e)) from None
     ruta_db = _ruta_db()
-    fuente, rango_pausa = _fuente_vuelos(ruta_db, pausa)
+    fuente, rango_pausa = _fuente_vuelos(ruta_db, pausa, s.origen, s.destino, *s.hubs)
     s = _con_cuota(s, fuente)
     kwargs = dict(
         usar_cache=not sin_cache,
@@ -496,7 +497,7 @@ def mejor(
     except ValueError as e:
         raise typer.BadParameter(str(e)) from None
     ruta_db = _ruta_db()
-    fuente, rango_pausa = _fuente_vuelos(ruta_db, pausa)
+    fuente, rango_pausa = _fuente_vuelos(ruta_db, pausa, *s.origenes, *s.destinos)
     s = _con_cuota(s, fuente)
     kwargs = dict(
         usar_calendario=not sin_calendario,
@@ -647,10 +648,16 @@ def _secreto(nombre: str) -> str:
     return ""
 
 
-def _fuente_vuelos(ruta_db: Path, pausa: float):
+def _fuente_vuelos(ruta_db: Path, pausa: float, *codigos: str):
     """SerpApi si hay key (API con permiso, sin bloqueos); si no, descarga directa de Google Flights."""
     if key := _secreto("SERPAPI_KEY"):
         return SerpApi(key), (0.5, 1.0)  # el límite lo pone la cuota mensual, no hace falta esperar
+    if ciudades := [c for c in codigos if aeropuertos_de(c) != [c]]:
+        sueltos = ", ".join(",".join(aeropuertos_de(c)) for c in ciudades)
+        raise typer.BadParameter(
+            f"{', '.join(ciudades)} tiene varios aeropuertos: se busca así solo con SerpApi (SERPAPI_KEY). "
+            f"Sin SerpApi, escribe los aeropuertos: {sueltos}"
+        )
     return GoogleFlights(carpeta_depuracion=ruta_db.parent / "depuracion"), (pausa * 2 / 3, pausa * 4 / 3)
 
 
@@ -904,6 +911,56 @@ ESCALA = {
     "tramite": "con trámite en línea",
     "sin_dato": "sin dato, confirma con la aerolínea",
 }
+
+
+@app.command()
+def historial(
+    origen: Annotated[str, typer.Argument(help="IATA de salida, ej. BOG")],
+    destino: Annotated[str, typer.Argument(help="IATA de llegada, ej. NRT")],
+    ida: Annotated[datetime | None, typer.Option(formats=["%Y-%m-%d"], help="Solo esta fecha de ida")] = None,
+    regreso: Annotated[
+        datetime | None, typer.Option(formats=["%Y-%m-%d"], help="Solo esta fecha de regreso")
+    ] = None,
+    top: Annotated[int, typer.Option(help="Últimas consultas que se muestran")] = 20,
+    como_json: Annotated[bool, typer.Option("--json", help="Salida JSON estable")] = False,
+) -> None:
+    """Precios mínimos que dieron las búsquedas ya hechas de una ruta (no gasta consultas)."""
+    h = historial_precios(
+        RepoSQLite(_ruta_db()),
+        origen.upper(),
+        destino.upper(),
+        ida.date() if ida else None,
+        regreso.date() if regreso else None,
+    )
+    if como_json:
+        typer.echo(json.dumps(h, ensure_ascii=False, indent=2))
+        return
+    consola = Console()
+    if not h["serie"]:
+        consola.print(f"Sin historial de {origen.upper()}→{destino.upper()}: aún no se ha buscado.")
+        return
+    for etiqueta, f in (("Mínimo visto", h["min"]), ("Máximo visto", h["max"]), ("Último", h["ultimo"])):
+        fechas = f"{f['fecha_ida']} → {f['fecha_regreso'] or '-'}"
+        consola.print(
+            f"{etiqueta}: {_monto(f['precio'], f['moneda'])} ({fechas}, {', '.join(f['aerolineas'])}; "
+            f"consultado {f['consultado_en'][:16].replace('T', ' ')})"
+        )
+    t = Table(title=f"{origen.upper()}→{destino.upper()}: últimas {min(top, len(h['serie']))} consultas")
+    for col in ("Consultado", "Ida", "Regreso", "Precio", "Aerolíneas"):
+        t.add_column(col)
+    for f in h["serie"][-top:][::-1]:
+        t.add_row(
+            f["consultado_en"][:16].replace("T", " "),
+            f["fecha_ida"],
+            f["fecha_regreso"] or "-",
+            _monto(f["precio"], f["moneda"]),
+            ", ".join(f["aerolineas"]),
+        )
+    consola.print(t)
+    consola.print(
+        "[dim]Mínimo de cada búsqueda hecha, sin evaluar visas: si buscaste con --incluir-con-visa puede "
+        "ser una ruta que exige visa.[/]"
+    )
 
 
 @app.command()

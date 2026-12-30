@@ -16,6 +16,7 @@ from itertools import zip_longest
 
 from viajes.dominio.errores import FuenteBloqueada
 from viajes.dominio.modelos import ConsultaCalendario, ConsultaVuelo, SolicitudMatriz, Vuelo
+from viajes.motor.comparador import unir
 
 Par = tuple[date, date]
 Buscar = Callable[[ConsultaVuelo], list[Vuelo]]
@@ -153,7 +154,7 @@ def ejecutar_matriz(
 
 
 def _resultado(s, vuelos, consultas, detenido_por=None, motivo=None) -> ResultadoMatriz:
-    ordenados = sorted(vuelos, key=lambda v: (v.precio, v.duracion_min, v.escalas))
+    ordenados = unir(vuelos)
     # el top compara combinaciones de fechas: solo la mejor opción de cada (ruta, ida, regreso)
     mejores, vistas = [], set()
     for v in ordenados:

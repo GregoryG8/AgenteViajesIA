@@ -539,7 +539,7 @@ def test_programa_necesita_serpapi(entorno):
 
 def test_mejor_ordena_fechas_con_el_calendario_solo_si_no_filtra_escalas(entorno, monkeypatch):
     # sin la pausa real de SerpApi entre consultas (haría el test lento)
-    monkeypatch.setattr(cli, "_fuente_vuelos", lambda ruta, pausa: (SerpApiFalsa("k"), (0.0, 0.0)))
+    monkeypatch.setattr(cli, "_fuente_vuelos", lambda ruta, pausa, *_: (SerpApiFalsa("k"), (0.0, 0.0)))
     args = [*MEJOR, "--sin-cache"]
     args[args.index("--max-consultas") + 1] = "20"
 
@@ -555,3 +555,33 @@ def test_mejor_ordena_fechas_con_el_calendario_solo_si_no_filtra_escalas(entorno
     assert correr() == (0, date(2027, 3, 1))
     assert correr("--incluir-con-visa") == (1, date(2027, 3, 9))
     assert correr("--incluir-con-visa", "--sin-calendario") == (0, date(2027, 3, 1))
+
+
+def test_ciudad_de_varios_aeropuertos_pide_serpapi(entorno, monkeypatch):
+    args = [*ARGS]
+    args[args.index("NRT")] = "TYO"
+    r = entorno.invoke(cli.app, args)
+    assert r.exit_code == 2 and "SerpApi" in r.output
+    assert FuenteFalsa.consultas == []
+    monkeypatch.setenv("SERPAPI_KEY", "k")
+    monkeypatch.setattr(cli, "SerpApi", SerpApiFalsa)
+    r = entorno.invoke(cli.app, [*args, "--json"])
+    assert r.exit_code == 0, r.output
+    assert {c.destino for c in FuenteFalsa.consultas} == {"TYO"}  # una sola búsqueda por fecha
+
+
+def test_historial_muestra_minimo_maximo_y_ultimo_de_lo_buscado(entorno):
+    assert entorno.invoke(cli.app, ARGS).exit_code == 0
+    r = entorno.invoke(cli.app, ["historial", "CLO", "NRT", "--json"])
+    assert r.exit_code == 0, r.output
+    h = json.loads(r.output)
+    assert len(h["serie"]) == 6  # una fila por consulta de la matriz
+    assert h["min"]["precio"] == min(f["precio"] for f in h["serie"]) == 5_001_000
+    assert h["max"]["precio"] == max(f["precio"] for f in h["serie"])
+    assert h["ultimo"] == h["serie"][-1]
+    r = entorno.invoke(cli.app, ["historial", "CLO", "NRT", "--ida", "2027-03-01", "--json"])
+    assert {f["fecha_ida"] for f in json.loads(r.output)["serie"]} == {"2027-03-01"}
+    r = entorno.invoke(cli.app, ["historial", "CLO", "NRT"])
+    assert r.exit_code == 0 and "5.001.000" in r.output
+    r = entorno.invoke(cli.app, ["historial", "BOG", "MAD", "--json"])
+    assert json.loads(r.output) == {"min": None, "max": None, "ultimo": None, "serie": []}

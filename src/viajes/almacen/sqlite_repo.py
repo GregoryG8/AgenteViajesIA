@@ -65,7 +65,8 @@ class RepoSQLite:
 
     # --- historial ---
     def registrar_minimo(self, c: ConsultaVuelo, fuente: str, vuelos: list[Vuelo], ahora: datetime) -> None:
-        if not vuelos:
+        # un tiquete multi-ciudad o de una sola aerolínea no es el precio de la ruta en esas fechas
+        if not vuelos or c.escala_en or c.aerolineas:
             return
         v = min(vuelos, key=lambda x: x.precio)
         with self.db:

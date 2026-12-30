@@ -121,3 +121,9 @@ def test_ignora_itinerarios_sin_precio():
     vuelos = parsear(html)
     assert len(vuelos) == 5
     assert min(v.price for v in vuelos) == 8_303_160
+
+
+def test_una_ciudad_de_varios_aeropuertos_no_se_traduce_a_google_directo():
+    # la URL lleva un solo aeropuerto por tramo: callar daría precios de solo uno de ellos
+    with pytest.raises(ValueError, match="SerpApi"):
+        construir_query(ConsultaVuelo(origen="BOG", destino="TYO", fecha_ida=date(2027, 3, 3)))

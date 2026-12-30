@@ -128,3 +128,25 @@ def test_calendario_sin_resultados_es_vacio_y_otros_errores_detienen():
     assert fuente(sin).calendario(c) == {}
     with pytest.raises(FuenteBloqueada):
         fuente(json.dumps({"error": "Your account has run out of searches."})).calendario(c)
+
+
+def test_una_ciudad_va_con_todos_sus_aeropuertos_en_una_sola_busqueda():
+    pedidas = []
+    s = fuente(json.dumps({"other_flights": []}), pedidas)
+    s.buscar(CONSULTA.model_copy(update={"destino": "TYO"}))
+    s.buscar(
+        CONSULTA.model_copy(update={"destino": "TYO", "escala_en": "IST", "fecha_escala": date(2027, 3, 6)})
+    )
+    s.calendario(
+        ConsultaCalendario(
+            origen="LON", destino="TYO", desde=date(2027, 3, 1), hasta=date(2027, 3, 9), dias=15
+        )
+    )
+    q = [urllib.parse.parse_qs(urllib.parse.urlsplit(u).query) for u in pedidas]
+    assert (q[0]["departure_id"], q[0]["arrival_id"]) == (["BOG"], ["NRT,HND"])
+    assert [(t["departure_id"], t["arrival_id"]) for t in json.loads(q[1]["multi_city_json"][0])] == [
+        ("BOG", "IST"),
+        ("IST", "NRT,HND"),
+        ("NRT,HND", "BOG"),
+    ]
+    assert (q[2]["departure_id"], q[2]["arrival_id"]) == (["LHR,LGW,STN,LTN,LCY,SEN"], ["NRT,HND"])

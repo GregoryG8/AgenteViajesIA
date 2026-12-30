@@ -14,7 +14,7 @@ from decimal import Decimal
 
 from viajes.dominio.errores import FuenteBloqueada
 from viajes.dominio.modelos import ConsultaCalendario, ConsultaVuelo, Tramo, Vuelo
-from viajes.visas.evaluador import cargar_hubs
+from viajes.visas.evaluador import aeropuertos_de, cargar_hubs
 
 NOMBRE = "serpapi"
 URL = "https://serpapi.com/search.json"
@@ -30,6 +30,11 @@ def descargar_urllib(url: str) -> str:
             return r.read().decode("utf-8")
     except urllib.error.HTTPError as e:  # SerpApi explica el error en el cuerpo JSON
         return e.read().decode("utf-8")
+
+
+def _ids(codigo: str) -> str:
+    """Una ciudad va con todos sus aeropuertos en la misma búsqueda (TYO → "NRT,HND")."""
+    return ",".join(aeropuertos_de(codigo))
 
 
 def _dt(texto: str) -> datetime:
@@ -68,8 +73,8 @@ class SerpApi:
         """Precio por fecha de salida (1 búsqueda para todo el rango). Por cualquier ruta: solo ordena."""
         q = {
             "engine": "google_flights_calendar",
-            "departure_id": c.origen,
-            "arrival_id": c.destino,
+            "departure_id": _ids(c.origen),
+            "arrival_id": _ids(c.destino),
             "type": 1,
             "date_range_start": c.desde.isoformat(),
             "date_range_end": c.hasta.isoformat(),
@@ -90,8 +95,8 @@ class SerpApi:
     def buscar(self, c: ConsultaVuelo) -> list[Vuelo]:
         q = {
             "engine": "google_flights",
-            "departure_id": c.origen,
-            "arrival_id": c.destino,
+            "departure_id": _ids(c.origen),
+            "arrival_id": _ids(c.destino),
             "outbound_date": c.fecha_ida.isoformat(),
             "type": 1 if c.fecha_regreso else 2,
             "adults": c.adultos,
@@ -111,7 +116,10 @@ class SerpApi:
                 (c.destino, c.origen, c.fecha_regreso),
             ]
             q["multi_city_json"] = json.dumps(
-                [{"departure_id": a, "arrival_id": b, "date": f.isoformat()} for a, b, f in tramos]
+                [
+                    {"departure_id": _ids(a), "arrival_id": _ids(b), "date": f.isoformat()}
+                    for a, b, f in tramos
+                ]
             )
         if c.aerolineas:
             q["include_airlines"] = ",".join(c.aerolineas)

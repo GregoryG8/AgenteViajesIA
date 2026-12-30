@@ -129,6 +129,15 @@ def test_historial_guarda_el_minimo_de_cada_consulta(repo):
     assert filas[0]["fecha_ida"] == "2027-03-05"
 
 
+def test_historial_no_mezcla_tiquetes_multi_ciudad_ni_filtrados_por_aerolinea(repo):
+    p = protegida(FuenteFalsa(precios=(700,)), repo, Reloj())
+    regreso = C1.model_copy(update={"fecha_regreso": C1.fecha_ida + timedelta(days=15)})
+    hub = {"escala_en": "IST", "fecha_escala": C1.fecha_ida + timedelta(days=3)}
+    p.buscar(regreso.model_copy(update=hub))
+    p.buscar(regreso.model_copy(update={"aerolineas": ["TK"]}))
+    assert repo.historial("CLO", "NRT") == []  # no son el precio de la ruta en esas fechas
+
+
 def test_migracion_es_idempotente(tmp_path):
     db = tmp_path / "v.db"
     RepoSQLite(db).guardar_cache("k", "falsa", "{}", [vuelo(1)], T0, T0 + timedelta(hours=1))

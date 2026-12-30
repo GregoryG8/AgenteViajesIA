@@ -19,6 +19,7 @@ from selectolax.lexbor import LexborHTMLParser
 
 from viajes.dominio.errores import FuenteBloqueada
 from viajes.dominio.modelos import ConsultaVuelo, Tramo, Vuelo
+from viajes.visas.evaluador import aeropuertos_de
 
 URL = "https://www.google.com/travel/flights"
 NOMBRE = "google_flights"
@@ -43,6 +44,10 @@ def descargar_primp(q: Query) -> Respuesta:
 def construir_query(c: ConsultaVuelo) -> Query:
     if c.escala_en or c.aerolineas:  # no se traducen a la URL: callar daría precios de otra búsqueda
         raise ValueError("multi-ciudad y filtro de aerolínea solo están en SerpApi")
+    if any(aeropuertos_de(x) != [x] for x in (c.origen, c.destino)):
+        raise ValueError(
+            f"{c.origen}→{c.destino}: una ciudad de varios aeropuertos solo se busca con SerpApi"
+        )
     tramos = [
         FlightQuery(
             date=c.fecha_ida.isoformat(),

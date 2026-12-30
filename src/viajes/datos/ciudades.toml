@@ -1,0 +1,31 @@
+# Códigos de ciudad IATA (área metropolitana) → aeropuertos con vuelos comerciales.
+# Con SerpApi, una ciudad se busca con todos sus aeropuertos en UNA búsqueda ("NRT,HND").
+# Solo códigos que no son también un aeropuerto: IST, BKK, MEX, SHA o DXB se buscan como aeropuerto
+# (para incluir SAW o DMK, búscalos aparte). Se dejaron fuera aeropuertos militares o sin vuelos
+# comerciales del grupo IATA (OKO, LBG, OSF, CKL, YKF, YHU).
+fuente = "https://en.wikipedia.org/wiki/List_of_cities_with_more_than_one_commercial_airport"
+verificado_en = 2026-12-29
+
+[ciudades]
+TYO = ["NRT", "HND"]
+OSA = ["KIX", "ITM", "UKB"]
+SPK = ["CTS", "OKD"]
+SEL = ["ICN", "GMP"]
+BJS = ["PEK", "PKX"]
+JKT = ["CGK", "HLP"]
+LON = ["LHR", "LGW", "STN", "LTN", "LCY", "SEN"]
+PAR = ["CDG", "ORY", "BVA"]
+MIL = ["MXP", "LIN", "BGY"]
+ROM = ["FCO", "CIA"]
+STO = ["ARN", "BMA", "NYO", "VST"]
+MOW = ["SVO", "DME", "VKO", "ZIA"]
+NYC = ["JFK", "EWR", "LGA"]
+WAS = ["IAD", "DCA", "BWI"]
+CHI = ["ORD", "MDW", "RFD"]
+YTO = ["YYZ", "YTZ", "YHM"]
+SAO = ["GRU", "CGH", "VCP"]
+RIO = ["GIG", "SDU"]
+BUE = ["EZE", "AEP"]
+BHZ = ["CNF", "PLU"]
+BUH = ["OTP", "BBU"]
+TCI = ["TFN", "TFS"]

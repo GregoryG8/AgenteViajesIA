@@ -29,9 +29,24 @@ def cargar_reglas() -> dict:
 
 
 @cache
+def cargar_ciudades() -> dict[str, list[str]]:
+    """Código de ciudad IATA → sus aeropuertos (datos/ciudades.toml)."""
+    return tomllib.loads((RAIZ / "datos" / "ciudades.toml").read_text(encoding="utf-8"))["ciudades"]
+
+
+def aeropuertos_de(codigo: str) -> list[str]:
+    """Los aeropuertos de un código de ciudad (TYO → NRT, HND); un aeropuerto queda igual."""
+    return cargar_ciudades().get(codigo, [codigo])
+
+
+@cache
 def cargar_paises() -> dict[str, str]:
+    """IATA → país, de aeropuertos y de ciudades (una ciudad está en el país de sus aeropuertos)."""
     with open(RAIZ / "datos" / "aeropuertos.csv", encoding="utf-8", newline="") as f:
-        return {r["iata"]: r["pais"] for r in csv.DictReader(f)}
+        paises = {r["iata"]: r["pais"] for r in csv.DictReader(f)}
+    for ciudad, aeropuertos in cargar_ciudades().items():
+        paises.setdefault(ciudad, paises[aeropuertos[0]])
+    return paises
 
 
 @cache
