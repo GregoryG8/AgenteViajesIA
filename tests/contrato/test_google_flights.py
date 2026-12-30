@@ -127,3 +127,15 @@ def test_una_ciudad_de_varios_aeropuertos_no_se_traduce_a_google_directo():
     # la URL lleva un solo aeropuerto por tramo: callar daría precios de solo uno de ellos
     with pytest.raises(ValueError, match="SerpApi"):
         construir_query(ConsultaVuelo(origen="BOG", destino="TYO", fecha_ida=date(2027, 3, 3)))
+
+
+def test_open_jaw_no_se_traduce_a_google_directo():
+    c = ConsultaVuelo(
+        origen="BOG",
+        destino="NRT",
+        fecha_ida=date(2027, 3, 3),
+        fecha_regreso=date(2027, 3, 18),
+        regreso_desde="KIX",
+    )
+    with pytest.raises(ValueError, match="SerpApi"):
+        construir_query(c)

@@ -18,6 +18,7 @@ from viajes.fuentes.travelpayouts import Travelpayouts
 from viajes.programas import programas_en
 from viajes.servicios.busqueda import (
     buscar_escalas,
+    buscar_estrategias,
     buscar_matriz,
     buscar_mejor,
     estimar_segundos,
@@ -153,6 +154,8 @@ def _a_dict(v: Vuelo) -> dict:
         "fuente": v.fuente,
         "migracion": v.migracion,
         "notas_migracion": v.notas_migracion,
+        "autotransbordo": v.autotransbordo,
+        "advertencias": v.advertencias,
     }
 
 
@@ -299,7 +302,7 @@ def _imprimir_tabla(top: list[Vuelo], b, destinos) -> None:
         consola.print(t)
         for i, v in enumerate(top, 1):
             consola.print(f"{i}. {v.url_reserva}", soft_wrap=True)
-            for n in v.notas_migracion:
+            for n in [*v.notas_migracion, *v.advertencias]:
                 consola.print(f"   [yellow]⚠ {n}[/]", soft_wrap=True)
     consola.print(
         f"[dim]{b.consultas_red} consultas de red, {b.desde_cache} desde caché, "
@@ -423,7 +426,13 @@ def _imprimir_escalas(s: SolicitudEscalas, b, entradas) -> None:
         consola.print(t)
         for i, c in enumerate(r.combinaciones, 1):
             consola.print(f"{i}. T1 {c.tiquete1.url_reserva}\n   T2 {c.tiquete2.url_reserva}", soft_wrap=True)
-            for n in [*entradas[c.hub].notas, *c.tiquete1.notas_migracion, *c.tiquete2.notas_migracion]:
+            for n in [
+                *entradas[c.hub].notas,
+                *c.tiquete1.notas_migracion,
+                *c.tiquete2.notas_migracion,
+                *c.tiquete1.advertencias,
+                *c.tiquete2.advertencias,
+            ]:
                 consola.print(f"   [yellow]⚠ {n}[/]", soft_wrap=True)
     consola.print(
         "[yellow]Tiquetes separados: si el primero se retrasa, la aerolínea del segundo no responde. "
@@ -449,6 +458,170 @@ def _stopover_a_dict(c, entrada) -> dict:
         "tiquete1": _a_dict(c.tiquete1),
         "tiquete2": _a_dict(c.tiquete2),
     }
+
+
+NOMBRES_ESTRATEGIA = {
+    "ida_vuelta": "Ida y vuelta",
+    "dos_sencillos": "Dos sencillos",
+    "open_jaw": "Open-jaw (1 tiquete)",
+    "stopover": "Stopover",
+}
+
+
+@app.command()
+def estrategias(
+    origen: Annotated[str, typer.Argument(help="IATA de salida, ej. BOG")],
+    destino: Annotated[str, typer.Argument(help="IATA o ciudad de llegada, ej. NRT o TYO")],
+    ida: Annotated[datetime, typer.Option(formats=["%Y-%m-%d"], help="Salida desde tu ciudad")],
+    regreso: Annotated[datetime, typer.Option(formats=["%Y-%m-%d"], help="Salida de regreso")],
+    regreso_desde: Annotated[
+        str, typer.Option(help="Open-jaw: ciudades desde donde también probar el regreso, ej. KIX,OSA")
+    ] = "",
+    hubs: Annotated[str, typer.Option(help="Hubs de stopover con tiquetes separados, ej. MAD,IST")] = "",
+    dias: Annotated[str, typer.Option(help="Días de stopover en el hub: 1-4 o 2,3")] = "1-4",
+    top_hubs: Annotated[int, typer.Option(help="Hubs que se prueban con todos los días")] = 2,
+    adultos: int = 1,
+    bodega: Annotated[int, typer.Option(help="Maletas de bodega")] = 0,
+    max_consultas: Annotated[int, typer.Option(help="Tope de búsquedas")] = 20,
+    pausa: Annotated[float, typer.Option(help="Segundos promedio entre peticiones")] = 8.0,
+    incluir_con_visa: Annotated[
+        bool, typer.Option("--incluir-con-visa", help="Muestra también rutas cuyas escalas exigen visa")
+    ] = False,
+    sin_cache: Annotated[bool, typer.Option("--sin-cache", help="Ignora la caché al leer")] = False,
+    como_json: Annotated[bool, typer.Option("--json", help="Salida JSON estable")] = False,
+) -> None:
+    """Para unas fechas fijas: ida y vuelta frente a dos sencillos, open-jaw y stopovers, con el ahorro
+    y las advertencias de cada una."""
+    evaluador = Evaluador(_cargar_perfil())
+    otras = _codigos(regreso_desde) if regreso_desde else []
+    if otras and not _secreto("SERPAPI_KEY"):
+        typer.echo("Falta SERPAPI_KEY: el open-jaw de un solo tiquete solo se pide por SerpApi.", err=True)
+        raise typer.Exit(2)
+    _en_venta(regreso.date(), regreso.date())  # fechas fijas: si el regreso aún no se vende, error
+    try:
+        s = SolicitudEscalas(
+            origen=origen.upper(),
+            destino=destino.upper(),
+            ida=ida.date(),
+            regreso=regreso.date(),
+            hubs=_codigos(hubs) if hubs else [],
+            dias=_duraciones(dias),
+            top_hubs=top_hubs,
+            max_consultas=max_consultas,
+            adultos=adultos,
+            maletas_bodega=bodega,
+        )
+    except ValueError as e:
+        raise typer.BadParameter(str(e)) from None
+    ruta_db = _ruta_db()
+    fuente, rango_pausa = _fuente_vuelos(ruta_db, pausa, s.origen, s.destino, *s.hubs, *otras)
+    s = _con_cuota(s, fuente)
+    kwargs = dict(
+        usar_cache=not sin_cache, pausa=rango_pausa, evaluador=evaluador, incluir_con_visa=incluir_con_visa
+    )
+    if como_json:
+        b = buscar_estrategias(s, otras, fuente, RepoSQLite(ruta_db), **kwargs)
+    else:
+        consola = Console(stderr=True)
+        consola.print(f"Hasta {s.max_consultas} consultas (lo que ya esté en caché no cuenta).")
+        with Progress(console=consola, transient=True) as prog:
+            tarea = prog.add_task("Buscando", total=s.max_consultas)
+            b = buscar_estrategias(
+                s, otras, fuente, RepoSQLite(ruta_db), al_avanzar=lambda: prog.advance(tarea), **kwargs
+            )
+    r = b.resultado
+    iv = next((o for o in r.opciones if o.estrategia == "ida_vuelta"), None)
+    base = iv.precio if iv else None
+    opciones = [_estrategia_a_dict(o, s, evaluador, base) for o in r.opciones]
+    if como_json:
+        typer.echo(
+            json.dumps(
+                {
+                    "base": int(base) if base is not None else None,
+                    "opciones": opciones,
+                    "hubs_con_visa": b.hubs_con_visa,
+                    "consultas_red": b.consultas_red,
+                    "desde_cache": b.desde_cache,
+                    "descartados_por_visa": b.descartados_por_visa,
+                    "detenido_por": r.detenido_por,
+                    "motivo": r.motivo,
+                },
+                ensure_ascii=False,
+            )
+        )
+    else:
+        _imprimir_estrategias(s, opciones, b)
+    if r.detenido_por == "bloqueo":
+        raise typer.Exit(EXIT_BLOQUEO)
+
+
+def _estrategia_a_dict(o, s: SolicitudEscalas, evaluador: Evaluador, base) -> dict:
+    conexiones = [t.destino for v in o.vuelos for t in v.ida[:-1]]
+    # salir por otro país (llegar a NRT, volver desde ICN) es entrar a ese país, como un stopover
+    pais = evaluador.paises.get
+    otro_pais = o.regreso_desde if o.regreso_desde and pais(o.regreso_desde) != pais(s.destino) else None
+    return {
+        "estrategia": o.estrategia,
+        "precio": int(o.precio),
+        "moneda": o.vuelos[0].moneda,
+        "diferencia": int(o.precio - base) if base is not None else None,
+        "hub": o.hub,
+        "regreso_desde": o.regreso_desde,
+        "lista": evaluador.categoria(s.origen, s.destino, conexiones, stopover=o.hub or otro_pais),
+        "advertencias": o.advertencias,
+        "tiquetes": [_a_dict(v) for v in o.vuelos],
+    }
+
+
+def _imprimir_estrategias(s: SolicitudEscalas, opciones: list[dict], b) -> None:
+    consola = Console()
+    if not opciones:
+        consola.print("Sin resultados.")
+    else:
+        t = Table(
+            title=f"{s.origen}→{s.destino} {s.ida:%d-%b} → {s.regreso:%d-%b}: estrategias (precio estimado)"
+        )
+        for col in ("#", "Estrategia", "Precio", "vs ida y vuelta"):
+            t.add_column(col, no_wrap=True)
+        for col in ("Tiquetes", "Visa"):
+            t.add_column(col)
+        for i, o in enumerate(opciones, 1):
+            nombre = NOMBRES_ESTRATEGIA[o["estrategia"]]
+            if o["hub"]:
+                nombre = f"{nombre} en {o['hub']}"
+            if o["regreso_desde"]:
+                nombre = f"{nombre}, regreso desde {o['regreso_desde']}"
+            if o["estrategia"] == "ida_vuelta":
+                vs = "base"
+            else:
+                dif = o["diferencia"]
+                vs = "-" if dif is None else ("+" if dif > 0 else "") + _monto(dif, o["moneda"])
+            tiquetes = [
+                f"{v['origen']}→{v['destino']} {v['ida']}{'/' + v['regreso'] if v['regreso'] else ''} "
+                f"{', '.join(v['aerolineas'])} {_monto(v['precio'], v['moneda'])}"
+                for v in o["tiquetes"]
+            ]
+            t.add_row(
+                str(i),
+                nombre,
+                _monto(o["precio"], o["moneda"]),
+                vs,
+                "\n".join(tiquetes),
+                CORTOS_LISTAS.get(o["lista"], o["lista"]),
+            )
+        consola.print(t)
+        for i, o in enumerate(opciones, 1):
+            for v in o["tiquetes"]:
+                consola.print(f"{i}. {v['url']}", soft_wrap=True)
+            for a in o["advertencias"]:
+                consola.print(f"   [yellow]⚠ {a}[/]", soft_wrap=True)
+    if b.hubs_con_visa:
+        consola.print(f"Hubs omitidos porque entrar exige visa: {', '.join(b.hubs_con_visa)}")
+    consola.print(
+        f"[dim]{b.consultas_red} consultas de red, {b.desde_cache} desde caché, "
+        f"{b.descartados_por_visa} opciones descartadas por escalas que exigen visa. "
+        "En «vs ida y vuelta», + es más caro y - es ahorro.[/]"
+    )
 
 
 @app.command()
@@ -812,10 +985,16 @@ def _tiquete(t: dict) -> str:
 def _visa_de(o: dict) -> tuple[str, list[str]]:
     """Peor estado migratorio de la opción y sus avisos (en stopover: ambos tiquetes y entrar al hub)."""
     if o["tipo"] == "directo":
-        return o["migracion"] or "-", o["notas_migracion"]
+        return o["migracion"] or "-", [*o["notas_migracion"], *o["advertencias"]]
     t1, t2, hub = o["tiquete1"], o["tiquete2"], o["entrada_hub"]
     estados = [e for e in (t1["migracion"], t2["migracion"], hub["estado"]) if e]
-    notas = [*hub["notas"], *t1["notas_migracion"], *t2["notas_migracion"]]
+    notas = [
+        *hub["notas"],
+        *t1["notas_migracion"],
+        *t2["notas_migracion"],
+        *t1["advertencias"],
+        *t2["advertencias"],
+    ]
     return max(estados, key=GRAVEDAD.get, default="-"), list(dict.fromkeys(notas))
 
 

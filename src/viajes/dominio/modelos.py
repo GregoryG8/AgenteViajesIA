@@ -1,10 +1,22 @@
 from datetime import date, datetime
 from decimal import Decimal
+from itertools import pairwise
 from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
 Cabina = Literal["economy", "premium-economy", "business", "first"]
+
+# Fijas: toda opción con tiquetes que se conectan o con autotransbordo sale con ellas (un test lo exige)
+TIQUETES_SEPARADOS = [
+    "Tiquetes separados: si el primero se retrasa o se cancela, la aerolínea del segundo no te reubica "
+    "ni te devuelve el dinero.",
+    "En el hub pasas migración (entras al país), recoges la maleta y la vuelves a facturar.",
+]
+AUTOTRANSBORDO = (
+    "Autotransbordo: en la escala recoges la maleta, pasas migración y vuelves a facturar; revisa en el "
+    "enlace si es un solo tiquete (si son separados y pierdes la conexión, nadie te reubica)."
+)
 
 
 class Tramo(BaseModel):
@@ -45,6 +57,25 @@ class Vuelo(BaseModel):
     migracion: str | None = None  # libre | tramite | sin_dato | requiere_visa (lo pone el evaluador)
     notas_migracion: list[str] = []
 
+    @model_validator(mode="after")
+    def _cambio_de_aeropuerto(self):
+        # la búsqueda no dice si un itinerario es autotransbordo (SerpApi solo lo da en booking_options,
+        # 1 búsqueda más por opción); cambiar de aeropuerto en la escala sí se ve y casi siempre lo es
+        if self.cambios_de_aeropuerto:
+            self.autotransbordo = True
+        return self
+
+    @property
+    def cambios_de_aeropuerto(self) -> list[tuple[str, str]]:
+        return [(a.destino, b.origen) for a, b in pairwise(self.ida) if a.destino != b.origen]
+
+    @property
+    def advertencias(self) -> list[str]:
+        if not self.autotransbordo:
+            return []
+        cambios = ", ".join(f"{a}→{b}" for a, b in self.cambios_de_aeropuerto)
+        return [AUTOTRANSBORDO + (f" Cambias de aeropuerto: {cambios}." if cambios else "")]
+
     @property
     def fecha_ida(self) -> date:
         return self.ida[0].salida.date()
@@ -76,6 +107,8 @@ class ConsultaVuelo(BaseModel):
     escala_en: str | None = Field(None, exclude_if=lambda v: v is None)
     fecha_escala: date | None = Field(None, exclude_if=lambda v: v is None)
     aerolineas: list[str] | None = Field(None, exclude_if=lambda v: v is None)  # IATA permitidas
+    # Open-jaw con un solo tiquete: el regreso sale de aquí y no del destino (llegar a NRT, volver desde KIX)
+    regreso_desde: str | None = Field(None, exclude_if=lambda v: v is None)
 
     @model_validator(mode="after")
     def _escala_dentro_del_viaje(self):
@@ -85,6 +118,8 @@ class ConsultaVuelo(BaseModel):
             and self.fecha_ida < self.fecha_escala < self.fecha_regreso
         ):
             raise ValueError("la salida del hub debe quedar entre la ida y el regreso")
+        if self.regreso_desde and not self.fecha_regreso:
+            raise ValueError("un open-jaw necesita fecha de regreso")
         return self
 
 
@@ -119,7 +154,7 @@ class _Viajeros(BaseModel):
     maletas_bodega: int = Field(0, ge=0, le=2)
     moneda: str = "COP"
 
-    def consulta(self, origen: str, destino: str, ida: date, regreso: date) -> ConsultaVuelo:
+    def consulta(self, origen: str, destino: str, ida: date, regreso: date | None) -> ConsultaVuelo:
         return ConsultaVuelo(
             origen=origen,
             destino=destino,
@@ -171,3 +206,33 @@ class SolicitudEscalas(_Viajeros):
             raise ValueError("los días de stopover deben ser al menos 1")
         self.dias = sorted(set(self.dias))
         return self
+
+
+Estrategia = Literal["ida_vuelta", "dos_sencillos", "open_jaw", "stopover"]
+
+
+class OpcionViaje(BaseModel):
+    """Una forma de hacer el viaje con 1..n tiquetes (`vuelos`); `precio` es la suma."""
+
+    estrategia: Estrategia
+    vuelos: list[Vuelo] = Field(min_length=1)
+    hub: str | None = None  # stopover
+    regreso_desde: str | None = None  # el regreso sale de otra ciudad (open-jaw)
+    advertencias: list[str] = []
+
+    @model_validator(mode="after")
+    def _advertencias_fijas(self):
+        fijas = [w for v in self.vuelos for w in v.advertencias]
+        if self.estrategia == "stopover":
+            fijas = [*TIQUETES_SEPARADOS, *fijas]
+        if self.regreso_desde and self.regreso_desde != (llega := self.vuelos[0].destino):
+            tramo = f"De {llega} a {self.regreso_desde}"
+            fijas.append(f"{tramo} vas por tu cuenta (tren, bus o vuelo): no está en el precio.")
+        if self.estrategia == "dos_sencillos":
+            fijas.append("Son dos tiquetes: un cambio o una cancelación en uno no mueve el otro.")
+        self.advertencias = list(dict.fromkeys([*self.advertencias, *fijas]))
+        return self
+
+    @property
+    def precio(self) -> Decimal:
+        return sum((v.precio for v in self.vuelos), Decimal(0))

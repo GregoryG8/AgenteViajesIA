@@ -150,3 +150,18 @@ def test_una_ciudad_va_con_todos_sus_aeropuertos_en_una_sola_busqueda():
         ("NRT,HND", "BOG"),
     ]
     assert (q[2]["departure_id"], q[2]["arrival_id"]) == (["LHR,LGW,STN,LTN,LCY,SEN"], ["NRT,HND"])
+
+
+def test_open_jaw_pide_dos_tramos_y_el_regreso_sale_de_otra_ciudad():
+    pedidas = []
+    fuente(json.dumps({"other_flights": []}), pedidas).buscar(
+        CONSULTA.model_copy(update={"regreso_desde": "OSA"})
+    )
+    q = urllib.parse.parse_qs(urllib.parse.urlsplit(pedidas[0]).query)
+    assert (
+        q["type"] == ["3"] and not {"departure_id", "arrival_id", "outbound_date", "return_date"} & q.keys()
+    )
+    assert [(t["departure_id"], t["arrival_id"], t["date"]) for t in json.loads(q["multi_city_json"][0])] == [
+        ("BOG", "NRT", "2027-03-03"),
+        ("KIX,ITM,UKB", "BOG", "2027-03-18"),
+    ]

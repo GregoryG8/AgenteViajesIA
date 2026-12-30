@@ -150,6 +150,9 @@ def test_multi_ciudad_no_cambia_la_clave_de_cache_de_las_consultas_normales():
     )
     texto = c.model_dump_json()
     assert "escala_en" not in texto and "fecha_escala" not in texto and "aerolineas" not in texto
+    assert "regreso_desde" not in texto
+    with pytest.raises(ValueError):  # open-jaw sin fecha de regreso
+        ConsultaVuelo(origen="BOG", destino="NRT", fecha_ida=date(2027, 3, 3), regreso_desde="KIX")
 
 
 def test_stopover_de_un_tiquete_pide_salir_del_hub_entre_la_ida_y_el_regreso():

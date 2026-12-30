@@ -585,3 +585,63 @@ def test_historial_muestra_minimo_maximo_y_ultimo_de_lo_buscado(entorno):
     assert r.exit_code == 0 and "5.001.000" in r.output
     r = entorno.invoke(cli.app, ["historial", "BOG", "MAD", "--json"])
     assert json.loads(r.output) == {"min": None, "max": None, "ultimo": None, "serie": []}
+
+
+ESTRATEGIAS = [
+    "estrategias",
+    "BOG",
+    "NRT",
+    "--ida",
+    "2027-10-17",
+    "--regreso",
+    "2027-11-16",
+    "--hubs",
+    "MAD",
+    "--dias",
+    "2",
+    "--pausa",
+    "0",
+]
+
+
+def test_estrategias_compara_todo_contra_la_ida_y_vuelta_con_advertencias(entorno, monkeypatch):
+    r = entorno.invoke(cli.app, [*ESTRATEGIAS, "--regreso-desde", "KIX"])
+    assert r.exit_code == 2 and "SerpApi" in r.output  # el open-jaw de un tiquete es multi-ciudad
+    monkeypatch.setattr(cli, "_fuente_vuelos", lambda ruta, pausa, *_: (SerpApiFalsa("k"), (0.0, 0.0)))
+    monkeypatch.setenv("SERPAPI_KEY", "k")
+    r = entorno.invoke(cli.app, [*ESTRATEGIAS, "--regreso-desde", "KIX", "--json"])
+    assert r.exit_code == 0, r.output
+    d = json.loads(r.output)
+    por = {(o["estrategia"], o["regreso_desde"] or o["hub"]): o for o in d["opciones"]}
+    assert set(por) == {
+        ("ida_vuelta", None),
+        ("dos_sencillos", None),
+        ("dos_sencillos", "KIX"),
+        ("open_jaw", "KIX"),
+        ("stopover", "MAD"),
+    }
+    base = por[("ida_vuelta", None)]["precio"]
+    assert d["base"] == base
+    assert all(o["diferencia"] == o["precio"] - base for o in d["opciones"])
+    assert por[("stopover", "MAD")]["advertencias"] and por[("open_jaw", "KIX")]["advertencias"]
+    assert [t["origen"] for t in por[("stopover", "MAD")]["tiquetes"]] == ["BOG", "MAD"]
+    assert {o["lista"] for o in d["opciones"]} == {"sin_visa"}
+    r = entorno.invoke(cli.app, ESTRATEGIAS)  # sin open-jaw, también la tabla
+    assert r.exit_code == 0, r.output
+    assert "Stopover en MAD" in r.output and "⚠" in r.output
+
+
+def test_la_matriz_advierte_el_autotransbordo(entorno, monkeypatch):
+    FuenteFalsa.vias = ["LGW"]
+    original = FuenteFalsa._vuelo
+
+    def con_cambio(self, c, salida, via, extra):  # llega a LGW y sale de LHR
+        v = original(self, c, salida, via, extra)
+        v.ida[1] = v.ida[1].model_copy(update={"origen": "LHR"})
+        return Vuelo.model_validate(v.model_dump())
+
+    monkeypatch.setattr(FuenteFalsa, "_vuelo", con_cambio)
+    r = entorno.invoke(cli.app, [*ARGS, "--json", "--incluir-con-visa"])
+    o = json.loads(r.output)["opciones"][0]
+    assert o["autotransbordo"] and "LGW→LHR" in o["advertencias"][0]
+    assert "Autotransbordo" in entorno.invoke(cli.app, [*ARGS, "--incluir-con-visa"]).output

@@ -178,7 +178,7 @@ Las mismas funciones se exponen como subcomandos de la CLI: el LLM es una capa o
 
 ## 4–5. Fases (cada una con tareas, criterio de terminado y cómo probarla)
 
-**Estado al 29-dic-2026:** hechas la 1 y la 1b; la 2 casi toda; la 2b hecha con una salvedad (ver abajo); la 3 y la 4 a medias; de la 5 en adelante, pendientes. Siguiente recomendado: Fase 4 (documentos para la visa de Japón) y luego Fase 5 (skill de OpenClaw).
+**Estado al 30-dic-2026:** hechas la 1, 1b, 2, 2b y 3 (en la 2 queda en pausa el navegador con Playwright, que con SerpApi no hace falta); la 4 a medias; de la 5 en adelante, pendientes. Siguiente recomendado: Fase 4 (documentos para la visa de Japón) y luego Fase 5 (skill de OpenClaw). Todo funciona con cualquier origen y destino: nada está atado a Tokio.
 
 ### Fase 1 (hecha): matriz de fechas + Google Flights + caché + tabla en terminal (sin LLM)
 - [x] `uv init`, Python 3.12, `pyproject` con script `viajes`, ruff y pytest.
@@ -204,12 +204,12 @@ Caso real: pasaporte colombiano sin visas de EE. UU. ni de Canadá. La primera p
 - [x] `--dias 15,20,30` (duraciones sueltas o rangos).
 - Pendiente: las escalas del **regreso** no se conocen (Google solo detalla la ida). Ampliar las reglas: PA, GB, AE, QA, KR, CN, BR, PE, SV, DO.
 
-### Fase 2: aeropuertos alternativos + comparador multifuente + SerpApi de respaldo
-- [ ] `datos/aeropuertos.csv` (subconjunto de OurAirports) y grupos de ciudad (TYO = NRT, HND; OSA = KIX, ITM). *El CSV ya existe (Fase 1b); faltan los grupos de ciudad.*
-- [ ] `motor/aeropuertos.py`: expande `origenes × destinos`. El presupuesto de consultas se reparte, y primero va una pasada barata con la ruta principal. *La matriz ya acepta varios orígenes y destinos (`CLO,BOG`); falta la pasada barata.*
+### Fase 2 (hecha): aeropuertos alternativos + comparador multifuente + SerpApi
+- [x] `datos/aeropuertos.csv` (subconjunto de OurAirports) y grupos de ciudad en `datos/ciudades.toml` (TYO = NRT, HND; OSA = KIX, ITM, UKB; LON, PAR, NYC, SEL… 22 ciudades, con fuente). Solo códigos que no son también un aeropuerto (IST, BKK, MEX quedan como aeropuerto).
+- [x] Expansión de aeropuertos (`visas/evaluador.aeropuertos_de`). Cambio: SerpApi acepta varios aeropuertos en una consulta (`NRT,HND`), así que una ciudad **cuesta una sola búsqueda** y no hace falta la pasada barata. Google directo no lo admite: la CLI pide SerpApi o los aeropuertos sueltos. La matriz sigue aceptando varios orígenes y destinos (`CLO,BOG`).
 - [x] `fuentes/serpapi.py` (`engine=google_flights`). Cambio: es la fuente **principal** (Google directo bloquea). La cuota se lee de `account.json` (`SerpApi.disponibles`) y `--max-consultas` se baja a lo que queda.
-- [ ] `motor/comparador.py`: une resultados, deduplica por `clave_dedupe` (queda el más barato y se anotan las fuentes) y ordena por precio; en empate, por duración y escalas.
-- [ ] `viajes historial CLO NRT`.
+- [x] `motor/comparador.py` (`unir`): une resultados, deduplica por `clave` (aerolíneas, tramos y horas, regreso; queda el más barato y se anotan las fuentes) y ordena por precio; en empate, por duración y escalas. Lo usa la matriz.
+- [x] `viajes historial BOG NRT [--ida] [--regreso] [--json]`: mínimo, máximo, último y serie de lo ya buscado (no gasta consultas). No guarda multi-ciudad ni búsquedas de una sola aerolínea.
 
 **Terminado cuando:** `viajes matriz CLO,BOG,MDE TYO,OSA …` respeta `max_consultas` y la tabla muestra el aeropuerto de cada opción. Con Google Flights "bloqueada" (simulado) usa SerpApi y lo indica.
 - [x] **Pedirle a Google que evite escalas imposibles.** *Hecho: `Evaluador.hubs` y `exclude_conns` en SerpApi.* Verificado el 21-dic-2026: `FlightQuery.connecting_airports` es una **lista de permitidos**. Con `[BOG, MAD, DOH, CCS, IST, PTY]`, CLO→NRT devolvió solo rutas vía esos hubs (Qatar vía CCS y DOH, Turkish vía PTY e IST, Iberia vía MAD), ninguna por EE. UU. Tarea: derivar la lista de hubs permitidos de `reglas.toml` (estados libre o trámite) más los aeropuertos del país de origen, y pasarla en cada consulta.
@@ -220,7 +220,7 @@ Caso real: pasaporte colombiano sin visas de EE. UU. ni de Canadá. La primera p
 **Terminado cuando** (además): la misma consulta da resultados equivalentes por `primp` y por navegador, con un fixture HTML compartido.
 **Cómo probarlo:** tests del comparador con vuelos duplicados de dos fuentes, y tests de SerpApi y Travelpayouts con fixtures JSON.
 
-### Fase 2b (hecha, con salvedad): calendario de precios con SerpApi `google_flights_calendar`
+### Fase 2b (hecha): calendario de precios con SerpApi `google_flights_calendar`
 En vez de Playwright sobre Google (bloqueado; no se evade).
 - [x] Fixture real: `tests/fixtures/serpapi/calendario_bog_nrt_20d_2027_10.json` (BOG⇄NRT de 20 días, 35 fechas de salida en 1 búsqueda).
 - [x] `ConsultaCalendario` y puerto `FuenteCalendario`; `SerpApi.calendario` → `{fecha_ida: precio}`. Va detrás de `FuenteProtegida.calendario`: misma caché, pausa, presupuesto y cortacircuito que `buscar`.
@@ -228,14 +228,14 @@ En vez de Playwright sobre Google (bloqueado; no se evade).
 - [x] `--sin-calendario` en `matriz` y `mejor`.
 
 **Salvedad (29-dic-2026):** el calendario **ignora `exclude_conns`**: da el mínimo por cualquier ruta. Para un perfil sin visa de EE. UU., BOG→NRT con calendario dio 7,07 M frente a 6,43 M sin él (10 % peor, no cumple el ±5 %): ordenó las fechas por rutas vía EE. UU. Por eso solo se usa cuando la búsqueda no filtra escalas (`--incluir-con-visa`, o un perfil para el que ningún hub está excluido).
-**Pendiente:** comprobar el ±5 % en una búsqueda sin filtro de escalas.
+**Verificado (30-dic-2026):** sin filtro de escalas (`--incluir-con-visa`), BOG⇄NRT de 20 días: las 6 fechas que confirmó la matriz quedaron entre +0,0 % y +0,2 % del precio del calendario (cumple el ±5 %), con 8 consultas.
 
-### Fase 3: estrategias para abaratar
-- [ ] `motor/estrategias.py`: ida y vuelta vs. dos sencillos, open-jaw (llegar a NRT y salir de KIX) y stopover (hub elegido + N días, como dos o tres tramos). *El stopover está en `motor/escalas.py`; faltan dos sencillos y open-jaw.*
+### Fase 3 (hecha): estrategias para abaratar
+- [x] `motor/estrategias.py`: ida y vuelta vs. dos sencillos, open-jaw de un tiquete (`ConsultaVuelo.regreso_desde`, multi-ciudad en SerpApi) y en dos sencillos, y stopover (reusa `motor/escalas.py`). Resultado: `OpcionViaje` (estrategia, tiquetes, precio, advertencias).
 - [x] **Stopover de hasta 3 días** (preferencia del usuario; hecho con 1–4 días en `viajes escalas` y `viajes mejor`): dos o tres tramos sencillos con estancia de 1–3 días en el hub. Un stopover o tiquetes separados = **entrar al país**, así que se evalúa con `entrada` de `reglas.toml`, no con `transito`. Por ejemplo, Turquía pide e-Visa, México prerregistro, Schengen nada (¿ETIAS en 2027?) y EE. UU. o Canadá están descartados.
 - [x] Autotransbordo: tiquetes separados por un hub (CLO→MEX, MEX→NRT). La conexión mínima es configurable (por defecto 4 h, 6 h si hay que recoger la maleta). **Cada opción lleva advertencias fijas**: si pierdes la conexión la otra aerolínea no responde; debes recoger y volver a facturar la maleta; pueden pedirte visa del país del hub (enlaza con la Fase 4).
-- [ ] Se marcan las opciones `autotransbordo=True` que vienen de Google.
-- [ ] `viajes estrategias CLO NRT 2027-03-05 2027-03-18 [--hub MEX,MAD]`. *En parte lo cubre `viajes mejor` (directos + stopovers entre fechas).*
+- [x] Se marcan las opciones `autotransbordo=True` que vienen de Google. Cambio: la búsqueda no lo dice (SerpApi solo en `booking_options`, 1 búsqueda más por opción); se marca cuando el itinerario **cambia de aeropuerto** en una escala (visto real: ICN→GMP en Aeroméxico + JAL a HND), con advertencia fija en matriz, escalas, mejor y estrategias.
+- [x] `viajes estrategias BOG TYO --ida 2027-10-26 --regreso 2027-11-15 [--regreso-desde OSA] [--hubs MAD,IST] [--json]`. Probado real el 30-dic-2026 (5 búsquedas): ida y vuelta 6,89 M vía HND; open-jaw por Osaka +1,58 M; dos sencillos +1,88 M.
 - [x] Extra: `viajes mejor` agrupa en 4 listas de visa y muestra una rejilla de fechas flexibles; `viajes grafo` arma caminos con 1–2 hubs (gratis, Travelpayouts).
 - [x] Extra: programas de stopover de aerolíneas (`datos/programas_stopover.toml`, aviso ★ en `mejor`) y `viajes programa` (un solo tiquete multi-ciudad por el hub, p. ej. Turkish por IST).
 

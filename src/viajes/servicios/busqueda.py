@@ -9,6 +9,7 @@ from viajes.dominio.modelos import SolicitudEscalas, SolicitudMatriz, Vuelo
 from viajes.dominio.puertos import FuentePrecios, FuenteVuelos
 from viajes.fuentes.base import FuenteProtegida
 from viajes.motor.escalas import Combinacion, ResultadoEscalas, ejecutar_escalas, ordenar_hubs
+from viajes.motor.estrategias import ResultadoEstrategias, ejecutar_estrategias
 from viajes.motor.matriz import ResultadoMatriz, ejecutar_matriz, generar_pares
 from viajes.visas.evaluador import Evaluador, cargar_hubs, cargar_paises
 
@@ -125,6 +126,38 @@ def buscar_escalas(
     buscar, descartados = _filtrada(protegida, evaluador, incluir_con_visa, al_avanzar)
     resultado = ejecutar_escalas(s, buscar)
     return BusquedaEscalas(
+        resultado, protegida.consultas_red, protegida.desde_cache, descartados[0], con_visa
+    )
+
+
+@dataclass
+class BusquedaEstrategias:
+    resultado: ResultadoEstrategias
+    consultas_red: int
+    desde_cache: int
+    descartados_por_visa: int
+    hubs_con_visa: list[str]
+
+
+def buscar_estrategias(
+    s: SolicitudEscalas,
+    regreso_desde: list[str],
+    fuente: FuenteVuelos,
+    repo: RepoSQLite,
+    *,
+    usar_cache: bool = True,
+    pausa: tuple[float, float] = (2.0, 4.0),
+    evaluador: Evaluador | None = None,
+    incluir_con_visa: bool = False,
+    al_avanzar: Callable[[], None] | None = None,
+) -> BusquedaEstrategias:
+    """Ida y vuelta, dos sencillos, open-jaw y stopovers para unas fechas fijas (ver motor/estrategias)."""
+    viables, con_visa = _hubs_viables(s.hubs, evaluador, incluir_con_visa)
+    s = s.model_copy(update={"hubs": viables})
+    protegida = FuenteProtegida(fuente, repo, usar_cache=usar_cache, pausa=pausa)
+    buscar, descartados = _filtrada(protegida, evaluador, incluir_con_visa, al_avanzar)
+    resultado = ejecutar_estrategias(s, regreso_desde, buscar)
+    return BusquedaEstrategias(
         resultado, protegida.consultas_red, protegida.desde_cache, descartados[0], con_visa
     )
 
