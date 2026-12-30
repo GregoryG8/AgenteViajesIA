@@ -29,19 +29,20 @@ class Travelpayouts:
     ):
         self.token, self.moneda, self.descargar = token, moneda, descargar
 
-    def minimo(self, origen: str, destino: str, mes: str) -> Decimal | None:
-        """Precio ida y vuelta más bajo visto para salidas en `mes` (AAAA-MM); None si no hay datos."""
-        q = urllib.parse.urlencode(
-            {
-                "origin": origen,
-                "destination": destino,
-                "departure_at": mes,
-                "one_way": "false",
-                "currency": self.moneda.lower(),
-                "sorting": "price",
-                "limit": 1,
-            }
-        )
+    def minimo(self, origen: str, destino: str, mes: str | None) -> Decimal | None:
+        """Precio ida y vuelta más bajo visto para salidas en `mes` (AAAA-MM), o en cualquier fecha
+        si `mes` es None; None si no hay datos."""
+        params = {
+            "origin": origen,
+            "destination": destino,
+            "one_way": "false",
+            "currency": self.moneda.lower(),
+            "sorting": "price",
+            "limit": 1,
+        }
+        if mes:
+            params["departure_at"] = mes
+        q = urllib.parse.urlencode(params)
         # el token va en cabecera, nunca en la URL (las URL acaban en logs)
         datos = json.loads(self.descargar(f"{URL}?{q}", {"X-Access-Token": self.token}))
         if not datos.get("success"):

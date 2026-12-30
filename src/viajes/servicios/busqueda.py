@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import timedelta
 
 from viajes.almacen.sqlite_repo import RepoSQLite
 from viajes.dominio.modelos import SolicitudEscalas, SolicitudMatriz, Vuelo
@@ -175,7 +176,14 @@ def buscar_mejor(
     matriz = ejecutar_matriz(s.model_copy(update={"max_consultas": max(1, total * 2 // 5)}), buscar)
     usadas, stopovers = matriz.consultas, []
     detenido_por, motivo = matriz.detenido_por, matriz.motivo
-    fechas = matriz.top[:top_fechas]
+    # el tiquete 1 regresa hasta max(dias_hub) días después: que no pase de la última fecha pedida
+    margen = timedelta(days=max(dias_hub, default=0))
+    fechas, vistos = [], set()
+    for v in matriz.todos:  # por precio; un vuelo por par de fechas
+        par = (v.origen, v.destino, v.fecha_ida, v.fecha_regreso)
+        if par not in vistos and v.fecha_regreso + margen <= s.fecha_hasta and len(fechas) < top_fechas:
+            vistos.add(par)
+            fechas.append(v)
     paises, memo, prefiltro = cargar_paises(), {}, []
 
     def minimo(o, d, mes):

@@ -1,7 +1,7 @@
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Annotated
 
@@ -15,6 +15,7 @@ from viajes.dominio.modelos import Perfil, SolicitudEscalas, SolicitudMatriz, Vu
 from viajes.fuentes.google_flights import GoogleFlights
 from viajes.fuentes.serpapi import SerpApi
 from viajes.fuentes.travelpayouts import Travelpayouts
+from viajes.programas import programas_en
 from viajes.servicios.busqueda import (
     buscar_escalas,
     buscar_matriz,
@@ -22,6 +23,7 @@ from viajes.servicios.busqueda import (
     estimar_segundos,
     total_consultas,
 )
+from viajes.servicios.grafo import armar_grafo
 from viajes.visas.evaluador import GRAVEDAD, Evaluador, cargar_hubs
 
 app = typer.Typer(
@@ -498,12 +500,15 @@ def mejor(
     for o in opciones:
         if o["tipo"] == "directo":
             o["lista"] = evaluador.categoria(o["origen"], o["destino"], o["via"])
+            # mismo tiquete por el hub de la aerolínea: puede pedir el stopover de su programa
+            o["programas"] = [p["aerolinea"] for p in programas_en(o["via"], o["aerolineas"])]
         else:
             t1, t2 = o["tiquete1"], o["tiquete2"]
             o["lista"] = evaluador.categoria(t1["origen"], t2["destino"], t1["via"] + t2["via"], o["hub"])
         por_lista[o["lista"]] = por_lista.get(o["lista"], 0) + 1
         if por_lista[o["lista"]] <= top:
             elegidas.append(o)
+    flexibles = _flexibles(opciones)  # con todas las opciones, no solo el top
     opciones = elegidas
     if como_json:
         typer.echo(
@@ -518,14 +523,78 @@ def mejor(
                     "detenido_por": b.detenido_por,
                     "motivo": b.motivo,
                     "prefiltro": b.prefiltro,
+                    "flexibles": flexibles,
                 },
                 ensure_ascii=False,
             )
         )
     else:
         _imprimir_mejor(opciones, b, evaluador.destino(destino.upper()))
+        _imprimir_flexibles(flexibles)
     if b.detenido_por == "bloqueo":
         raise typer.Exit(EXIT_BLOQUEO)
+
+
+def _flexibles(opciones: list[dict]) -> dict[str, list[dict]]:
+    """Por lista de visa, la opción más barata de cada (duración del viaje, semana de salida)."""
+    mejores: dict[tuple, dict] = {}
+    for o in opciones:
+        # en stopover el viaje va de la ida del tiquete 1 al regreso del tiquete 2 (sale de Tokio)
+        ida, regreso = (
+            (o["ida"], o["regreso"])
+            if o["tipo"] == "directo"
+            else (o["tiquete1"]["ida"], o["tiquete2"]["regreso"])
+        )
+        d_ida = date.fromisoformat(ida)
+        duracion = (date.fromisoformat(regreso) - d_ida).days
+        semana = (d_ida - timedelta(days=d_ida.weekday())).isoformat()
+        clave = (o["lista"], duracion, semana)
+        if clave not in mejores or o["precio"] < mejores[clave]["precio"]:
+            mejores[clave] = {
+                "duracion": duracion,
+                "semana": semana,
+                "precio": o["precio"],
+                "ida": ida,
+                "regreso": regreso,
+                "tipo": o["tipo"],
+            }
+    resultado: dict[str, list[dict]] = {}
+    for (lista, *_), f in sorted(mejores.items(), key=lambda kv: kv[0][1:]):
+        resultado.setdefault(lista, []).append(f)
+    return resultado
+
+
+CORTOS_LISTAS = {
+    "sin_visa": "1. Sin visa",
+    "escala": "2. Solo escala",
+    "en_linea": "3. En línea",
+    "con_visa": "4. Visa consular",
+    "sin_dato": "Sin dato",
+}
+
+
+def _imprimir_flexibles(flexibles: dict[str, list[dict]]) -> None:
+    """Una rejilla por lista: filas = días de viaje, columnas = semana de salida, celda = más barato."""
+    consola = Console()
+    for lista in LISTAS_VUELO:
+        filas = flexibles.get(lista)
+        if not filas:
+            continue
+        semanas = sorted({f["semana"] for f in filas})
+        t = Table(title=f"Fechas flexibles · {CORTOS_LISTAS[lista]} (millones COP)", title_justify="left")
+        t.add_column("Días", no_wrap=True)
+        for sem in semanas:
+            t.add_column(f"sem {sem[8:]}/{sem[5:7]}", no_wrap=True, justify="right")
+        celdas = {(f["duracion"], f["semana"]): f["precio"] for f in filas}
+        minimo = min(celdas.values())
+        for dur in sorted({f["duracion"] for f in filas}):
+            fila = []
+            for sem in semanas:
+                p = celdas.get((dur, sem))
+                texto = f"{p / 1e6:.2f}".replace(".", ",") if p else "-"
+                fila.append(f"[bold green]{texto}[/]" if p == minimo else texto)
+            t.add_row(str(dur), *fila)
+        consola.print(t)
 
 
 def _secreto(nombre: str) -> str:
@@ -619,6 +688,12 @@ def _imprimir_mejor(opciones: list[dict], b, destino) -> None:
         consola.print(f"{i}. " + "\n   ".join(urls), soft_wrap=True)
         for nota in _visa_de(o)[1]:
             consola.print(f"   [yellow]⚠ {nota}[/]", soft_wrap=True)
+        for p in programas_en(o.get("via", []), o.get("programas", [])):
+            consola.print(
+                f"   [green]★ {p['aerolinea']}: con este mismo tiquete puedes pedir stopover en "
+                f"{', '.join(p['hubs'])}. {p['beneficio']}. {p['condiciones']} ({p['fuente']})[/]",
+                soft_wrap=True,
+            )
     if any(o["tipo"] == "stopover" for o in opciones):
         consola.print(
             "[yellow]Stopover = 2 tiquetes separados: pasas migración y recoges maletas en el hub, y si "
@@ -688,3 +763,144 @@ def visas(como_json: Annotated[bool, typer.Option("--json", help="Salida JSON")]
         "[dim]Reglas curadas a mano con fuente (visas/reglas.toml); no son oficiales. "
         "Verifica en la fuente antes de comprar. Países sin regla: sin dato.[/]"
     )
+
+
+@app.command()
+def grafo(
+    origen: Annotated[str, typer.Argument(help="IATA de salida, ej. BOG")],
+    destino: Annotated[str, typer.Argument(help="IATA de llegada, ej. NRT")],
+    meses: Annotated[str, typer.Option(help="Meses de salida AAAA-MM, separados por coma: 2027-10,2027-11")],
+    hubs: Annotated[
+        str | None, typer.Option(help="Hubs a considerar; por defecto todos los de datos/hubs.txt")
+    ] = None,
+    max_hubs: Annotated[int, typer.Option(help="Máximo de hubs (tiquetes separados) por camino")] = 2,
+    top: Annotated[int, typer.Option(help="Caminos a mostrar por lista de visa")] = 5,
+    como_json: Annotated[bool, typer.Option("--json", help="Salida JSON")] = False,
+) -> None:
+    """Caminos más baratos origen → hub(s) → destino con precios orientativos gratis (Travelpayouts),
+    agrupados por lista de visa. No gasta la cuota de SerpApi ni de Google."""
+    token = _secreto("TRAVELPAYOUTS_TOKEN")
+    if not token:
+        typer.echo(
+            "Falta TRAVELPAYOUTS_TOKEN (entorno o .env): el grafo usa precios de Travelpayouts.", err=True
+        )
+        raise typer.Exit(2)
+    lista_meses = _codigos(meses) if "," in meses else [meses.strip()]
+    for m in lista_meses:
+        try:
+            datetime.strptime(m, "%Y-%m")
+        except ValueError:
+            raise typer.BadParameter(f"mes inválido: {m!r} (usa AAAA-MM)", param_hint="--meses") from None
+    evaluador = Evaluador(_cargar_perfil())
+    lista_hubs = _codigos(hubs) if hubs else cargar_hubs()
+    precios = Travelpayouts(token)
+    resultado = {}
+    for mes in lista_meses:
+        if como_json:
+            evaluados = armar_grafo(
+                origen.upper(), destino.upper(), mes, lista_hubs, precios, evaluador, max_hubs=max_hubs
+            )
+        else:
+            with Progress(console=Console(stderr=True), transient=True) as prog:
+                tarea = prog.add_task(f"Precios {mes}", total=1 + 2 * len(lista_hubs) + 8 * 12)
+                evaluados = armar_grafo(
+                    origen.upper(),
+                    destino.upper(),
+                    mes,
+                    lista_hubs,
+                    precios,
+                    evaluador,
+                    max_hubs=max_hubs,
+                    al_avanzar=lambda t=tarea: prog.advance(t),
+                )
+        por_lista: dict[str, int] = {}
+        elegidos = []
+        for e in evaluados:  # ya vienen por precio; el top cuenta en cada lista
+            por_lista[e.lista] = por_lista.get(e.lista, 0) + 1
+            if por_lista[e.lista] <= top:
+                elegidos.append(e)
+        resultado[mes] = elegidos
+    if como_json:
+        typer.echo(
+            json.dumps(
+                {
+                    "moneda": "COP",
+                    "meses": {
+                        mes: {"caminos": [_camino_a_dict(e) for e in elegidos]}
+                        for mes, elegidos in resultado.items()
+                    },
+                },
+                ensure_ascii=False,
+            )
+        )
+        return
+    _imprimir_grafo(origen.upper(), destino.upper(), resultado)
+
+
+def _camino_a_dict(e) -> dict:
+    return {
+        "nodos": list(e.camino.nodos),
+        "tramos": [{"origen": a, "destino": b, "precio": int(p)} for a, b, p in e.camino.tramos],
+        "precio": int(e.camino.precio),
+        "lista": e.lista,
+        "aproximado": e.aproximado,
+        "programas": [
+            {k: p[k] for k in ("aerolinea", "hubs", "beneficio", "condiciones", "fuente")}
+            for p in e.programas
+        ],
+    }
+
+
+def _imprimir_grafo(origen: str, destino: str, resultado: dict) -> None:
+    consola = Console()
+    programas: dict[str, dict] = {}
+    sugeridos: list[tuple] = []  # (precio, hub) de caminos de 1 hub que se pueden confirmar
+    for mes, elegidos in resultado.items():
+        consola.print(
+            f"[bold]Salidas en {mes}: caminos más baratos (precio orientativo, ida y vuelta por tiquete)[/]"
+        )
+        if not elegidos:
+            consola.print("Sin precios para este mes.")
+        for lista, titulo in LISTAS_VUELO.items():
+            filas = [e for e in elegidos if e.lista == lista]
+            if not filas:
+                continue
+            t = Table(
+                title=titulo.replace("ninguna escala ni stopover", "ningún stopover"), title_justify="left"
+            )
+            for col in ("#", "Camino", "Total"):
+                t.add_column(col, no_wrap=True)
+            t.add_column("Tiquetes")
+            t.add_column("Programa (con 1 tiquete)")
+            for i, e in enumerate(filas, 1):
+                t.add_row(
+                    str(i),
+                    " → ".join(e.camino.nodos),
+                    _monto(e.camino.precio, "COP") + (" ≈" if e.aproximado else ""),
+                    " + ".join(f"{a}⇄{b} {_monto(p, 'COP')}" for a, b, p in e.camino.tramos),
+                    ", ".join(p["aerolinea"] for p in e.programas) or "-",
+                )
+                programas.update({p["aerolinea"]: p for p in e.programas})
+                if lista not in ("con_visa", "sin_dato") and len(e.camino.hubs) == 1:
+                    sugeridos.append((e.camino.precio, e.camino.hubs[0]))
+            consola.print(t)
+    for p in programas.values():
+        consola.print(
+            f"[green]★ {p['aerolinea']} ({', '.join(p['hubs'])}):[/] {p['beneficio']}. "
+            f"{p['condiciones']} ({p['fuente']})",
+            soft_wrap=True,
+        )
+    consola.print(
+        "[dim]Precios orientativos de Travelpayouts (búsquedas recientes de otros usuarios): "
+        "no son precio final. "
+        "≈ = algún tramo no tenía dato para ese mes y se usó el más barato visto en otra fecha. "
+        "Cada hub es un stopover con tiquetes separados: pasas migración y recoges maletas. "
+        "Los programas de aerolínea aplican solo con un tiquete de esa aerolínea que pase por su hub.[/]"
+    )
+    sugeridos = list(dict.fromkeys(h for _, h in sorted(sugeridos)))
+    if sugeridos:
+        consola.print(
+            "Para confirmar con precios reales: "
+            f"uv run viajes mejor {origen} {destino} --hubs {','.join(sugeridos[:4])} …",
+            soft_wrap=True,
+        )

@@ -13,6 +13,8 @@ from viajes.dominio.modelos import Perfil, Vuelo
 
 RAIZ = Path(__file__).parent.parent
 GRAVEDAD = {"libre": 0, "tramite": 1, "sin_dato": 2, "requiere_visa": 3}
+# listas de opciones de viaje, de la mejor a la peor
+ORDEN_LISTAS = ["sin_visa", "escala", "en_linea", "sin_dato", "con_visa"]
 
 
 @dataclass
@@ -84,7 +86,7 @@ class Evaluador:
         """Lista a la que va una opción: sin_visa, escala (conexión sin salir en un país que pide visa),
         en_linea (stopover con eVisa o autorización), con_visa o sin_dato. Manda la peor."""
         extremos = {self.paises.get(origen), self.paises.get(destino), self.paises.get(stopover)}
-        orden = ["sin_visa", "escala", "en_linea", "sin_dato", "con_visa"]
+        orden = ORDEN_LISTAS
         peor = "sin_visa"
         for iata in conexiones:
             pais = self.paises.get(iata, f"¿{iata}?")

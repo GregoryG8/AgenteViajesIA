@@ -31,6 +31,8 @@ class FuenteFalsa:
     bloquear_en: int | None = None
     via: str | None = None  # aeropuerto de escala; None = directo
     vias: list = []  # si hay: una opción por escala, cada una 100.000 más cara que la anterior
+    aerolineas: list = ["Avianca"]
+    por_dia: int = 1000  # cuánto sube el precio por cada día de la fecha de ida
     consultas: list = []
     precio_ruta: dict = {}  # (origen, destino) -> precio base; por defecto 5.000.000
 
@@ -55,8 +57,8 @@ class FuenteFalsa:
             for a, b in zip(puntos, puntos[1:], strict=False)
         ]
         return Vuelo(
-            aerolineas=["Avianca"],
-            precio=Decimal(self.base(c) + c.fecha_ida.day * 1000 + extra),
+            aerolineas=self.aerolineas,
+            precio=Decimal(self.base(c) + c.fecha_ida.day * self.por_dia + extra),
             moneda="COP",
             ida=tramos,
             escalas=len(tramos) - 1,
@@ -76,6 +78,8 @@ def entorno(tmp_path, monkeypatch):
     FuenteFalsa.bloquear_en = None
     FuenteFalsa.via = None
     FuenteFalsa.vias = []
+    FuenteFalsa.aerolineas = ["Avianca"]
+    FuenteFalsa.por_dia = 1000
     FuenteFalsa.consultas = []
     FuenteFalsa.precio_ruta = {}
     monkeypatch.setattr(cli, "GoogleFlights", FuenteFalsa)
@@ -344,3 +348,92 @@ def test_mejor_con_visa_no_tapa_la_opcion_sin_visa_de_las_mismas_fechas(entorno)
     assert r.exit_code == 0, r.output
     listas = {o["lista"] for o in json.loads(r.output)["opciones"] if o["tipo"] == "directo"}
     assert {"con_visa", "sin_visa"} <= listas
+
+
+class GrafoFalso:
+    """Precios orientativos sintéticos: BOG→MEX solo tiene dato en otra fecha (mes=None)."""
+
+    PRECIOS = {
+        ("BOG", "NRT"): 3_000_000,  # tiquete único: sus conexiones no se conocen
+        ("BOG", "MAD"): 4_000_000,
+        ("MAD", "NRT"): 3_000_000,
+        ("MEX", "NRT"): 4_000_000,
+        ("BOG", "IST"): 5_000_000,
+        ("IST", "NRT"): 3_500_000,
+        ("BOG", "LHR"): 2_000_000,
+        ("LHR", "NRT"): 2_000_000,
+    }
+
+    def __init__(self, token, **_):
+        assert token == "tok"
+
+    def minimo(self, origen, destino, mes):
+        if (origen, destino) == ("BOG", "MEX"):
+            return Decimal(1_000_000) if mes is None else None
+        p = self.PRECIOS.get((origen, destino))
+        return Decimal(p) if p else None
+
+
+def test_grafo_agrupa_caminos_por_lista_de_visa_y_marca_aproximados(entorno, monkeypatch):
+    monkeypatch.setenv("TRAVELPAYOUTS_TOKEN", "tok")
+    monkeypatch.setattr(cli, "Travelpayouts", GrafoFalso)
+    args = ["grafo", "BOG", "NRT", "--meses", "2027-10", "--hubs", "MAD,MEX,IST,LHR"]
+    r = entorno.invoke(cli.app, [*args, "--json"])
+    assert r.exit_code == 0, r.output
+    por_camino = {tuple(c["nodos"]): c for c in json.loads(r.output)["meses"]["2027-10"]["caminos"]}
+    assert por_camino["BOG", "MAD", "NRT"]["lista"] == "sin_visa"
+    assert por_camino["BOG", "NRT"]["lista"] == "sin_dato"  # puede conectar por EE. UU.
+    assert por_camino["BOG", "MEX", "NRT"]["lista"] == "en_linea"  # prerregistro de México
+    assert por_camino["BOG", "MEX", "NRT"]["aproximado"] is True
+    assert por_camino["BOG", "LHR", "NRT"]["lista"] == "con_visa"  # stopover = entrar al Reino Unido
+    assert [p["aerolinea"] for p in por_camino["BOG", "IST", "NRT"]["programas"]] == ["Turkish Airlines"]
+    r = entorno.invoke(cli.app, args)
+    assert r.exit_code == 0, r.output
+    assert "BOG → MEX → NRT" in r.output and "Turkish Airlines" in r.output
+    assert "--hubs MEX,MAD,IST" in r.output  # sugerencia por precio, sin hubs con visa consular
+
+
+def test_grafo_sin_token_explica_que_falta(entorno):
+    r = entorno.invoke(cli.app, ["grafo", "BOG", "NRT", "--meses", "2027-10"])
+    assert r.exit_code == 2
+    assert "TRAVELPAYOUTS_TOKEN" in r.output
+
+
+def test_mejor_resume_fechas_flexibles_por_lista(entorno):
+    r = entorno.invoke(cli.app, MEJOR)
+    assert r.exit_code == 0, r.output
+    datos = json.loads(r.output)
+    flex = datos["flexibles"]["sin_visa"]
+    claves = [(f["duracion"], f["semana"]) for f in flex]
+    assert len(flex) >= 2 and len(claves) == len(set(claves))
+    for f in flex:
+        assert date.fromisoformat(f["semana"]).weekday() == 0  # semanas de lunes a domingo
+        assert f["duracion"] == 15
+        en_su_semana = [
+            o["precio"]
+            for o in datos["opciones"]
+            if o["lista"] == "sin_visa"
+            and o["tipo"] == "directo"
+            and 0 <= (date.fromisoformat(o["ida"]) - date.fromisoformat(f["semana"])).days < 7
+        ]
+        assert all(f["precio"] <= p for p in en_su_semana)
+    r = entorno.invoke(cli.app, MEJOR[:-1])
+    assert "Fechas flexibles" in r.output
+
+
+def test_mejor_avisa_programa_de_stopover_de_la_aerolinea_del_tiquete(entorno):
+    FuenteFalsa.via, FuenteFalsa.aerolineas = "IST", ["Turkish Airlines"]
+    r = entorno.invoke(cli.app, MEJOR)
+    assert r.exit_code == 0, r.output
+    assert json.loads(r.output)["opciones"][0]["programas"] == ["Turkish Airlines"]
+    r = entorno.invoke(cli.app, MEJOR[:-1])
+    assert "★ Turkish Airlines" in r.output
+
+
+def test_stopovers_no_regresan_despues_de_hasta(entorno):
+    FuenteFalsa.por_dia = -1000  # lo más barato queda al final del rango, pegado a --hasta
+    r = entorno.invoke(cli.app, MEJOR)
+    assert r.exit_code == 0, r.output
+    a_hubs = [c for c in FuenteFalsa.consultas if c.destino != "NRT" or c.origen != "BOG"]
+    assert a_hubs, "debió probar stopovers"
+    assert all(c.fecha_regreso <= date(2027, 3, 31) for c in a_hubs)

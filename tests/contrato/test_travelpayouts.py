@@ -30,3 +30,14 @@ def test_sin_datos_devuelve_none_y_error_de_api_falla():
     mala = Travelpayouts("t", descargar=lambda u, c: json.dumps({"success": False, "error": "x"}))
     with pytest.raises(RuntimeError):
         mala.minimo("CLO", "NRT", "2027-03")
+
+
+def test_sin_mes_pide_cualquier_fecha():
+    pedidas = []
+
+    def descargar(url, cabeceras):
+        pedidas.append(url)
+        return FIXTURE.read_text(encoding="utf-8")
+
+    Travelpayouts("tok", descargar=descargar).minimo("BOG", "MEX", None)
+    assert "departure_at" not in pedidas[0]

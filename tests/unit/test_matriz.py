@@ -139,3 +139,21 @@ def test_duraciones_sueltas_solo_generan_esas():
     )
     assert {(r - i).days for i, r in pares} == {15, 20, 30}
     assert max(r for _, r in pares) <= date(2028, 1, 10)
+
+
+def test_rejilla_gruesa_cubre_todas_las_duraciones_aunque_el_paso_sea_multiplo():
+    # 100 pares intercalados 15/20/30 y paso 9: el muestreo por posición solo veía los de 15 días
+    s = solicitud(
+        fecha_desde=date(2027, 10, 1),
+        fecha_hasta=date(2027, 11, 24),
+        duraciones=[15, 20, 30],
+        max_consultas=19,
+    )
+    pedidas = []
+
+    def buscar(c):
+        pedidas.append((c.fecha_regreso - c.fecha_ida).days)
+        return [vuelo(c, 1000)]
+
+    ejecutar_matriz(s, buscar)
+    assert {15, 20, 30} <= set(pedidas)

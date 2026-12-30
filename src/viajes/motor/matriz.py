@@ -60,7 +60,12 @@ def _vecinos(ruta: tuple[str, str], par: Par) -> list[tuple[str, str, date, date
 def ejecutar_matriz(s: SolicitudMatriz, buscar: Buscar) -> ResultadoMatriz:
     pares = generar_pares(s)
     validos = set(pares)
-    candidatos = [(o, d, ida, reg) for o in s.origenes for d in s.destinos for ida, reg in pares]
+    # por duración y luego fecha: el muestreo por paso cubre cada duración en proporción (intercalados,
+    # un paso múltiplo del número de duraciones caía siempre en la misma)
+    candidatos = sorted(
+        ((o, d, ida, reg) for o in s.origenes for d in s.destinos for ida, reg in pares),
+        key=lambda c: (c[0], c[1], (c[3] - c[2]).days, c[2]),
+    )
 
     if len(candidatos) <= s.max_consultas:
         gruesa = candidatos

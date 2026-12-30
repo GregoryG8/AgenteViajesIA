@@ -1,0 +1,52 @@
+# Programas de stopover de aerolíneas: hotel gratis o con descuento en su hub.
+# Aplican con UN solo tiquete de esa aerolínea que pase por el hub (no con tiquetes separados).
+# Curado a mano; cada programa lleva fuente y fecha de verificación (un test lo exige).
+# Las condiciones cambian: confírmalas en la fuente antes de comprar.
+
+[[programa]]
+aerolinea = "Turkish Airlines"
+hubs = ["IST"]
+beneficio = "1 noche gratis en hotel 4* (economy; 2 noches en business) y tour gratis Touristanbul en conexiones de 6 a 24 h"
+condiciones = "Conexión de 20 h a 7 días en IST, ida y vuelta operada por Turkish, tiquete que empieza por 235; no aplica a tarifas N y R. Para BOG→NRT el programa está disponible con hasta 6 días."
+fuente = "https://www.turkishairlines.com/en-int/flights/stopover/"
+verificado_en = 2026-12-29
+
+[[programa]]
+aerolinea = "Etihad Airways"
+hubs = ["AUH"]
+beneficio = "Hasta 2 noches gratis en hotel en Abu Dabi (tasa de turismo de 15 AED por noche aparte)"
+condiciones = "Ida y vuelta con vuelos operados por Etihad, comprada en etihad.com o su call center (no agencias), stopover de 24 h o más; reservar el hotel 3 días antes. Etihad no vuela a Latinoamérica: el tiquete empezaría en Europa u otro punto de su red."
+fuente = "https://www.etihad.com/en/abu-dhabi/stopover"
+verificado_en = 2026-12-29
+
+[[programa]]
+aerolinea = "Emirates"
+hubs = ["DXB"]
+beneficio = "Dubai Connect: hotel, comidas, traslados y visa de EAU gratis"
+condiciones = "Conexión larga (de unas 8 a 26 h según la fuente) solo si es la conexión más corta disponible; no sirve elegir una escala larga a propósito. Desde Bogotá Emirates pasa por Miami (exige visa de EE. UU.). Fuente secundaria."
+fuente = "https://aerospaceglobalnews.com/news/2026-guide-airline-stopover-programmes/"
+verificado_en = 2026-12-29
+
+[[programa]]
+aerolinea = "Ethiopian Airlines"
+hubs = ["ADD"]
+beneficio = "Hotel gratis dentro de la terminal (Skylight), visa de tránsito y traslados"
+condiciones = "Conexión de 8 a 24 h en Adís Abeba con un solo tiquete. Desde Colombia se llega por São Paulo. Fuente secundaria: confirma con Ethiopian."
+fuente = "https://aerospaceglobalnews.com/news/2026-guide-airline-stopover-programmes/"
+verificado_en = 2026-12-29
+
+[[programa]]
+aerolinea = "Air China"
+hubs = ["PEK", "PVG", "CTU"]
+beneficio = "1 noche gratis de hotel en conexiones internacionales"
+condiciones = "Ambos vuelos operados por Air China (tiquete 999), conexión de 6 h o más, pedirlo 24 h antes de llegar. Fuente secundaria: confirma con Air China."
+fuente = "https://www.trip.com/guide/info/air-china-transit-hotel.html"
+verificado_en = 2026-12-29
+
+[[programa]]
+aerolinea = "Qatar Airways"
+hubs = ["DOH"]
+beneficio = "No es gratis: hoteles con descuento desde unos 14 USD por noche (Discover Qatar)"
+condiciones = "Stopover reservado con el tiquete de Qatar. Desde Colombia se llega por São Paulo. Fuente secundaria."
+fuente = "https://aerospaceglobalnews.com/news/2026-guide-airline-stopover-programmes/"
+verificado_en = 2026-12-29
