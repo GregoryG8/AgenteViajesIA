@@ -9,11 +9,11 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 
 from viajes.dominio.errores import FuenteBloqueada
-from viajes.dominio.modelos import ConsultaVuelo, Tramo, Vuelo
+from viajes.dominio.modelos import ConsultaCalendario, ConsultaVuelo, Tramo, Vuelo
 from viajes.visas.evaluador import cargar_hubs
 
 NOMBRE = "serpapi"
@@ -21,6 +21,7 @@ URL = "https://serpapi.com/search.json"
 CUENTA = "https://serpapi.com/account.json"  # no gasta búsquedas
 POR_HORA = 50  # la doc del plan gratis dice 50/h aunque la cuenta reporte 250: pasarse bloquea 24 h
 SIN_RESULTADOS = "hasn't returned any results"
+CLASES = {"economy": 1, "premium-economy": 2, "business": 3, "first": 4}
 
 
 def descargar_urllib(url: str) -> str:
@@ -53,6 +54,39 @@ class SerpApi:
             raise RuntimeError(f"SerpApi: {error}")
         return min(d["total_searches_left"], POR_HORA - d["this_hour_searches"])
 
+    def _pedir(self, q: dict) -> dict | None:
+        """Respuesta JSON; None si Google no tiene resultados. Cualquier otro error detiene la fuente."""
+        q = {**q, "api_key": self._key}  # la URL con la key nunca se guarda ni se muestra
+        datos = json.loads(self._descargar(f"{URL}?{urllib.parse.urlencode(q)}"))
+        if error := datos.get("error"):
+            if SIN_RESULTADOS in error:
+                return None
+            raise FuenteBloqueada(NOMBRE, error)
+        return datos
+
+    def calendario(self, c: ConsultaCalendario) -> dict[date, Decimal]:
+        """Precio por fecha de salida (1 búsqueda para todo el rango). Por cualquier ruta: solo ordena."""
+        q = {
+            "engine": "google_flights_calendar",
+            "departure_id": c.origen,
+            "arrival_id": c.destino,
+            "type": 1,
+            "date_range_start": c.desde.isoformat(),
+            "date_range_end": c.hasta.isoformat(),
+            "round_trip_days": c.dias,
+            "adults": c.adultos,
+            "currency": c.moneda,
+            "hl": "es",
+            "gl": "co",
+            "travel_class": CLASES.get(c.cabina, 1),
+        }
+        datos = self._pedir(q) or {}
+        return {
+            date.fromisoformat(p["outbound_date"]): Decimal(p["price"])
+            for p in datos.get("prices", [])
+            if p.get("price")
+        }
+
     def buscar(self, c: ConsultaVuelo) -> list[Vuelo]:
         q = {
             "engine": "google_flights",
@@ -64,7 +98,7 @@ class SerpApi:
             "currency": c.moneda,
             "hl": "es",
             "gl": "co",
-            "travel_class": {"economy": 1, "premium-economy": 2, "business": 3, "first": 4}.get(c.cabina, 1),
+            "travel_class": CLASES.get(c.cabina, 1),
         }
         if c.fecha_regreso:
             q["return_date"] = c.fecha_regreso.isoformat()
@@ -88,12 +122,8 @@ class SerpApi:
             # una escala no listada en hubs.txt la sigue atrapando el evaluador de migración
             q["exclude_conns"] = ",".join(h for h in cargar_hubs() if h not in c.conexiones)
         # shortcut: SerpApi no filtra maletas de bodega (`bags` es equipaje de mano); se ignora maletas_bodega
-        q["api_key"] = self._key  # la URL con la key nunca se guarda ni se muestra
-        datos = json.loads(self._descargar(f"{URL}?{urllib.parse.urlencode(q)}"))
-        if error := datos.get("error"):
-            if SIN_RESULTADOS in error:
-                return []
-            raise FuenteBloqueada(NOMBRE, error)
+        if (datos := self._pedir(q)) is None:
+            return []
 
         url = datos.get("search_metadata", {}).get(
             "google_flights_url", "https://www.google.com/travel/flights"

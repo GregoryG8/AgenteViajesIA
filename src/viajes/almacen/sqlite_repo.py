@@ -30,11 +30,8 @@ class RepoSQLite:
 
     # --- caché ---
     def obtener_cache(self, clave: str, ahora: datetime) -> list[Vuelo] | None:
-        fila = self.db.execute(
-            "SELECT vuelos_json FROM cache_consultas WHERE clave = ? AND expira_en > ?",
-            (clave, ahora.isoformat()),
-        ).fetchone()
-        return _VUELOS.validate_json(fila[0]) if fila else None
+        texto = self.obtener_cache_texto(clave, ahora)
+        return _VUELOS.validate_json(texto) if texto is not None else None
 
     def guardar_cache(
         self,
@@ -45,17 +42,25 @@ class RepoSQLite:
         ahora: datetime,
         expira: datetime,
     ) -> None:
+        self.guardar_cache_texto(
+            clave, fuente, consulta_json, _VUELOS.dump_json(vuelos).decode(), ahora, expira
+        )
+
+    # la columna se llama vuelos_json, pero guarda cualquier respuesta en JSON (p. ej. un calendario)
+    def obtener_cache_texto(self, clave: str, ahora: datetime) -> str | None:
+        fila = self.db.execute(
+            "SELECT vuelos_json FROM cache_consultas WHERE clave = ? AND expira_en > ?",
+            (clave, ahora.isoformat()),
+        ).fetchone()
+        return fila[0] if fila else None
+
+    def guardar_cache_texto(
+        self, clave: str, fuente: str, consulta_json: str, texto: str, ahora: datetime, expira: datetime
+    ) -> None:
         with self.db:
             self.db.execute(
                 "INSERT OR REPLACE INTO cache_consultas VALUES (?, ?, ?, ?, ?, ?)",
-                (
-                    clave,
-                    fuente,
-                    consulta_json,
-                    _VUELOS.dump_json(vuelos).decode(),
-                    ahora.isoformat(),
-                    expira.isoformat(),
-                ),
+                (clave, fuente, consulta_json, texto, ahora.isoformat(), expira.isoformat()),
             )
 
     # --- historial ---

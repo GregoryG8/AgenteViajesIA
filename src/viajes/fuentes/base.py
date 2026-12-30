@@ -8,12 +8,18 @@ import hashlib
 import random
 import time
 from collections.abc import Callable
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
+from decimal import Decimal
+
+from pydantic import BaseModel, TypeAdapter
 
 from viajes.almacen.sqlite_repo import RepoSQLite
 from viajes.dominio.errores import FuenteBloqueada
-from viajes.dominio.modelos import ConsultaVuelo, Vuelo
+from viajes.dominio.modelos import ConsultaCalendario, ConsultaVuelo, Vuelo
 from viajes.dominio.puertos import FuenteVuelos
+
+_VUELOS = TypeAdapter(list[Vuelo])
+_CALENDARIO = TypeAdapter(dict[date, Decimal])
 
 
 class FuenteProtegida:
@@ -38,13 +44,25 @@ class FuenteProtegida:
         self.desde_cache = 0
 
     def buscar(self, c: ConsultaVuelo) -> list[Vuelo]:
+        def pedir():
+            vuelos = self.fuente.buscar(c)
+            self.repo.registrar_minimo(c, self.nombre, vuelos, self._ahora())
+            return vuelos
+
+        return self._proteger(c, pedir, _VUELOS)
+
+    def calendario(self, c: ConsultaCalendario) -> dict[date, Decimal]:
+        """Mismo trato que `buscar`: caché, pausa, presupuesto y cortacircuito de la misma fuente."""
+        return self._proteger(c, lambda: self.fuente.calendario(c), _CALENDARIO)
+
+    def _proteger[T](self, c: BaseModel, pedir: Callable[[], T], tipo: TypeAdapter[T]) -> T:
         consulta_json = c.model_dump_json()
         clave = hashlib.sha256(f"{self.nombre}|{consulta_json}".encode()).hexdigest()
         ahora = self._ahora()
 
-        if self.usar_cache and (vuelos := self.repo.obtener_cache(clave, ahora)) is not None:
+        if self.usar_cache and (texto := self.repo.obtener_cache_texto(clave, ahora)) is not None:
             self.desde_cache += 1
-            return vuelos
+            return tipo.validate_json(texto)
 
         if motivo := self.repo.bloqueo(self.nombre, ahora):
             raise FuenteBloqueada(self.nombre, f"sigue bloqueada: {motivo}")
@@ -53,12 +71,13 @@ class FuenteProtegida:
             self._dormir(self._aleatorio(*self.pausa))
         self.consultas_red += 1
         try:
-            vuelos = self.fuente.buscar(c)
+            datos = pedir()
         except FuenteBloqueada as e:
             self.repo.bloquear(self.nombre, self._ahora() + self.bloqueo, e.motivo)
             raise
 
         ahora = self._ahora()
-        self.repo.guardar_cache(clave, self.nombre, consulta_json, vuelos, ahora, ahora + self.ttl)
-        self.repo.registrar_minimo(c, self.nombre, vuelos, ahora)
-        return vuelos
+        self.repo.guardar_cache_texto(
+            clave, self.nombre, consulta_json, tipo.dump_json(datos).decode(), ahora, ahora + self.ttl
+        )
+        return datos

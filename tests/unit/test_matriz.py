@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 
 from viajes.dominio.errores import FuenteBloqueada
@@ -157,3 +157,51 @@ def test_rejilla_gruesa_cubre_todas_las_duraciones_aunque_el_paso_sea_multiplo()
 
     ejecutar_matriz(s, buscar)
     assert {15, 20, 30} <= set(pedidas)
+
+
+def test_con_calendario_confirma_primero_lo_mas_barato_de_cada_duracion():
+    # sintético: el calendario marca baratas dos fechas; se confirman antes que el resto
+    baratas = {10: date(2027, 3, 7), 14: date(2027, 3, 9)}
+    pedidos, hechas = [], []
+
+    def calendario(c):
+        pedidos.append(c)
+        idas = [c.desde + timedelta(days=i) for i in range((c.hasta - c.desde).days + 1)]
+        return {ida: Decimal(900 if baratas.get(c.dias) == ida else 2000) for ida in idas}
+
+    def buscar(c):
+        hechas.append((c.fecha_ida, (c.fecha_regreso - c.fecha_ida).days))
+        return [vuelo(c, 1000)]
+
+    r = ejecutar_matriz(solicitud(max_consultas=30), buscar, calendario)
+    fin = date(2027, 3, 31)
+    assert [(c.dias, c.desde, c.hasta) for c in pedidos] == [
+        (d, date(2027, 3, 1), fin - timedelta(days=d)) for d in (10, 11, 12, 13, 14)
+    ]
+    assert hechas[:2] == [(baratas[10], 10), (baratas[14], 14)]
+    assert r.consultas == len(hechas) + 5 <= 30  # el calendario también gasta presupuesto
+
+
+def test_calendario_no_se_usa_si_caben_todas_las_fechas_o_no_sale_a_cuenta():
+    pedidos = []
+
+    def calendario(c):
+        pedidos.append(c)
+        return {}
+
+    def buscar(c):
+        return [vuelo(c, 1000)]
+
+    ejecutar_matriz(solicitud(fecha_hasta=date(2027, 3, 15), duraciones=[10]), buscar, calendario)
+    ejecutar_matriz(solicitud(max_consultas=12), buscar, calendario)  # 5 calendarios > 12 // 3
+    assert not pedidos
+
+
+def test_bloqueo_en_el_calendario_detiene_la_matriz():
+    def calendario(c):
+        raise FuenteBloqueada("serpapi", "Your account has run out of searches.")
+
+    hechas = []
+    r = ejecutar_matriz(solicitud(max_consultas=30), lambda c: hechas.append(c) or [], calendario)
+    assert r.detenido_por == "bloqueo"
+    assert not hechas

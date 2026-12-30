@@ -88,6 +88,22 @@ class ConsultaVuelo(BaseModel):
         return self
 
 
+class ConsultaCalendario(BaseModel):
+    """Precio ida y vuelta de Google por cada fecha de salida entre `desde` y `hasta`, para viajes de
+    `dias` días. Es el más barato por CUALQUIER ruta (sin filtro de escalas): solo sirve para ordenar
+    fechas, que luego se confirman con `ConsultaVuelo`."""
+
+    tipo: Literal["calendario"] = "calendario"  # su JSON nunca coincide con el de una ConsultaVuelo
+    origen: str
+    destino: str
+    desde: date
+    hasta: date
+    dias: int = Field(ge=1)
+    adultos: int = Field(1, ge=1, le=9)
+    cabina: Cabina = "economy"
+    moneda: str = "COP"
+
+
 class Perfil(BaseModel):
     """Lo mínimo para decidir rutas: nacionalidad y visas vigentes (ISO alfa-2). Sin número de pasaporte."""
 

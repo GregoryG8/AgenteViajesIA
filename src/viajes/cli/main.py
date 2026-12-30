@@ -171,6 +171,9 @@ def matriz(
     incluir_con_visa: Annotated[
         bool, typer.Option("--incluir-con-visa", help="Muestra también rutas con escalas que te exigen visa")
     ] = False,
+    sin_calendario: Annotated[
+        bool, typer.Option("--sin-calendario", help="No ordena fechas con el calendario de SerpApi")
+    ] = False,
     como_json: Annotated[bool, typer.Option("--json", help="Salida JSON estable")] = False,
 ) -> None:
     """Prueba combinaciones de fechas ida/regreso y muestra las más baratas."""
@@ -207,6 +210,7 @@ def matriz(
             pausa=rango_pausa,
             evaluador=evaluador,
             incluir_con_visa=incluir_con_visa,
+            usar_calendario=not sin_calendario,
         )
     else:
         n = total_consultas(s)
@@ -224,6 +228,7 @@ def matriz(
                 pausa=rango_pausa,
                 evaluador=evaluador,
                 incluir_con_visa=incluir_con_visa,
+                usar_calendario=not sin_calendario,
                 al_avanzar=lambda: prog.advance(tarea),
             )
 
@@ -469,6 +474,9 @@ def mejor(
     incluir_con_visa: Annotated[
         bool, typer.Option("--incluir-con-visa", help="Prueba también hubs y escalas que exigen visa")
     ] = False,
+    sin_calendario: Annotated[
+        bool, typer.Option("--sin-calendario", help="No ordena fechas con el calendario de SerpApi")
+    ] = False,
     como_json: Annotated[bool, typer.Option("--json", help="Salida JSON estable")] = False,
 ) -> None:
     """Lo más barato entre fechas: matriz directa y, en las fechas baratas, stopovers en un hub."""
@@ -491,6 +499,7 @@ def mejor(
     fuente, rango_pausa = _fuente_vuelos(ruta_db, pausa)
     s = _con_cuota(s, fuente)
     kwargs = dict(
+        usar_calendario=not sin_calendario,
         top_fechas=top_fechas,
         top_hubs=top_hubs,
         usar_cache=not sin_cache,

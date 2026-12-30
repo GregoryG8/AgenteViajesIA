@@ -10,7 +10,7 @@ from viajes.dominio.puertos import FuentePrecios, FuenteVuelos
 from viajes.fuentes.base import FuenteProtegida
 from viajes.motor.escalas import Combinacion, ResultadoEscalas, ejecutar_escalas, ordenar_hubs
 from viajes.motor.matriz import ResultadoMatriz, ejecutar_matriz, generar_pares
-from viajes.visas.evaluador import Evaluador, cargar_paises
+from viajes.visas.evaluador import Evaluador, cargar_hubs, cargar_paises
 
 SEG_POR_PETICION = 3.0  # medido a ojo con fast-flights; solo para el aviso de tiempo
 
@@ -66,6 +66,20 @@ def _filtrada(
     return buscar, descartados
 
 
+def _calendario(
+    protegida: FuenteProtegida, usar: bool, s: SolicitudMatriz, evaluador, incluir_con_visa: bool
+):
+    """El calendario de la fuente (p. ej. SerpApi), protegido como sus búsquedas; None si no tiene o si
+    la búsqueda filtra escalas: el de SerpApi ignora exclude_conns (verificado el 29-dic-2026) y
+    ordenaría las fechas por rutas que el viajero no puede tomar (BOG→NRT: 10 % peor que sin él)."""
+    filtra = (
+        evaluador is not None
+        and not incluir_con_visa
+        and any(set(cargar_hubs()) - set(evaluador.hubs(o, d)) for o in s.origenes for d in s.destinos)
+    )
+    return protegida.calendario if usar and not filtra and hasattr(protegida.fuente, "calendario") else None
+
+
 def buscar_matriz(
     s: SolicitudMatriz,
     fuente: FuenteVuelos,
@@ -76,10 +90,12 @@ def buscar_matriz(
     evaluador: Evaluador | None = None,
     incluir_con_visa: bool = False,
     al_avanzar: Callable[[], None] | None = None,
+    usar_calendario: bool = True,
 ) -> Busqueda:
     protegida = FuenteProtegida(fuente, repo, usar_cache=usar_cache, pausa=pausa)
     buscar, descartados = _filtrada(protegida, evaluador, incluir_con_visa, al_avanzar)
-    resultado = ejecutar_matriz(s, buscar)
+    cal = _calendario(protegida, usar_calendario, s, evaluador, incluir_con_visa)
+    resultado = ejecutar_matriz(s, buscar, cal)
     return Busqueda(resultado, protegida.consultas_red, protegida.desde_cache, descartados[0])
 
 
@@ -161,6 +177,7 @@ def buscar_mejor(
     al_avanzar: Callable[[], None] | None = None,
     precios: FuentePrecios | None = None,
     hubs_google: int = 4,
+    usar_calendario: bool = True,
 ) -> BusquedaMejor:
     """Etapa 1: matriz directa (40 % del presupuesto) para hallar las fechas baratas.
     Etapa 2: stopovers en los `top_fechas` mejores pares de fechas con el resto, repartido.
@@ -173,7 +190,11 @@ def buscar_mejor(
     viables, con_visa = _hubs_viables(hubs, evaluador, incluir_con_visa)
 
     total = s.max_consultas
-    matriz = ejecutar_matriz(s.model_copy(update={"max_consultas": max(1, total * 2 // 5)}), buscar)
+    matriz = ejecutar_matriz(
+        s.model_copy(update={"max_consultas": max(1, total * 2 // 5)}),
+        buscar,
+        _calendario(protegida, usar_calendario, s, evaluador, incluir_con_visa),
+    )
     usadas, stopovers = matriz.consultas, []
     detenido_por, motivo = matriz.detenido_por, matriz.motivo
     # el tiquete 1 regresa hasta max(dias_hub) días después: que no pase de la última fecha pedida

@@ -1,5 +1,5 @@
 import json
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 
 import pytest
@@ -84,6 +84,7 @@ def entorno(tmp_path, monkeypatch):
     FuenteFalsa.aerolineas = ["Avianca"]
     FuenteFalsa.por_dia = 1000
     FuenteFalsa.consultas = []
+    FuenteFalsa.calendarios = []
     FuenteFalsa.precio_ruta = {}
     monkeypatch.setattr(cli, "GoogleFlights", FuenteFalsa)
     monkeypatch.setattr(cli, "_hoy", lambda: date(2026, 12, 29))  # se vende hasta el 2027-11-24
@@ -307,6 +308,11 @@ class SerpApiFalsa(FuenteFalsa):
     def disponibles(self):
         return self.libres
 
+    def calendario(self, c):  # todo a 6 M salvo el 9 de marzo
+        FuenteFalsa.calendarios.append(c)
+        idas = [c.desde + timedelta(days=i) for i in range((c.hasta - c.desde).days + 1)]
+        return {ida: Decimal(5_000_000 if ida == date(2027, 3, 9) else 6_000_000) for ida in idas}
+
     def __init__(self, key, **_):
         super().__init__()
         assert key == "k"
@@ -529,3 +535,23 @@ def test_programa_necesita_serpapi(entorno):
     assert r.exit_code == 2
     assert "SERPAPI_KEY" in r.output
     assert not FuenteFalsa.consultas
+
+
+def test_mejor_ordena_fechas_con_el_calendario_solo_si_no_filtra_escalas(entorno, monkeypatch):
+    # sin la pausa real de SerpApi entre consultas (haría el test lento)
+    monkeypatch.setattr(cli, "_fuente_vuelos", lambda ruta, pausa: (SerpApiFalsa("k"), (0.0, 0.0)))
+    args = [*MEJOR, "--sin-cache"]
+    args[args.index("--max-consultas") + 1] = "20"
+
+    def correr(*extra):
+        FuenteFalsa.consultas, FuenteFalsa.calendarios = [], []
+        r = entorno.invoke(cli.app, [*args, *extra])
+        assert r.exit_code == 0, r.output
+        directos = [c.fecha_ida for c in FuenteFalsa.consultas if (c.origen, c.destino) == ("BOG", "NRT")]
+        return len(FuenteFalsa.calendarios), directos[0]
+
+    # el calendario de SerpApi ignora exclude_conns (verificado el 29-dic-2026): con escalas filtradas
+    # por visa ordenaría las fechas por rutas que no puedes tomar
+    assert correr() == (0, date(2027, 3, 1))
+    assert correr("--incluir-con-visa") == (1, date(2027, 3, 9))
+    assert correr("--incluir-con-visa", "--sin-calendario") == (0, date(2027, 3, 1))

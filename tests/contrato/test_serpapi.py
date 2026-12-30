@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from viajes.dominio.errores import FuenteBloqueada
-from viajes.dominio.modelos import ConsultaVuelo
+from viajes.dominio.modelos import ConsultaCalendario, ConsultaVuelo
 from viajes.fuentes.serpapi import SerpApi
 
 FIXTURE = Path(__file__).parent.parent / "fixtures" / "serpapi" / "bog_nrt_2027_03_03.json"
@@ -101,3 +101,30 @@ def test_mapea_la_respuesta_real_multi_ciudad():
     assert [t.destino for t in v.ida[:-1]] == ["PTY"]
     assert v.aerolineas == ["Turkish Airlines"]
     assert v.fecha_regreso == date(2027, 11, 16)
+
+
+def test_calendario_mapea_la_respuesta_real_y_pide_la_duracion():
+    # respuesta real del calendario de SerpApi (29-dic-2026): BOG⇄NRT de 20 días, salidas 1-oct a 4-nov
+    cal = Path(__file__).parent.parent / "fixtures" / "serpapi" / "calendario_bog_nrt_20d_2027_10.json"
+    c = ConsultaCalendario(
+        origen="BOG", destino="NRT", desde=date(2027, 10, 1), hasta=date(2027, 11, 4), dias=20
+    )
+    pedidas = []
+    precios = fuente(cal.read_text(encoding="utf-8"), pedidas).calendario(c)
+    assert len(precios) == 35
+    assert min(precios, key=precios.get) == date(2027, 10, 3)
+    assert precios[date(2027, 10, 3)] == 5_940_550
+    q = urllib.parse.parse_qs(urllib.parse.urlsplit(pedidas[0]).query)
+    assert q["engine"] == ["google_flights_calendar"] and q["round_trip_days"] == ["20"]
+    assert (q["date_range_start"], q["date_range_end"]) == (["2027-10-01"], ["2027-11-04"])
+    assert q["currency"] == ["COP"]
+
+
+def test_calendario_sin_resultados_es_vacio_y_otros_errores_detienen():
+    c = ConsultaCalendario(
+        origen="BOG", destino="NRT", desde=date(2027, 10, 1), hasta=date(2027, 11, 4), dias=20
+    )
+    sin = json.dumps({"error": "Google Flights hasn't returned any results for this query."})
+    assert fuente(sin).calendario(c) == {}
+    with pytest.raises(FuenteBloqueada):
+        fuente(json.dumps({"error": "Your account has run out of searches."})).calendario(c)

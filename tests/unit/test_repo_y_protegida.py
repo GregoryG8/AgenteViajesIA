@@ -5,7 +5,7 @@ import pytest
 
 from viajes.almacen.sqlite_repo import RepoSQLite
 from viajes.dominio.errores import FuenteBloqueada
-from viajes.dominio.modelos import ConsultaVuelo, Tramo, Vuelo
+from viajes.dominio.modelos import ConsultaCalendario, ConsultaVuelo, Tramo, Vuelo
 from viajes.fuentes.base import FuenteProtegida
 
 T0 = datetime(2026, 12, 21, 12, 0)
@@ -151,3 +151,27 @@ def test_stopover_de_un_tiquete_pide_salir_del_hub_entre_la_ida_y_el_regreso():
         ConsultaVuelo(**datos, escala_en="IST", fecha_escala=date(2027, 3, 18))
     with pytest.raises(ValueError):
         ConsultaVuelo(**datos, escala_en="IST")
+
+
+class CalendarioFalso(FuenteFalsa):
+    def calendario(self, c):
+        self.llamadas += 1
+        if self.error:
+            raise self.error
+        return {date(2027, 3, 3): Decimal(900)}
+
+
+def test_calendario_va_detras_de_la_cache_y_del_mismo_cortacircuito(repo):
+    cal = ConsultaCalendario(
+        origen="CLO", destino="NRT", desde=date(2027, 3, 1), hasta=date(2027, 3, 20), dias=10
+    )
+    f, reloj = CalendarioFalso(), Reloj()
+    assert protegida(f, repo, reloj).calendario(cal) == {date(2027, 3, 3): Decimal(900)}
+    otra = protegida(f, repo, reloj)
+    assert otra.calendario(cal) == {date(2027, 3, 3): Decimal(900)}
+    assert f.llamadas == 1 and otra.desde_cache == 1
+    malo = CalendarioFalso(error=FuenteBloqueada("falsa", "CAPTCHA"))
+    with pytest.raises(FuenteBloqueada):
+        protegida(malo, repo, reloj).calendario(cal.model_copy(update={"dias": 11}))
+    with pytest.raises(FuenteBloqueada, match="sigue bloqueada"):
+        protegida(FuenteFalsa(), repo, reloj).buscar(C1)  # el bloqueo vale para toda la fuente

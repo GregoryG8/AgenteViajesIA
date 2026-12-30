@@ -54,11 +54,12 @@ Verificado en dic-2026. "Sin confirmar" quiere decir que no se pudo comprobar en
 
 | Fuente | Estado | Uso en el plan |
 |---|---|---|
-| `fast-flights` 3.1 (`primp`) | Fuente principal, aceptada. Trae `FetchIntegration` para cambiar solo la descarga y conservar el parser. | Principal (Fase 1) |
+| `fast-flights` 3.1 (`primp`) | Desde el 21-dic-2026 Google responde «Verifying...» tras pocas consultas: cortacircuito activo, **no se evade**. Su parser sigue en uso. | Solo si no hay `SERPAPI_KEY` |
 | Playwright + `FetchIntegration` propio | Chromium real, visible, con perfil persistente: abre `query.url()` y devuelve `page.content()` al parser de fast-flights. Si Google pide consentimiento, lo aceptas tú una vez a mano. | Respaldo de `primp` (Fase 2) |
-| Playwright: calendario de precios de Google Flights | La página llama a RPC internos de calendario o rejilla de fechas (nombres **sin confirmar**; se buscan en DevTools). Una carga trae muchas combinaciones de fechas. | Prefiltro de la matriz: unas 2–4 cargas en vez de ~150 (Fase 2b) |
-| Travelpayouts / Aviasales Data API (`/aviasales/v3/prices_for_dates`, calendarios) | Gratis para afiliados registrados (`X-Access-Token`). Precios en caché de búsquedas de usuarios de las últimas 48 h. **Sin confirmar:** cobertura desde CLO/BOG y si exigen un sitio web. | Prefiltro sin scraping, nunca precio final (Fase 2) |
-| SerpApi `google_flights` | 250/mes, 50/h. | Respaldo (Fase 2) |
+| ❌ Playwright: calendario de precios de Google Flights | Descartado: Google directo bloquea y no se evade. Lo reemplaza el calendario de SerpApi. | — |
+| ✅ Travelpayouts / Aviasales Data API (`/aviasales/v3/prices_for_dates`) | Integrada (token en `.env`). Precios en caché de búsquedas de otros usuarios. Cobertura desde BOG para oct–nov 2027: escasa por mes (4 de 58 hubs), mejor sin mes (32 de 58). Máximo 30 días entre el mes de salida y el de regreso. | Ordena hubs en `mejor` y arma `viajes grafo`; nunca precio final |
+| ✅ SerpApi `google_flights` | Fuente principal desde el 22-dic-2026. 250/mes; la doc del plan gratis dice 50/h (la cuenta reporta 250): se respeta 50/h leyendo `account.json`, que no gasta búsquedas. Admite multi-ciudad (`type=3`) e `include_airlines`. | Principal |
+| ✅ SerpApi `google_flights_calendar` | 1 búsqueda = precio de cada fecha de salida de un rango (35 fechas en la prueba). **Ignora `exclude_conns`** (verificado el 29-dic-2026): es el mínimo por cualquier ruta. | Ordena fechas en la matriz solo si la búsqueda no filtra escalas (Fase 2b) |
 | Aerolíneas directas (Avianca, LATAM, Wingo, JetSMART, Copa, Arajet) con Playwright y `page.on("response")` | Varias tienen protección antibots. Sus términos suelen prohibir el scraping. | Fase 9, una por una y con diagnóstico previo |
 | ❌ Amadeus Self-Service | Cerrado el 17-jul-2026; solo queda Enterprise. | — |
 | ❌ Skyscanner API | Solo para socios con reservas. | — |
@@ -66,7 +67,7 @@ Verificado en dic-2026. "Sin confirmar" quiere decir que no se pudo comprobar en
 | ❌ Duffel / SearchApi.io | Duffel es para vender (cobra por orden). SearchApi.io solo da 100 búsquedas de prueba y luego cuesta $40/mes. | — |
 | ❌ Kayak / Skyscanner web | Antibots fuerte y términos que lo prohíben. | — |
 
-**Orden de uso:** `cache → travelpayouts (prefiltro) → google_calendario → google_flights (primp) → google_navegador → serpapi`. Los prefiltros solo **ordenan candidatos**; el precio que se muestra siempre sale de una `FuenteVuelos`.
+**Orden de uso (29-dic-2026):** `cache → travelpayouts (ordena hubs) → serpapi_calendario (ordena fechas, solo sin filtro de escalas) → serpapi → google_flights (primp, bloqueado)`. Los prefiltros solo **ordenan candidatos**; el precio que se muestra siempre sale de una `FuenteVuelos`.
 
 **Nota legal:** los términos de Google (30-jul-2026) prohíben el acceso automatizado contra robots.txt y el scraping. fast-flights y Playwright sobre Google Flights caen ahí. Es un riesgo aceptado por el usuario: uso personal y de bajo volumen.
 
@@ -177,16 +178,18 @@ Las mismas funciones se exponen como subcomandos de la CLI: el LLM es una capa o
 
 ## 4–5. Fases (cada una con tareas, criterio de terminado y cómo probarla)
 
-### Fase 1 (≈1 semana): matriz de fechas + Google Flights + caché + tabla en terminal (sin LLM)
-- [ ] `uv init`, Python 3.12, `pyproject` con script `viajes`, ruff y pytest.
-- [ ] `dominio/modelos.py` (Tramo, Vuelo, ConsultaVuelo, SolicitudMatriz) y `puertos.py`.
-- [ ] `fuentes/google_flights.py`: ConsultaVuelo → `create_query(trip="round-trip", currency="COP", checked_bags=…)` → mapear `ResultList` → `list[Vuelo]`, con `url_reserva = query.url()`.
-- [ ] `fuentes/base.py`: pausa aleatoria entre peticiones, máximo de consultas, caché y **detección de bloqueo**. Una respuesta 429, una página de consentimiento o un CAPTCHA (o un HTML sin el payload esperado) lanzan `FuenteBloqueada`: se para toda la matriz, se guarda `bloqueada_hasta` y se devuelven los resultados parciales.
-- [ ] `motor/matriz.py`: genera los pares (ida, regreso) con `dias_min..dias_max`. Si superan `max_consultas`: primero una rejilla gruesa (cada k días) y luego refina ±1–2 días alrededor de las 3 más baratas. Calcula el tiempo estimado antes de empezar.
-- [ ] `almacen/sqlite_repo.py`: `cache_consultas` y `historial_precios`, con migración 001.
-- [ ] Bandera global `--json` (salida estable para OpenClaw y Lambda).
-- [ ] `cli/main.py`: `viajes matriz CLO NRT --desde 2027-11-01 --hasta 2028-01-10 --dias 15,20,30 [--adultos 2] [--bodega 1] [--max-consultas 40] [--sin-cache]`. Muestra una barra de progreso Rich y una tabla con el top 5 (fechas, precio COP, aerolíneas, escalas, duración y enlace).
-- [ ] Fixtures: guardar 3–4 HTML reales de Google Flights (resultados normales, sin resultados, página de consentimiento).
+**Estado al 29-dic-2026:** hechas la 1 y la 1b; la 2 casi toda; la 2b hecha con una salvedad (ver abajo); la 3 y la 4 a medias; de la 5 en adelante, pendientes. Siguiente recomendado: Fase 4 (documentos para la visa de Japón) y luego Fase 5 (skill de OpenClaw).
+
+### Fase 1 (hecha): matriz de fechas + Google Flights + caché + tabla en terminal (sin LLM)
+- [x] `uv init`, Python 3.12, `pyproject` con script `viajes`, ruff y pytest.
+- [x] `dominio/modelos.py` (Tramo, Vuelo, ConsultaVuelo, SolicitudMatriz) y `puertos.py`.
+- [x] `fuentes/google_flights.py`: ConsultaVuelo → `create_query(trip="round-trip", currency="COP", checked_bags=…)` → mapear `ResultList` → `list[Vuelo]`, con `url_reserva = query.url()`.
+- [x] `fuentes/base.py`: pausa aleatoria entre peticiones, máximo de consultas, caché y **detección de bloqueo**. Una respuesta 429, una página de consentimiento o un CAPTCHA (o un HTML sin el payload esperado) lanzan `FuenteBloqueada`: se para toda la matriz, se guarda `bloqueada_hasta` y se devuelven los resultados parciales.
+- [x] `motor/matriz.py`: genera los pares (ida, regreso) con `dias_min..dias_max`. Si superan `max_consultas`: primero una rejilla gruesa (cada k días) y luego refina ±1–2 días alrededor de las 3 más baratas. Calcula el tiempo estimado antes de empezar.
+- [x] `almacen/sqlite_repo.py`: `cache_consultas` y `historial_precios`, con migración 001.
+- [x] Bandera global `--json` (salida estable para OpenClaw y Lambda).
+- [x] `cli/main.py`: `viajes matriz CLO NRT --desde 2027-11-01 --hasta 2028-01-10 --dias 15,20,30 [--adultos 2] [--bodega 1] [--max-consultas 40] [--sin-cache]`. Muestra una barra de progreso Rich y una tabla con el top 5 (fechas, precio COP, aerolíneas, escalas, duración y enlace).
+- [x] Fixtures: guardar 3–4 HTML reales de Google Flights (resultados normales, sin resultados, página de consentimiento).
 
 **Terminado cuando:** (1) el comando real imprime el top 5 y avisa el tiempo estimado; (2) repetirlo dentro del TTL hace **0 peticiones de red** (la CLI lo indica); (3) un bloqueo simulado para limpio, con mensaje y resultados parciales; (4) `uv run pytest` pasa **sin internet**.
 **Cómo probarlo:** `uv run pytest`. Una ejecución real pequeña (`--max-consultas 6`) seguida de una segunda ejecución inmediata para ver el caché. Para el bloqueo, un test con un fixture de consentimiento.
@@ -202,35 +205,39 @@ Caso real: pasaporte colombiano sin visas de EE. UU. ni de Canadá. La primera p
 - Pendiente: las escalas del **regreso** no se conocen (Google solo detalla la ida). Ampliar las reglas: PA, GB, AE, QA, KR, CN, BR, PE, SV, DO.
 
 ### Fase 2: aeropuertos alternativos + comparador multifuente + SerpApi de respaldo
-- [ ] `datos/aeropuertos.csv` (subconjunto de OurAirports) y grupos de ciudad (TYO = NRT, HND; OSA = KIX, ITM).
-- [ ] `motor/aeropuertos.py`: expande `origenes × destinos`. El presupuesto de consultas se reparte, y primero va una pasada barata con la ruta principal.
-- [ ] `fuentes/serpapi.py` (`engine=google_flights`): admite varios aeropuertos en una consulta. Cuenta la cuota en `estado_fuentes` y se usa **solo** si Google Flights está bloqueada o no devuelve resultados (configurable).
+- [ ] `datos/aeropuertos.csv` (subconjunto de OurAirports) y grupos de ciudad (TYO = NRT, HND; OSA = KIX, ITM). *El CSV ya existe (Fase 1b); faltan los grupos de ciudad.*
+- [ ] `motor/aeropuertos.py`: expande `origenes × destinos`. El presupuesto de consultas se reparte, y primero va una pasada barata con la ruta principal. *La matriz ya acepta varios orígenes y destinos (`CLO,BOG`); falta la pasada barata.*
+- [x] `fuentes/serpapi.py` (`engine=google_flights`). Cambio: es la fuente **principal** (Google directo bloquea). La cuota se lee de `account.json` (`SerpApi.disponibles`) y `--max-consultas` se baja a lo que queda.
 - [ ] `motor/comparador.py`: une resultados, deduplica por `clave_dedupe` (queda el más barato y se anotan las fuentes) y ordena por precio; en empate, por duración y escalas.
 - [ ] `viajes historial CLO NRT`.
 
 **Terminado cuando:** `viajes matriz CLO,BOG,MDE TYO,OSA …` respeta `max_consultas` y la tabla muestra el aeropuerto de cada opción. Con Google Flights "bloqueada" (simulado) usa SerpApi y lo indica.
-- [ ] **Pedirle a Google que evite escalas imposibles.** Verificado el 21-dic-2026: `FlightQuery.connecting_airports` es una **lista de permitidos**. Con `[BOG, MAD, DOH, CCS, IST, PTY]`, CLO→NRT devolvió solo rutas vía esos hubs (Qatar vía CCS y DOH, Turkish vía PTY e IST, Iberia vía MAD), ninguna por EE. UU. Tarea: derivar la lista de hubs permitidos de `reglas.toml` (estados libre o trámite) más los aeropuertos del país de origen, y pasarla en cada consulta.
-- [ ] **Ventana de venta:** el 21-dic-2026, Google devolvió páginas válidas pero sin itinerarios para CLO→NRT en sep, oct y nov de 2027, y resultados normales para marzo de 2027. Los precios de nov–dic 2027 todavía no existen. La matriz debe avisar "fuera de la ventana de venta" y las alertas (Fase 6) deben empezar a revisar cuando se abra.
-- [ ] `fuentes/google_navegador.py`: `FetchIntegration` con Playwright, en modo visible y con perfil persistente en `data/navegador/`. Va detrás de `FuenteProtegida` y se detiene si ve un CAPTCHA o una URL `/sorry/`. Un solo navegador, que se cierra al terminar.
-- [ ] `fuentes/travelpayouts.py` (`FuenteCalendario`). La matriz pide primero los precios indicativos y confirma con `FuenteVuelos` **solo** las `max_consultas` combinaciones más baratas. Sin calendario, se usa la rejilla + refinado de la Fase 1.
+- [x] **Pedirle a Google que evite escalas imposibles.** *Hecho: `Evaluador.hubs` y `exclude_conns` en SerpApi.* Verificado el 21-dic-2026: `FlightQuery.connecting_airports` es una **lista de permitidos**. Con `[BOG, MAD, DOH, CCS, IST, PTY]`, CLO→NRT devolvió solo rutas vía esos hubs (Qatar vía CCS y DOH, Turkish vía PTY e IST, Iberia vía MAD), ninguna por EE. UU. Tarea: derivar la lista de hubs permitidos de `reglas.toml` (estados libre o trámite) más los aeropuertos del país de origen, y pasarla en cada consulta.
+- [x] **Ventana de venta:** *Hecho: `cli._en_venta` recorta `--hasta` a hoy + 330 días y dice desde cuándo buscar el resto. Las alertas (Fase 6) siguen pendientes.* el 21-dic-2026, Google devolvió páginas válidas pero sin itinerarios para CLO→NRT en sep, oct y nov de 2027, y resultados normales para marzo de 2027. Los precios de nov–dic 2027 todavía no existen. La matriz debe avisar "fuera de la ventana de venta" y las alertas (Fase 6) deben empezar a revisar cuando se abra.
+- [ ] ⏸ En pausa (con SerpApi no hace falta). `fuentes/google_navegador.py`: `FetchIntegration` con Playwright, en modo visible y con perfil persistente en `data/navegador/`. Va detrás de `FuenteProtegida` y se detiene si ve un CAPTCHA o una URL `/sorry/`. Un solo navegador, que se cierra al terminar.
+- [x] `fuentes/travelpayouts.py` (`FuentePrecios.minimo`). Cambio: ordena **hubs** (no fechas) en `mejor` y arma el grafo de `viajes grafo`; las fechas las ordena el calendario de SerpApi (Fase 2b).
 
 **Terminado cuando** (además): la misma consulta da resultados equivalentes por `primp` y por navegador, con un fixture HTML compartido.
 **Cómo probarlo:** tests del comparador con vuelos duplicados de dos fuentes, y tests de SerpApi y Travelpayouts con fixtures JSON.
 
-### Fase 2b (~3–4 días): calendario de precios de Google Flights con Playwright
-- [ ] Paso 0: abrir Google Flights con DevTools (o `claude-in-chrome` → `read_network_requests`), identificar el RPC del calendario o la rejilla de fechas y guardar 2 respuestas en `tests/fixtures/google_calendario/`.
-- [ ] `fuentes/google_calendario.py` (`FuenteCalendario`): carga la página, intercepta con `page.on("response")` y convierte la respuesta en `PrecioIndicativo`.
-- [ ] `viajes matriz … --calendario`.
+### Fase 2b (hecha, con salvedad): calendario de precios con SerpApi `google_flights_calendar`
+En vez de Playwright sobre Google (bloqueado; no se evade).
+- [x] Fixture real: `tests/fixtures/serpapi/calendario_bog_nrt_20d_2027_10.json` (BOG⇄NRT de 20 días, 35 fechas de salida en 1 búsqueda).
+- [x] `ConsultaCalendario` y puerto `FuenteCalendario`; `SerpApi.calendario` → `{fecha_ida: precio}`. Va detrás de `FuenteProtegida.calendario`: misma caché, pausa, presupuesto y cortacircuito que `buscar`.
+- [x] `motor/matriz.py`: con calendario, la rejilla gruesa son las fechas más baratas, alternando ruta y duración. Cuesta 1 consulta por ruta × duración y solo se usa si no caben todas las fechas y cuesta ≤ 1/3 del presupuesto.
+- [x] `--sin-calendario` en `matriz` y `mejor`.
 
-**Terminado cuando:** la matriz hace ≤4 cargas de página y el top 5 coincide (±5 %) con la confirmación de fast-flights.
-**Cómo probarlo:** test de contrato del parser con los fixtures, y una ejecución real comparada con `--sin-calendario`.
+**Salvedad (29-dic-2026):** el calendario **ignora `exclude_conns`**: da el mínimo por cualquier ruta. Para un perfil sin visa de EE. UU., BOG→NRT con calendario dio 7,07 M frente a 6,43 M sin él (10 % peor, no cumple el ±5 %): ordenó las fechas por rutas vía EE. UU. Por eso solo se usa cuando la búsqueda no filtra escalas (`--incluir-con-visa`, o un perfil para el que ningún hub está excluido).
+**Pendiente:** comprobar el ±5 % en una búsqueda sin filtro de escalas.
 
 ### Fase 3: estrategias para abaratar
-- [ ] `motor/estrategias.py`: ida y vuelta vs. dos sencillos, open-jaw (llegar a NRT y salir de KIX) y stopover (hub elegido + N días, como dos o tres tramos).
-- [ ] **Stopover de hasta 3 días** (preferencia del usuario): dos o tres tramos sencillos con estancia de 1–3 días en el hub. Un stopover o tiquetes separados = **entrar al país**, así que se evalúa con `entrada` de `reglas.toml`, no con `transito`. Por ejemplo, Turquía pide e-Visa, México prerregistro, Schengen nada (¿ETIAS en 2027?) y EE. UU. o Canadá están descartados.
-- [ ] Autotransbordo: tiquetes separados por un hub (CLO→MEX, MEX→NRT). La conexión mínima es configurable (por defecto 4 h, 6 h si hay que recoger la maleta). **Cada opción lleva advertencias fijas**: si pierdes la conexión la otra aerolínea no responde; debes recoger y volver a facturar la maleta; pueden pedirte visa del país del hub (enlaza con la Fase 4).
+- [ ] `motor/estrategias.py`: ida y vuelta vs. dos sencillos, open-jaw (llegar a NRT y salir de KIX) y stopover (hub elegido + N días, como dos o tres tramos). *El stopover está en `motor/escalas.py`; faltan dos sencillos y open-jaw.*
+- [x] **Stopover de hasta 3 días** (preferencia del usuario; hecho con 1–4 días en `viajes escalas` y `viajes mejor`): dos o tres tramos sencillos con estancia de 1–3 días en el hub. Un stopover o tiquetes separados = **entrar al país**, así que se evalúa con `entrada` de `reglas.toml`, no con `transito`. Por ejemplo, Turquía pide e-Visa, México prerregistro, Schengen nada (¿ETIAS en 2027?) y EE. UU. o Canadá están descartados.
+- [x] Autotransbordo: tiquetes separados por un hub (CLO→MEX, MEX→NRT). La conexión mínima es configurable (por defecto 4 h, 6 h si hay que recoger la maleta). **Cada opción lleva advertencias fijas**: si pierdes la conexión la otra aerolínea no responde; debes recoger y volver a facturar la maleta; pueden pedirte visa del país del hub (enlaza con la Fase 4).
 - [ ] Se marcan las opciones `autotransbordo=True` que vienen de Google.
-- [ ] `viajes estrategias CLO NRT 2027-03-05 2027-03-18 [--hub MEX,MAD]`.
+- [ ] `viajes estrategias CLO NRT 2027-03-05 2027-03-18 [--hub MEX,MAD]`. *En parte lo cubre `viajes mejor` (directos + stopovers entre fechas).*
+- [x] Extra: `viajes mejor` agrupa en 4 listas de visa y muestra una rejilla de fechas flexibles; `viajes grafo` arma caminos con 1–2 hubs (gratis, Travelpayouts).
+- [x] Extra: programas de stopover de aerolíneas (`datos/programas_stopover.toml`, aviso ★ en `mejor`) y `viajes programa` (un solo tiquete multi-ciudad por el hub, p. ej. Turkish por IST).
 
 **Terminado cuando:** la tabla compara las estrategias contra la ida y vuelta, con el ahorro y las advertencias visibles. Ninguna opción de autotransbordo sale sin advertencias.
 **Cómo probarlo:** tests unitarios con fuentes falsas de precios fijos, incluido un test que falla si falta una advertencia.
@@ -238,9 +245,9 @@ Caso real: pasaporte colombiano sin visas de EE. UU. ni de Canadá. La primera p
 ### Fase 4: visas y requisitos (destino + tránsito)
 - [ ] `almacen/cifrado.py` (Fernet + keyring) y `viajes perfil configurar` (pasaporte cifrado, visas vigentes como la de EE. UU. o Schengen, que cambian las exenciones).
 - [ ] `visas/travelbuddy.py`: `POST /v2/visa/check`, caché de 30 días y cuota de 120/mes. Maneja `"error": true` con HTTP 200, y los códigos 401, 403, 429 y 422.
-- [ ] `visas/transito.yaml`: reglas curadas por país de escala (p. ej. EE. UU. no tiene tránsito sin visa), cada una con `fuente_url` y `verificado_en`. La CLI avisa cuando una regla tiene más de 6 meses.
+- [x] *(En `visas/reglas.toml`, no YAML; falta el aviso de reglas con más de 6 meses.)* `visas/transito.yaml`: reglas curadas por país de escala (p. ej. EE. UU. no tiene tránsito sin visa), cada una con `fuente_url` y `verificado_en`. La CLI avisa cuando una regla tiene más de 6 meses.
 - [ ] **Gestión de documentos para la visa** (de turismo del destino o de tránsito si aplica; p. ej. Japón para colombianos): checklist por país con documentos, tiempos, costos y enlace oficial. Borradores prellenados con los datos del perfil (cifrados) y del itinerario elegido. El agente **prepara**; tú revisas y envías.
-- [ ] `visas/evaluador.py` (base hecha en la Fase 1b): con las escalas de una OpcionViaje → `RequisitoVisa[]` y excepciones según las visas del perfil.
+- [x] `visas/evaluador.py` (base hecha en la Fase 1b; además `categoria`, `listas` y `viajes visas`): con las escalas de una OpcionViaje → `RequisitoVisa[]` y excepciones según las visas del perfil.
 
 **Terminado cuando:** `viajes visa JP --escalas MEX,LAX` muestra el destino y cada tránsito con su enlace oficial y el aviso "información no oficial, verifica en la embajada".
 **Cómo probarlo:** fixtures JSON de Travel Buddy (normal, error de pareja, 429) y tests del evaluador con el YAML.

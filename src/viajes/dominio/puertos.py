@@ -1,7 +1,8 @@
+from datetime import date
 from decimal import Decimal
 from typing import Protocol
 
-from viajes.dominio.modelos import ConsultaVuelo, Vuelo
+from viajes.dominio.modelos import ConsultaCalendario, ConsultaVuelo, Vuelo
 
 
 class FuenteVuelos(Protocol):
@@ -18,3 +19,11 @@ class FuentePrecios(Protocol):
     def minimo(self, origen: str, destino: str, mes: str | None) -> Decimal | None:
         """Ida y vuelta más barata vista para salidas en `mes` (AAAA-MM) o, con None, en cualquier fecha."""
         ...
+
+
+class FuenteCalendario(Protocol):
+    """Precio por fecha de salida (Google en vivo, por cualquier ruta): ordena fechas, no es precio final."""
+
+    nombre: str
+
+    def calendario(self, c: ConsultaCalendario) -> dict[date, Decimal]: ...
