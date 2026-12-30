@@ -53,3 +53,13 @@ def test_sin_resultados_es_lista_vacia_y_otros_errores_detienen():
     assert fuente(sin).buscar(CONSULTA) == []
     with pytest.raises(FuenteBloqueada, match="run out of searches"):
         fuente(json.dumps({"error": "Your account has run out of searches."})).buscar(CONSULTA)
+
+
+def test_disponibles_es_lo_que_queda_esta_hora_o_este_mes():
+    # campos reales de https://serpapi.com/account.json (29-dic-2026); esa API no gasta búsquedas
+    pedidas = []
+    cuenta = {"total_searches_left": 105, "this_hour_searches": 49, "account_rate_limit_per_hour": 250}
+    assert fuente(json.dumps(cuenta), pedidas).disponibles() == 1  # 50/h, aunque la cuenta diga 250
+    assert pedidas[0].startswith("https://serpapi.com/account.json?")
+    cuenta.update(total_searches_left=3, this_hour_searches=0)
+    assert fuente(json.dumps(cuenta)).disponibles() == 3

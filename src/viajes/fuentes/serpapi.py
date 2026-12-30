@@ -18,6 +18,8 @@ from viajes.visas.evaluador import cargar_hubs
 
 NOMBRE = "serpapi"
 URL = "https://serpapi.com/search.json"
+CUENTA = "https://serpapi.com/account.json"  # no gasta búsquedas
+POR_HORA = 50  # la doc del plan gratis dice 50/h aunque la cuenta reporte 250: pasarse bloquea 24 h
 SIN_RESULTADOS = "hasn't returned any results"
 
 
@@ -43,6 +45,13 @@ class SerpApi:
         ahora: Callable[[], datetime] = datetime.now,
     ):
         self._key, self._descargar, self._ahora = key, descargar, ahora
+
+    def disponibles(self) -> int:
+        """Búsquedas que se pueden gastar ya sin pasarse del límite de esta hora ni del mes."""
+        d = json.loads(self._descargar(f"{CUENTA}?{urllib.parse.urlencode({'api_key': self._key})}"))
+        if error := d.get("error"):
+            raise RuntimeError(f"SerpApi: {error}")
+        return min(d["total_searches_left"], POR_HORA - d["this_hour_searches"])
 
     def buscar(self, c: ConsultaVuelo) -> list[Vuelo]:
         q = {

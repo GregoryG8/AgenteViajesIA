@@ -83,6 +83,7 @@ def entorno(tmp_path, monkeypatch):
     FuenteFalsa.consultas = []
     FuenteFalsa.precio_ruta = {}
     monkeypatch.setattr(cli, "GoogleFlights", FuenteFalsa)
+    monkeypatch.setattr(cli, "_hoy", lambda: date(2026, 12, 29))  # se vende hasta el 2027-11-24
     return CliRunner()
 
 
@@ -152,9 +153,9 @@ def test_dias_como_lista(entorno):
         "CLO",
         "NRT",
         "--desde",
-        "2027-11-01",
+        "2027-03-01",
         "--hasta",
-        "2028-01-10",
+        "2027-05-10",
         "--dias",
         "15,20,30",
         "--max-consultas",
@@ -298,6 +299,10 @@ def test_mejor_con_prefiltro_solo_confirma_en_google_los_hubs_mas_baratos(entorn
 
 class SerpApiFalsa(FuenteFalsa):
     nombre = "serpapi"
+    libres = 250
+
+    def disponibles(self):
+        return self.libres
 
     def __init__(self, key, **_):
         super().__init__()
@@ -437,3 +442,42 @@ def test_stopovers_no_regresan_despues_de_hasta(entorno):
     a_hubs = [c for c in FuenteFalsa.consultas if c.destino != "NRT" or c.origen != "BOG"]
     assert a_hubs, "debió probar stopovers"
     assert all(c.fecha_regreso <= date(2027, 3, 31) for c in a_hubs)
+
+
+def test_mejor_no_gasta_consultas_en_fechas_que_aun_no_se_venden(entorno):
+    args = [*MEJOR]
+    args[args.index("--desde") + 1], args[args.index("--hasta") + 1] = "2027-11-01", "2027-12-20"
+    r = entorno.invoke(cli.app, args)
+    assert r.exit_code == 0, r.output
+    assert FuenteFalsa.consultas
+    assert all(c.fecha_regreso <= date(2027, 11, 24) for c in FuenteFalsa.consultas)
+    assert "2027-11-24" in r.stderr and "2027-01-24" in r.stderr  # hasta dónde y cuándo buscar el resto
+    json.loads(r.stdout)
+
+
+def test_matriz_rechaza_un_rango_que_aun_no_se_vende(entorno):
+    args = [*ARGS]
+    args[args.index("--desde") + 1], args[args.index("--hasta") + 1] = "2027-12-01", "2027-12-20"
+    r = entorno.invoke(cli.app, args)
+    assert r.exit_code == 2
+    assert "2027-01-05" in r.output  # el 1-dic sale a la venta 330 días antes
+    assert not FuenteFalsa.consultas
+
+
+def test_con_serpapi_no_pide_mas_de_lo_que_queda_de_cuota(entorno, monkeypatch):
+    monkeypatch.setenv("SERPAPI_KEY", "k")
+    monkeypatch.setattr(cli, "SerpApi", SerpApiFalsa)
+    monkeypatch.setattr(SerpApiFalsa, "libres", 4)
+    r = entorno.invoke(cli.app, MEJOR)
+    assert r.exit_code == 0, r.output
+    assert 0 < len(FuenteFalsa.consultas) <= 4
+    assert "quedan 4" in r.stderr
+
+
+def test_con_serpapi_sin_cuota_no_busca(entorno, monkeypatch):
+    monkeypatch.setenv("SERPAPI_KEY", "k")
+    monkeypatch.setattr(cli, "SerpApi", SerpApiFalsa)
+    monkeypatch.setattr(SerpApiFalsa, "libres", 0)
+    r = entorno.invoke(cli.app, MEJOR)
+    assert r.exit_code == 3
+    assert not FuenteFalsa.consultas

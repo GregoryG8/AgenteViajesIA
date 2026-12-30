@@ -61,6 +61,30 @@ def _ruta_perfil() -> Path:
     return _ruta_db().parent / "perfil.json"
 
 
+# Las aerolíneas venden ~330 días antes: el 2026-12-29 Google ya no daba regresos del 2027-11-25
+DIAS_EN_VENTA = 330
+
+
+def _hoy() -> date:
+    return date.today()
+
+
+def _en_venta(desde: date, hasta: date) -> date:
+    """Recorta `hasta` a la última fecha que ya se vende y avisa cuándo buscar el resto."""
+    tope = _hoy() + timedelta(days=DIAS_EN_VENTA)
+    if desde > tope:
+        raise typer.BadParameter(
+            f"el {desde} aún no se vende: vuelve a buscar desde el {desde - timedelta(days=DIAS_EN_VENTA)}"
+        )
+    if hasta > tope:
+        typer.echo(
+            f"Las fechas después del {tope} aún no se venden: busco hasta ahí. "
+            f"El {hasta} se podrá buscar desde el {hasta - timedelta(days=DIAS_EN_VENTA)}.",
+            err=True,
+        )
+    return min(hasta, tope)
+
+
 def _cargar_perfil() -> Perfil:
     ruta = _ruta_perfil()
     if not ruta.exists():
@@ -157,7 +181,7 @@ def matriz(
             origenes=_codigos(origenes),
             destinos=_codigos(destinos),
             fecha_desde=desde.date(),
-            fecha_hasta=hasta.date(),
+            fecha_hasta=_en_venta(desde.date(), hasta.date()),
             duraciones=duraciones,
             max_consultas=max_consultas,
             top=top,
@@ -170,6 +194,7 @@ def matriz(
     ruta_db = _ruta_db()
     repo = RepoSQLite(ruta_db)
     fuente, rango_pausa = _fuente_vuelos(ruta_db, pausa)
+    s = _con_cuota(s, fuente)
     consola = Console(stderr=True)
 
     if como_json:
@@ -317,6 +342,7 @@ def escalas(
         raise typer.BadParameter(str(e)) from None
     ruta_db = _ruta_db()
     fuente, rango_pausa = _fuente_vuelos(ruta_db, pausa)
+    s = _con_cuota(s, fuente)
     kwargs = dict(
         usar_cache=not sin_cache,
         pausa=rango_pausa,
@@ -451,7 +477,7 @@ def mejor(
             origenes=_codigos(origenes),
             destinos=[destino.upper()],
             fecha_desde=desde.date(),
-            fecha_hasta=hasta.date(),
+            fecha_hasta=_en_venta(desde.date(), hasta.date()),
             duraciones=_duraciones(dias),
             max_consultas=max_consultas,
             top=max(top, top_fechas),
@@ -462,6 +488,7 @@ def mejor(
         raise typer.BadParameter(str(e)) from None
     ruta_db = _ruta_db()
     fuente, rango_pausa = _fuente_vuelos(ruta_db, pausa)
+    s = _con_cuota(s, fuente)
     kwargs = dict(
         top_fechas=top_fechas,
         top_hubs=top_hubs,
@@ -615,6 +642,25 @@ def _fuente_vuelos(ruta_db: Path, pausa: float):
     if key := _secreto("SERPAPI_KEY"):
         return SerpApi(key), (0.5, 1.0)  # el límite lo pone la cuota mensual, no hace falta esperar
     return GoogleFlights(carpeta_depuracion=ruta_db.parent / "depuracion"), (pausa * 2 / 3, pausa * 4 / 3)
+
+
+def _con_cuota(s, fuente):
+    """Con SerpApi, baja `max_consultas` a lo que queda esta hora y este mes (pasarse bloquea 24 h)."""
+    if not hasattr(fuente, "disponibles"):
+        return s
+    try:
+        libres = fuente.disponibles()
+    except Exception as e:  # si la API de cuenta falla, se sigue con lo pedido
+        typer.echo(f"No pude leer la cuota de SerpApi ({e!r:.80}); sigo con --max-consultas.", err=True)
+        return s
+    if libres <= 0:
+        typer.echo("SerpApi: no quedan búsquedas esta hora o este mes; prueba en una hora.", err=True)
+        raise typer.Exit(3)
+    if libres >= s.max_consultas:
+        return s
+    # shortcut: las consultas en caché también cuentan contra el límite; recorta de más, no de menos
+    typer.echo(f"SerpApi: quedan {libres} búsquedas ahora; bajo --max-consultas a {libres}.", err=True)
+    return s.model_copy(update={"max_consultas": libres})
 
 
 def _tiquete(t: dict) -> str:
