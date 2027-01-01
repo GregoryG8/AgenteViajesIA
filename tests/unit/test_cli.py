@@ -79,6 +79,7 @@ def entorno(tmp_path, monkeypatch):
     monkeypatch.setenv("VIAJES_DB", str(tmp_path / "v.db"))
     monkeypatch.setenv("TRAVELPAYOUTS_TOKEN", "")  # sin prefiltro salvo que el test lo active
     monkeypatch.setenv("SERPAPI_KEY", "")  # sin SerpApi: se usa GoogleFlights (FuenteFalsa)
+    monkeypatch.setenv("RAPIDAPI_KEY", "")  # sin Travel Buddy salvo que el test lo active
     (tmp_path / "perfil.json").write_text('{"nacionalidad": "CO", "visas": []}', encoding="utf-8")
     FuenteFalsa.bloquear_en = None
     FuenteFalsa.via = None
@@ -765,3 +766,22 @@ def test_revisar_dice_si_las_reglas_y_paginas_del_viaje_estan_al_dia(entorno, mo
     monkeypatch.setattr(cli, "_hoy", lambda: date(2027, 6, 1))  # cinco meses después
     r = entorno.invoke(cli.app, [*args, "--sin-red"])
     assert r.exit_code == 0 and "verificada hace" in r.output and "actualizar-viaje" in r.output
+
+
+def test_revisar_pide_segunda_opinion_a_travel_buddy_si_hay_clave(entorno, monkeypatch, tmp_path):
+    monkeypatch.setattr(cli, "huella_pagina", lambda url: "v1")  # sin red
+    preguntados = []
+
+    def pedir(cuerpo, clave):
+        preguntados.append(cuerpo["destination"])
+        return {"data": {"visa_rules": {"primary_rule": {"name": "Visa-free", "color": "green"}}}}
+
+    monkeypatch.setattr(cli, "pedir_travelbuddy", pedir)
+    args = ["revisar", "NRT", "--stopover", "IST", "--json"]
+    d = json.loads(entorno.invoke(cli.app, args).output)
+    assert preguntados == [] and d["travelbuddy"] == {}  # sin RAPIDAPI_KEY no pregunta
+    monkeypatch.setenv("RAPIDAPI_KEY", "k")
+    d = json.loads(entorno.invoke(cli.app, args).output)
+    assert preguntados == ["JP", "TR"] and d["travelbuddy"]["JP"] == "libre"  # los programas no son países
+    assert "Travel Buddy (no oficial)" in " ".join(d["revisiones"][0]["motivos"])
+    assert (tmp_path / "travelbuddy.json").exists()

@@ -21,6 +21,9 @@ from viajes.fuentes.google_flights import GoogleFlights
 from viajes.fuentes.paginas import huella as huella_pagina
 from viajes.fuentes.serpapi import SerpApi
 from viajes.fuentes.tasas import tasas as tasas_de_cambio
+from viajes.fuentes.travelbuddy import FUENTE as FUENTE_TRAVELBUDDY
+from viajes.fuentes.travelbuddy import entrada as entrada_travelbuddy
+from viajes.fuentes.travelbuddy import pedir as pedir_travelbuddy
 from viajes.fuentes.travelpayouts import Travelpayouts
 from viajes.programas import programas_en
 from viajes.servicios.busqueda import (
@@ -1508,10 +1511,23 @@ def revisar(
             verificadas, _ruta_db().parent / "huellas.json", _hoy(), huella_pagina, PAUSA_PAGINAS
         )
     )
-    revisiones = revisar_vigencia(items, base, _hoy(), paginas)
+    segunda, aviso_tb = {}, None
+    if (clave := _secreto("RAPIDAPI_KEY")) and not sin_red:
+        paises = [n for n, rol, _ in items if rol != "programa"]
+        cache = _ruta_db().parent / "travelbuddy.json"
+        segunda, aviso_tb = entrada_travelbuddy(
+            ev.perfil.nacionalidad, paises, clave, cache, _hoy(), pedir_travelbuddy
+        )
+    revisiones = revisar_vigencia(items, base, _hoy(), paginas, segunda)
     al_dia = all(x.estado == "al_dia" for x in revisiones)
     if como_json:
-        datos = {"al_dia": al_dia, "revisiones": [asdict(x) for x in revisiones], "paginas": paginas}
+        datos = {
+            "al_dia": al_dia,
+            "revisiones": [asdict(x) for x in revisiones],
+            "paginas": paginas,
+            "travelbuddy": segunda,
+            "aviso_travelbuddy": aviso_tb,
+        }
         typer.echo(json.dumps(datos, ensure_ascii=False))
         return
     consola = Console()
@@ -1525,6 +1541,12 @@ def revisar(
     consola.print(t)
     if sin_red:
         consola.print("[dim]Sin red: no revisé si cambiaron las páginas oficiales.[/]")
+    if segunda:
+        consola.print(
+            f"[dim]Segunda opinión no oficial: Travel Buddy ({FUENTE_TRAVELBUDDY}), {len(segunda)} países.[/]"
+        )
+    if aviso_tb:
+        consola.print(f"[yellow]Travel Buddy dejó de responder: {aviso_tb}.[/]")
     if al_dia:
         consola.print("Todo al día: reglas de menos de 90 días y páginas sin cambios.")
     else:

@@ -73,6 +73,16 @@ def test_la_huella_ignora_scripts_estilos_y_espacios_y_toma_el_pdf_entero():
     assert huella("u", lambda url: b"%PDF-1.7 a") != huella("u", lambda url: b"%PDF-1.7 b")
 
 
+def test_travel_buddy_es_una_segunda_opinion_que_tambien_respeta_acepta_base():
+    items = [("JP", "destino", JP), ("TR", "stopover", {**TR, "acepta_base": "tramite"})]
+    otra = {"JP": "tramite", "TR": "tramite"}
+    r = {x.nombre: x for x in revisar(items, {}, HOY, {}, otra)}
+    assert r["JP"].motivos == [
+        "Travel Buddy (no oficial) dice entrada «tramite» y la regla curada «requiere_visa»"
+    ]
+    assert r["TR"].estado == "al_dia"  # diferencia ya verificada a mano
+
+
 def test_una_diferencia_con_passport_index_ya_verificada_no_vuelve_a_alertar():
     qa = {**TR, "acepta_base": "tramite"}  # ya se revisó: Passport Index llama así a la exención al llegar
     assert revisar([("TR", "escala", qa)], BASE, HOY, {"https://tr.test": "igual"})[0].estado == "al_dia"

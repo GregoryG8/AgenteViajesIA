@@ -1,4 +1,4 @@
-"""¿Está al día lo que usa un viaje? Edad de las reglas, choques con Passport Index y páginas cambiadas."""
+"""¿Está al día lo que usa un viaje? Reglas viejas, choques con otras fuentes y páginas cambiadas."""
 
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -21,9 +21,14 @@ def fuentes_de(regla: dict) -> list[str]:
 
 
 def revisar(
-    items: list[tuple[str, str, dict | None]], base: dict[str, dict], hoy: date, paginas: dict[str, str]
+    items: list[tuple[str, str, dict | None]],
+    base: dict[str, dict],
+    hoy: date,
+    paginas: dict[str, str],
+    travelbuddy: dict[str, str] | None = None,
 ) -> list[Revision]:
-    """`items`: (nombre, rol, regla curada o None). `paginas`: url → igual | cambio | nueva | no_se_pudo."""
+    """`items`: (nombre, rol, regla curada o None). `paginas`: url → igual | cambio | nueva | no_se_pudo.
+    `travelbuddy`: país → entrada según Travel Buddy (segunda opinión no oficial)."""
     revisiones = []
     for nombre, rol, r in items:
         motivos = []
@@ -38,12 +43,14 @@ def revisar(
             fuentes = fuentes_de(r)
             if hoy - r["verificado_en"] > AL_DIA:
                 motivos.append(f"verificada hace {(hoy - r['verificado_en']).days} días")
-            # `acepta_base`: diferencia ya verificada a mano (la base usa otra categoría para lo mismo)
-            b = base.get(nombre)
-            if "entrada" in r and b and b["entrada"] not in (r["entrada"], r.get("acepta_base")):
-                motivos.append(
-                    f"Passport Index dice entrada «{b['entrada']}» y la regla curada «{r['entrada']}»"
-                )
+            # `acepta_base`: diferencia ya verificada a mano (la otra fuente usa otra categoría para lo mismo)
+            otras = {
+                "Passport Index": base.get(nombre, {}).get("entrada"),
+                "Travel Buddy (no oficial)": (travelbuddy or {}).get(nombre),
+            }
+            for quien, e in otras.items():
+                if "entrada" in r and e and e not in (r["entrada"], r.get("acepta_base")):
+                    motivos.append(f"{quien} dice entrada «{e}» y la regla curada «{r['entrada']}»")
             for url in fuentes:
                 if paginas.get(url) == "cambio":
                     motivos.append(f"la página cambió desde la última revisión: {url}")
