@@ -1,15 +1,30 @@
 from datetime import date
 from decimal import Decimal
 
-from viajes.dominio.modelos import Perfil
+from viajes.dominio.modelos import Pasaporte, Perfil
 from viajes.visas.evaluador import Evaluador
-from viajes.visas.tramites import analizar, costo_numerico, en_moneda, recomendaciones
+from viajes.visas.tramites import (
+    analizar,
+    aviso_pasaporte,
+    costo_numerico,
+    documentos,
+    en_moneda,
+    recomendaciones,
+)
 
 # reglas sintéticas (no son las de reglas.toml): cubren cada caso del análisis
 BASE = {"exime_con": [], "nota": "n", "fuente": "https://x.test", "verificado_en": date(2026, 12, 1)}
 REGLAS = {
     "CO": {
-        "JP": {**BASE, "transito": "sin_dato", "entrada": "requiere_visa", "tramite": "consular", "dias": 14},
+        "JP": {
+            **BASE,
+            "transito": "sin_dato",
+            "entrada": "requiere_visa",
+            "tramite": "consular",
+            "dias": 14,
+            "documentos": ["Formulario firmado", "Foto reciente"],
+            "documentos_fuente": "https://docs.test",
+        },
         "US": {
             **BASE,
             "transito": "requiere_visa",
@@ -112,3 +127,29 @@ def test_si_el_viaje_ya_pide_una_visa_que_exime_a_otro_pais_lo_dice():
     reqs = analizar(ev(), "SJO", escalas=["MIA"], hoy=HOY)  # Costa Rica se exime con la visa de EE. UU.
     assert "la visa de US que ya necesitas" in " ".join(recomendaciones(reqs))
     assert "ya necesitas" not in " ".join(recomendaciones(analizar(ev(), "SJO", hoy=HOY)))
+
+
+PASAPORTE = Pasaporte(  # sintético
+    nombres="Ana",
+    apellidos="Pérez",
+    numero="AB1234567",
+    nacimiento=date(1990, 5, 1),
+    vencimiento=date(2028, 1, 10),
+)
+
+
+def test_avisa_si_el_pasaporte_no_cubre_6_meses_despues_del_regreso():
+    assert aviso_pasaporte(date(2028, 6, 1), date(2027, 11, 15)) is None
+    assert "2028-01-10" in aviso_pasaporte(date(2028, 1, 10), date(2027, 11, 15))
+    assert "vence antes" in aviso_pasaporte(date(2027, 11, 1), date(2027, 11, 15))
+
+
+def test_documentos_del_destino_con_borrador_e_itinerario_dia_por_dia():
+    d = documentos(ev(), "NRT", date(2027, 10, 26), date(2027, 11, 15), PASAPORTE)
+    assert d["pais"] == "JP" and d["lista"] == ["Formulario firmado", "Foto reciente"]
+    assert (d["fuente_lista"], d["fuente_oficial"]) == ("https://docs.test", "https://x.test")
+    assert d["borrador"]["Pasaporte"] == "AB1234567" and d["borrador"]["Días de viaje"] == 20
+    assert len(d["itinerario"]) == 21 and d["itinerario"][0]["fecha"] == "2027-10-26"
+    assert "6 meses" in d["pasaporte"]
+    sin = documentos(ev(), "LIM", date(2027, 10, 26), date(2027, 11, 15), None)
+    assert sin["lista"] == [] and sin["borrador"]["Pasaporte"] == "(completa)" and sin["pasaporte"] is None

@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from decimal import Decimal
 
+from viajes.dominio.modelos import Pasaporte
 from viajes.visas.evaluador import Evaluador
 
 # días que suele tardar cada tipo si la regla no trae `dias`; la consular no se estima (puede ser meses)
@@ -166,3 +167,53 @@ def recomendaciones(reqs: list[Requisito]) -> list[str]:
         if q.vieja:
             frases.append(f"{q.pais}: regla sin verificar desde el {q.verificado_en}; revísala en la fuente.")
     return frases
+
+
+SEIS_MESES = timedelta(days=183)
+COMPLETA = "(completa)"
+
+
+def aviso_pasaporte(vencimiento: date, regreso: date) -> str | None:
+    """Muchos países y aerolíneas piden el pasaporte vigente 6 meses después del regreso."""
+    if vencimiento < regreso:
+        return f"Tu pasaporte vence antes del regreso ({vencimiento}): renuévalo antes de pedir visas."
+    if vencimiento < regreso + SEIS_MESES:
+        return (
+            f"Tu pasaporte vence el {vencimiento}, menos de 6 meses después del regreso ({regreso}): "
+            "muchos países y aerolíneas lo piden; considera renovarlo antes de tramitar."
+        )
+    return None
+
+
+def documentos(ev: Evaluador, destino: str, ida: date, regreso: date, pasaporte: Pasaporte | None) -> dict:
+    """Lista de documentos del destino (si está curada) y un borrador con tus datos e itinerario."""
+    pais, p = _pais(ev, destino), pasaporte
+    r = ev.reglas.get(pais, {})
+    dias = (regreso - ida).days
+    return {
+        "pais": pais,
+        "lista": r.get("documentos", []),
+        "fuente_lista": r.get("documentos_fuente"),
+        "fuente_oficial": r.get("fuente"),
+        "pasaporte": aviso_pasaporte(p.vencimiento, regreso) if p else None,
+        "borrador": {
+            "Apellidos": p.apellidos if p else COMPLETA,
+            "Nombres": p.nombres if p else COMPLETA,
+            "Nacionalidad": ev.perfil.nacionalidad,
+            "Fecha de nacimiento": str(p.nacimiento) if p else COMPLETA,
+            "Pasaporte": p.numero if p else COMPLETA,
+            "Pasaporte vence": str(p.vencimiento) if p else COMPLETA,
+            "Propósito": "Turismo",
+            "Fecha de ida": str(ida),
+            "Fecha de regreso": str(regreso),
+            "Días de viaje": dias,
+            "Dónde te alojas": COMPLETA,
+        },
+        "itinerario": [
+            {
+                "fecha": str(ida + timedelta(days=i)),
+                "plan": "Vuelo de ida" if i == 0 else "Vuelo de regreso" if i == dias else "(ciudad y hotel)",
+            }
+            for i in range(dias + 1)
+        ],
+    }

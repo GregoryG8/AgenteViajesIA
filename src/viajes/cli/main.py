@@ -12,8 +12,11 @@ from rich.console import Console
 from rich.progress import Progress
 from rich.table import Table
 
+from viajes.almacen.cifrado import guardar as guardar_cifrado
+from viajes.almacen.cifrado import leer as leer_cifrado
+from viajes.almacen.cifrado import obtener_clave
 from viajes.almacen.sqlite_repo import RepoSQLite
-from viajes.dominio.modelos import ConsultaVuelo, Perfil, SolicitudEscalas, SolicitudMatriz, Vuelo
+from viajes.dominio.modelos import ConsultaVuelo, Pasaporte, Perfil, SolicitudEscalas, SolicitudMatriz, Vuelo
 from viajes.fuentes.google_flights import GoogleFlights
 from viajes.fuentes.serpapi import SerpApi
 from viajes.fuentes.tasas import tasas as tasas_de_cambio
@@ -33,7 +36,16 @@ from viajes.servicios.programa import buscar_programa
 from viajes.visas.base import descargar as descargar_base
 from viajes.visas.base import leer as leer_base
 from viajes.visas.evaluador import GRAVEDAD, Evaluador, aeropuertos_de, cargar_hubs
-from viajes.visas.tramites import TRAMITES, analizar, costo_numerico, en_moneda, recomendaciones
+from viajes.visas.tramites import (
+    COMPLETA,
+    TRAMITES,
+    analizar,
+    aviso_pasaporte,
+    costo_numerico,
+    en_moneda,
+    recomendaciones,
+)
+from viajes.visas.tramites import documentos as preparar_documentos
 
 app = typer.Typer(
     help="Agente de viajes personal. Nunca compra ni reserva: solo busca.", no_args_is_help=True
@@ -1279,6 +1291,100 @@ def historial(
     )
 
 
+def _ruta_pasaporte() -> Path:
+    return _ruta_db().parent / "pasaporte.enc"
+
+
+def _clave() -> bytes:
+    return obtener_clave()
+
+
+def _pasaporte() -> Pasaporte | None:
+    """El pasaporte descifrado, o None si no se ha guardado (entonces no toca el llavero)."""
+    if not _ruta_pasaporte().exists():
+        return None
+    return Pasaporte(**leer_cifrado(_ruta_pasaporte(), _clave()))
+
+
+@app.command()
+def pasaporte(
+    ver: Annotated[bool, typer.Option("--ver", help="Muestra lo guardado, con el número oculto")] = False,
+    borrar: Annotated[bool, typer.Option("--borrar", help="Borra el archivo cifrado")] = False,
+) -> None:
+    """Guarda tu pasaporte cifrado (clave en el llavero del sistema) para llenar borradores de visa."""
+    ruta = _ruta_pasaporte()
+    if borrar:
+        ruta.unlink(missing_ok=True)
+        typer.echo("Pasaporte borrado.")
+        return
+    if ver:
+        if (p := _pasaporte()) is None:
+            typer.echo("No hay pasaporte guardado: corre viajes pasaporte.")
+            return
+        typer.echo(f"{p.nombres} {p.apellidos} · pasaporte ***{p.numero[-3:]} · vence {p.vencimiento}")
+        return
+    campos = {
+        "nombres": "Nombres (como en el pasaporte)",
+        "apellidos": "Apellidos",
+        "numero": "Número de pasaporte",
+        "nacimiento": "Fecha de nacimiento (AAAA-MM-DD)",
+        "vencimiento": "Fecha de vencimiento (AAAA-MM-DD)",
+    }
+    try:
+        p = Pasaporte(**{k: typer.prompt(texto).strip() for k, texto in campos.items()})
+    except ValueError as e:
+        raise typer.BadParameter(str(e)) from None
+    guardar_cifrado(ruta, p.model_dump(mode="json"), _clave())
+    typer.echo(f"Pasaporte guardado cifrado en {ruta} (la clave está en el llavero del sistema).")
+    if aviso := aviso_pasaporte(p.vencimiento, _hoy()):
+        typer.echo(aviso)
+
+
+@app.command()
+def documentos(
+    destino: Annotated[str, typer.Argument(help="País (ISO) o aeropuerto/ciudad (IATA)")],
+    ida: Annotated[datetime, typer.Option(formats=["%Y-%m-%d"], help="Fecha de ida")],
+    regreso: Annotated[datetime, typer.Option(formats=["%Y-%m-%d"], help="Fecha de regreso")],
+    como_json: Annotated[bool, typer.Option("--json", help="Salida JSON estable")] = False,
+) -> None:
+    """Documentos que pide el destino y un borrador con tus datos e itinerario. No envía nada."""
+    d = preparar_documentos(_evaluador(), destino.upper(), ida.date(), regreso.date(), _pasaporte())
+    if como_json:
+        typer.echo(json.dumps({**d, "aviso": AVISO_DOCUMENTOS}, ensure_ascii=False))
+        return
+    consola = Console()
+    consola.print(f"[bold]Documentos para {d['pais']}[/] (pasaporte {_cargar_perfil().nacionalidad})")
+    if d["lista"]:
+        for doc in d["lista"]:
+            consola.print(f"[ ] {doc}", markup=False)
+        consola.print(f"[dim]Lista orientativa: {d['fuente_lista']}[/]", soft_wrap=True)
+    else:
+        consola.print("Sin lista curada para este país.")
+    if d["fuente_oficial"]:
+        consola.print(f"Lista oficial: {d['fuente_oficial']}", soft_wrap=True)
+    if d["pasaporte"]:
+        consola.print(f"[yellow]⚠ {d['pasaporte']}[/]")
+    if d["borrador"]["Pasaporte"] == COMPLETA:
+        consola.print("[dim]Para llenar tus datos: viajes pasaporte (se guarda cifrado).[/]")
+    t = Table(title="Borrador del formulario", title_justify="left")
+    t.add_column("Campo")
+    t.add_column("Valor")
+    for campo, valor in d["borrador"].items():
+        t.add_row(campo, str(valor))
+    consola.print(t)
+    t = Table(title="Itinerario día por día (borrador)", title_justify="left")
+    t.add_column("Fecha", no_wrap=True)
+    t.add_column("Plan")
+    for dia in d["itinerario"]:
+        t.add_row(dia["fecha"], dia["plan"])
+    consola.print(t)
+    consola.print(f"[yellow]{AVISO_DOCUMENTOS}[/]")
+
+
+AVISO_DOCUMENTOS = (
+    "El agente no envía formularios ni paga trámites: revisa el borrador, completa lo que falta y "
+    "preséntalo tú. Información no oficial: confirma en la embajada."
+)
 AVISO_VISAS = (
     "Información no oficial (reglas curadas y Passport Index): verifica en la embajada o el sitio oficial "
     "antes de comprar o pagar un trámite."
@@ -1302,6 +1408,10 @@ def visa(
     salida: Annotated[
         datetime | None, typer.Option(formats=["%Y-%m-%d"], help="Tu fecha de salida, para las fechas límite")
     ] = None,
+    regreso: Annotated[
+        datetime | None,
+        typer.Option(formats=["%Y-%m-%d"], help="Tu regreso, para revisar la vigencia del pasaporte"),
+    ] = None,
     como_json: Annotated[bool, typer.Option("--json", help="Salida JSON estable")] = False,
 ) -> None:
     """Qué pide el destino y cada escala o stopover, cuánto tarda, hasta cuándo tramitarlo y qué conviene."""
@@ -1314,6 +1424,9 @@ def visa(
         _hoy(),
     )
     frases = recomendaciones(reqs)
+    fin = regreso or salida
+    if fin and (p := _pasaporte()) and (aviso := aviso_pasaporte(p.vencimiento, fin.date())):
+        frases.insert(0, aviso)
     if como_json:
         datos = {"requisitos": [asdict(q) for q in reqs], "recomendaciones": frases, "aviso": AVISO_VISAS}
         typer.echo(json.dumps(datos, ensure_ascii=False, default=str))

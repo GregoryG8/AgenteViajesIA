@@ -146,6 +146,16 @@ class Perfil(BaseModel):
     visas: list[str] = []
 
 
+class Pasaporte(BaseModel):
+    """Datos del pasaporte: solo se guardan cifrados (almacen/cifrado.py), nunca en texto plano."""
+
+    nombres: str = Field(min_length=1)
+    apellidos: str = Field(min_length=1)
+    numero: str = Field(min_length=5, max_length=20)
+    nacimiento: date
+    vencimiento: date
+
+
 class _Viajeros(BaseModel):
     """Quiénes viajan y cómo; sabe armar la consulta a la fuente."""
 

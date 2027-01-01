@@ -48,6 +48,20 @@ costo_fuente = "https://www.colombia.emb-japan.go.jp/itpr_es/rtaFAQ.html"
 exime_con = []
 nota = "Visa de turismo en la Embajada de Japón en Bogotá; Colombia no está en la lista de eVisa de Japón. Escala sin pasar migración: sin visa (embajada de Japón en Australia, 1-jul-2026, leído del índice del buscador porque los sitios de las embajadas bloquean lectores automáticos); cambiar de aeropuerto (NRT↔HND) es pasar migración."
 transito_fuente = "https://www.au.emb-japan.go.jp/itpr_en/visa_transit_en.html"
+# Orientativa (prensa de abr-2025 + FAQ de la embajada): la lista oficial es el PDF de `fuente`
+documentos = [
+  "Cita en línea en la página de la embajada (obligatoria desde el 1-may-2025)",
+  "Pasaporte vigente",
+  "Formulario de solicitud de visa diligenciado y firmado",
+  "Foto reciente",
+  "Fotocopia de la cédula",
+  "Itinerario detallado día por día",
+  "Reserva de vuelos de ida y regreso",
+  "Empleado: certificado laboral y desprendibles de nómina",
+  "Extractos bancarios de los últimos 3 meses (independiente: también certificados bancarios)",
+  "Si alguien te invita o paga el viaje: carta de invitación o de garantía",
+]
+documentos_fuente = "https://www.infobae.com/colombia/2025/04/28/todo-lo-que-deben-saber-los-colombianos-para-viajar-a-japon-en-2025-requisitos-tramites-y-cambios-clave-en-la-solicitud-de-visa/"
 fuente = "https://www.colombia.emb-japan.go.jp/files/100407421.pdf"
 verificado_en = 2026-12-22
 

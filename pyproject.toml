@@ -5,7 +5,9 @@ description = "Agente de viajes personal: busca vuelos baratos; nunca compra ni 
 authors = [{ name = "GregoryG8" }]
 requires-python = ">=3.12"
 dependencies = [
+    "cryptography>=51.0.1",
     "fast-flights>=3.1.0",
+    "keyring>=25.7.0",
     "pydantic>=2.14.4",
     "rich>=15.0.0",
     "selectolax>=1.0.2",

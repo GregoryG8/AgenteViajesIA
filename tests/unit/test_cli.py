@@ -3,6 +3,7 @@ from datetime import date, datetime, timedelta
 from decimal import Decimal
 
 import pytest
+from cryptography.fernet import Fernet
 from typer.testing import CliRunner
 
 from viajes.cli import main as cli
@@ -710,3 +711,23 @@ def test_mejor_dice_los_tramites_de_cada_opcion_y_si_vale_la_pena_la_visa(entorn
     assert "no salgas del aeropuerto" in vale  # la de Pekín cuesta más, pero se dice qué pide
     r = entorno.invoke(cli.app, [*MEJOR[:-1], "--incluir-con-visa"])
     assert "¿Vale la pena?" in r.output and "Trámites:" in r.output
+
+
+def test_pasaporte_se_guarda_cifrado_y_llena_el_borrador_de_documentos(entorno, monkeypatch, tmp_path):
+    clave = Fernet.generate_key()
+    monkeypatch.setattr(cli, "_clave", lambda: clave)  # sin tocar el llavero real
+    datos = "Ana\nPérez\nAB1234567\n1990-05-01\n2028-01-10\n"  # sintéticos
+    r = entorno.invoke(cli.app, ["pasaporte"], input=datos)
+    assert r.exit_code == 0, r.output
+    archivo = tmp_path / "pasaporte.enc"
+    assert archivo.exists() and b"AB1234567" not in archivo.read_bytes()
+    r = entorno.invoke(cli.app, ["pasaporte", "--ver"])
+    assert "***567" in r.output and "AB1234567" not in r.output and "2028-01-10" in r.output
+    args = ["documentos", "NRT", "--ida", "2027-10-26", "--regreso", "2027-11-15"]
+    d = json.loads(entorno.invoke(cli.app, [*args, "--json"]).output)
+    assert d["borrador"]["Pasaporte"] == "AB1234567" and d["lista"] and "6 meses" in d["pasaporte"]
+    r = entorno.invoke(cli.app, args)
+    assert r.exit_code == 0 and "[ ]" in r.output and "no envía formularios" in r.output
+    r = entorno.invoke(cli.app, ["visa", "NRT", "--salida", "2027-10-26", "--regreso", "2027-11-15"])
+    assert "6 meses" in r.output
+    assert entorno.invoke(cli.app, ["pasaporte", "--borrar"]).exit_code == 0 and not archivo.exists()

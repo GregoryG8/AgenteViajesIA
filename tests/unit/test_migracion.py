@@ -186,3 +186,10 @@ def test_las_fuentes_extra_de_costo_y_transito_son_enlaces():
         for pais, r in paises.items():
             for k in ("costo_fuente", "transito_fuente"):
                 assert r.get(k, "https://").startswith("https://"), (nacionalidad, pais, k)
+
+
+def test_toda_lista_de_documentos_dice_de_donde_sale():
+    for nacionalidad, paises in cargar_reglas().items():
+        for pais, r in paises.items():
+            if "documentos" in r:
+                assert r["documentos"] and r["documentos_fuente"].startswith("https://"), (nacionalidad, pais)
