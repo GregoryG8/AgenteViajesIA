@@ -178,7 +178,7 @@ Las mismas funciones se exponen como subcomandos de la CLI: el LLM es una capa o
 
 ## 4–5. Fases (cada una con tareas, criterio de terminado y cómo probarla)
 
-**Estado al 1-ene-2027:** hechas la 1, 1b, 2, 2b y 3 (en la 2 queda en pausa el navegador con Playwright, que con SerpApi no hace falta); la 4 completa (queda «sin dato», a propósito, el costo y tiempo de la visa de Costa Rica, que no está en ningún viaje planeado); de la 5 en adelante, pendientes. Siguiente recomendado: Fase 5 (skill de OpenClaw). Todo funciona con cualquier origen y destino: nada está atado a Tokio.
+**Estado al 1-ene-2027:** hechas la 1, 1b, 2, 2b y 3 (en la 2 queda en pausa el navegador con Playwright, que con SerpApi no hace falta); la 4 completa (queda «sin dato», a propósito, el costo y tiempo de la visa de Costa Rica, que no está en ningún viaje planeado); la 5 en curso (skill de OpenClaw instalada; falta la política de ejecución y probar desde Telegram); de la 6 en adelante, pendientes. Todo funciona con cualquier origen y destino: nada está atado a Tokio.
 
 ### Fase 1 (hecha): matriz de fechas + Google Flights + caché + tabla en terminal (sin LLM)
 - [x] `uv init`, Python 3.12, `pyproject` con script `viajes`, ruff y pytest.
@@ -262,6 +262,10 @@ Hecho antes (Fase 1b): `visas/reglas.toml` (40 países para pasaporte CO, con `t
 **Cómo probarlo:** tests del evaluador con reglas y opciones sintéticas (marcadas), test de cobertura de hubs, fixture del CSV de Passport Index y, si se usa, fixtures JSON de Travel Buddy (normal, error de pareja, 429).
 
 ### Fase 5: agente conversacional (Ollama, intercambiable por Claude)
+- [x] **Skill de OpenClaw** (la alternativa recomendada de la sección 9, elegida el 1-ene-2027 frente a OpenJarvis y OpenUltron, que no limitan la ejecución a un comando): plantilla `integraciones/openclaw/viajes/SKILL.md` (sin rutas personales: `{{REPO}}`), instalada con `uv run python -m integraciones.openclaw.instalar` en `~/.openclaw/workspace/skills/viajes/`. Llama solo a `.venv\Scripts\viajes.exe … --json`; nunca `pasaporte`, `documentos`, `perfil` ni `desbloquear`; pide confirmación antes de gastar SerpApi. Un test exige que cada comando citado exista y tenga `--json`. Modelo: el que OpenClaw ya tiene (Gemini 3.1 Flash-Lite).
+- [ ] Política de ejecución de OpenClaw: hoy `security=full` (corre cualquier comando sin preguntar). La lista de permitidos compara solo el ejecutable, así que se permite `viajes.exe` (no `uv`, que dejaría correr cualquier cosa) y `tools.exec.mode` pasa a `ask` o `allowlist`, con confirmación del usuario.
+- [ ] Evaluación desde Telegram: 15 frases → comando esperado; ≥80 % correctas.
+- [ ] El bucle propio de abajo (Ollama/Claude) queda solo si Streamlit o AWS lo necesitan.
 - [ ] Instalar Ollama y probar 2–3 modelos con tools de ≤4B (qwen3:4b u otros pequeños que la página de Ollama marque con "tools" en ese momento). El modelo se define en `config`.
 - [ ] `agente/herramientas.py`: esquemas JSON explícitos, no la conversión automática desde docstrings, para controlar descripciones cortas. Validación con pydantic de los argumentos que propone el LLM y reintento con el error si son inválidos.
 - [ ] `agente/bucle.py`: un bucle de tool calling independiente del proveedor, con un máximo de 5 llamadas por turno. Las fechas relativas ("en marzo") se resuelven en Python, con la fecha de hoy en el prompt de sistema.
