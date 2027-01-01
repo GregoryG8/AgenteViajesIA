@@ -645,3 +645,21 @@ def test_la_matriz_advierte_el_autotransbordo(entorno, monkeypatch):
     o = json.loads(r.output)["opciones"][0]
     assert o["autotransbordo"] and "LGW→LHR" in o["advertencias"][0]
     assert "Autotransbordo" in entorno.invoke(cli.app, [*ARGS, "--incluir-con-visa"]).output
+
+
+def test_visas_actualizar_baja_la_base_de_todos_los_paises(entorno, monkeypatch):
+    def bajar(ruta):  # sintético, formato de passport-index-tidy-iso2.csv
+        ruta.write_text(
+            "Passport,Destination,Requirement\nCO,KE,eta\nCO,MA,90\nUS,KE,eta\n", encoding="utf-8"
+        )
+        return 3
+
+    monkeypatch.setattr(cli, "descargar_base", bajar)
+    paises = lambda r: {x["pais"] for lista in json.loads(r.output).values() for x in lista}  # noqa: E731
+    assert "KE" not in paises(entorno.invoke(cli.app, ["visas", "--json"]))
+    r = entorno.invoke(cli.app, ["visas", "--actualizar", "--json"])
+    assert r.exit_code == 0, r.output
+    d = json.loads(r.stdout)  # el aviso de la descarga va por stderr
+    assert "KE" in {x["pais"] for x in d["en_linea"]} and "MA" in {x["pais"] for x in d["sin_visa"]}
+    assert "JP" in {x["pais"] for x in d["con_visa"]}  # las curadas siguen
+    assert "KE" in paises(entorno.invoke(cli.app, ["visas", "--json"]))  # queda guardada

@@ -245,9 +245,9 @@ transito = "libre"
 entrada = "requiere_visa"
 tramite = "consular"
 exime_con = []
-nota = "China continental exige visa en consulado. Tránsito de hasta 24 h sin visa para todas las nacionalidades con tiquete a un tercer país (no al país de origen) sin salir de la zona del puerto; Colombia no está confirmada en el tránsito de 240 h."
-fuente = "https://en.nia.gov.cn/n147418/n147463/c156086/content.html"
-verificado_en = 2026-12-22
+nota = "China continental exige visa en consulado. Tránsito de hasta 24 h sin visa para todas las nacionalidades con tiquete a un tercer país, sin salir de la zona del puerto. Colombia NO está en el tránsito sin visa de 240 h (57 países, página del 20-ago-2026)."
+fuente = "https://www.nia.gov.cn/n741440/n741577/c1731205/content.html"
+verificado_en = 2027-01-01
 
 [CO.CR]
 transito = "libre"

@@ -27,6 +27,8 @@ from viajes.servicios.busqueda import (
 from viajes.servicios.grafo import armar_grafo
 from viajes.servicios.historial import historial_precios
 from viajes.servicios.programa import buscar_programa
+from viajes.visas.base import descargar as descargar_base
+from viajes.visas.base import leer as leer_base
 from viajes.visas.evaluador import GRAVEDAD, Evaluador, aeropuertos_de, cargar_hubs
 
 app = typer.Typer(
@@ -86,6 +88,16 @@ def _en_venta(desde: date, hasta: date) -> date:
             err=True,
         )
     return min(hasta, tope)
+
+
+def _ruta_base() -> Path:
+    return _ruta_db().parent / "passport_index.csv"
+
+
+def _evaluador(perfil: Perfil | None = None) -> Evaluador:
+    """Reglas curadas + la entrada a todos los países de Passport Index, si ya se bajó."""
+    perfil = perfil or _cargar_perfil()
+    return Evaluador(perfil, base=leer_base(_ruta_base(), perfil.nacionalidad))
 
 
 def _cargar_perfil() -> Perfil:
@@ -183,7 +195,7 @@ def matriz(
     """Prueba combinaciones de fechas ida/regreso y muestra las más baratas."""
     duraciones = _duraciones(dias)
     perfil_viajero = _cargar_perfil()
-    evaluador = Evaluador(perfil_viajero)
+    evaluador = _evaluador(perfil_viajero)
     try:
         s = SolicitudMatriz(
             origenes=_codigos(origenes),
@@ -334,7 +346,7 @@ def escalas(
     como_json: Annotated[bool, typer.Option("--json", help="Salida JSON estable")] = False,
 ) -> None:
     """Tiquetes separados con días de stopover en un hub (ej. BOG⇄MAD + MAD⇄NRT) frente al directo."""
-    evaluador = Evaluador(_cargar_perfil())
+    evaluador = _evaluador()
     try:
         s = SolicitudEscalas(
             origen=origen.upper(),
@@ -492,7 +504,7 @@ def estrategias(
 ) -> None:
     """Para unas fechas fijas: ida y vuelta frente a dos sencillos, open-jaw y stopovers, con el ahorro
     y las advertencias de cada una."""
-    evaluador = Evaluador(_cargar_perfil())
+    evaluador = _evaluador()
     otras = _codigos(regreso_desde) if regreso_desde else []
     if otras and not _secreto("SERPAPI_KEY"):
         typer.echo("Falta SERPAPI_KEY: el open-jaw de un solo tiquete solo se pide por SerpApi.", err=True)
@@ -654,7 +666,7 @@ def mejor(
     como_json: Annotated[bool, typer.Option("--json", help="Salida JSON estable")] = False,
 ) -> None:
     """Lo más barato entre fechas: matriz directa y, en las fechas baratas, stopovers en un hub."""
-    evaluador = Evaluador(_cargar_perfil())
+    evaluador = _evaluador()
     try:
         s = SolicitudMatriz(
             origenes=_codigos(origenes),
@@ -878,7 +890,7 @@ def programa(
     if not (key := _secreto("SERPAPI_KEY")):
         typer.echo("Falta SERPAPI_KEY: el multi-ciudad solo se pide por SerpApi.", err=True)
         raise typer.Exit(2)
-    evaluador = Evaluador(_cargar_perfil())
+    evaluador = _evaluador()
     _en_venta(regreso.date(), regreso.date())  # fechas fijas: si el regreso aún no se vende, error
     hub, ks = hub.upper(), _duraciones(dias)
     fuente = SerpApi(key)
@@ -1143,9 +1155,17 @@ def historial(
 
 
 @app.command()
-def visas(como_json: Annotated[bool, typer.Option("--json", help="Salida JSON")] = False) -> None:
+def visas(
+    actualizar: Annotated[
+        bool, typer.Option("--actualizar", help="Baja la entrada a todos los países (Passport Index, gratis)")
+    ] = False,
+    como_json: Annotated[bool, typer.Option("--json", help="Salida JSON")] = False,
+) -> None:
     """Tus listas de países según tu pasaporte y visas: sin visa, en línea, escala y consulado."""
-    listas = Evaluador(_cargar_perfil()).listas()
+    if actualizar:
+        filas = descargar_base(_ruta_base())
+        typer.echo(f"Passport Index: {filas} pares pasaporte–destino guardados en {_ruta_base()}.", err=True)
+    listas = _evaluador().listas()
     datos = {
         nombre: [
             {"pais": p, "transito": x}
@@ -1176,8 +1196,8 @@ def visas(como_json: Annotated[bool, typer.Option("--json", help="Salida JSON")]
                 t.add_row(x["pais"], x["tramite"] or "-", x["tiempo"] or "-", x["costo"] or "-", x["nota"])
         consola.print(t)
     consola.print(
-        "[dim]Reglas curadas a mano con fuente (visas/reglas.toml); no son oficiales. "
-        "Verifica en la fuente antes de comprar. Países sin regla: sin dato.[/]"
+        "[dim]Reglas curadas a mano con fuente (visas/reglas.toml) y, para el resto de países, "
+        "Passport Index (viajes visas --actualizar); ninguna es oficial. Verifica antes de comprar.[/]"
     )
 
 
@@ -1207,7 +1227,7 @@ def grafo(
             datetime.strptime(m, "%Y-%m")
         except ValueError:
             raise typer.BadParameter(f"mes inválido: {m!r} (usa AAAA-MM)", param_hint="--meses") from None
-    evaluador = Evaluador(_cargar_perfil())
+    evaluador = _evaluador()
     lista_hubs = _codigos(hubs) if hubs else cargar_hubs()
     precios = Travelpayouts(token)
     resultado = {}

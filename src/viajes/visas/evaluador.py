@@ -56,9 +56,17 @@ def cargar_hubs() -> list[str]:
 
 
 class Evaluador:
-    def __init__(self, perfil: Perfil, reglas: dict | None = None, paises: dict[str, str] | None = None):
+    def __init__(
+        self,
+        perfil: Perfil,
+        reglas: dict | None = None,
+        paises: dict[str, str] | None = None,
+        base: dict[str, dict] | None = None,
+    ):
+        """`base`: entrada a todos los países (visas/base.py, no oficial); las reglas curadas mandan."""
         self.perfil = perfil
-        self.reglas = (cargar_reglas() if reglas is None else reglas).get(perfil.nacionalidad, {})
+        curadas = (cargar_reglas() if reglas is None else reglas).get(perfil.nacionalidad, {})
+        self.reglas = {**(base or {}), **curadas}
         self.paises = cargar_paises() if paises is None else paises
 
     def _regla(self, pais: str, tipo: str) -> Migracion:

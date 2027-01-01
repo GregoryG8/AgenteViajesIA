@@ -242,15 +242,23 @@ En vez de Playwright sobre Google (bloqueado; no se evade).
 **Terminado cuando:** la tabla compara las estrategias contra la ida y vuelta, con el ahorro y las advertencias visibles. Ninguna opción de autotransbordo sale sin advertencias.
 **Cómo probarlo:** tests unitarios con fuentes falsas de precios fijos, incluido un test que falla si falta una advertencia.
 
-### Fase 4: visas y requisitos (destino + tránsito)
-- [ ] `almacen/cifrado.py` (Fernet + keyring) y `viajes perfil configurar` (pasaporte cifrado, visas vigentes como la de EE. UU. o Schengen, que cambian las exenciones).
-- [ ] `visas/travelbuddy.py`: `POST /v2/visa/check`, caché de 30 días y cuota de 120/mes. Maneja `"error": true` con HTTP 200, y los códigos 401, 403, 429 y 422.
-- [x] *(En `visas/reglas.toml`, no YAML; falta el aviso de reglas con más de 6 meses.)* `visas/transito.yaml`: reglas curadas por país de escala (p. ej. EE. UU. no tiene tránsito sin visa), cada una con `fuente_url` y `verificado_en`. La CLI avisa cuando una regla tiene más de 6 meses.
-- [ ] **Gestión de documentos para la visa** (de turismo del destino o de tránsito si aplica; p. ej. Japón para colombianos): checklist por país con documentos, tiempos, costos y enlace oficial. Borradores prellenados con los datos del perfil (cifrados) y del itinerario elegido. El agente **prepara**; tú revisas y envías.
-- [x] `visas/evaluador.py` (base hecha en la Fase 1b; además `categoria`, `listas` y `viajes visas`): con las escalas de una OpcionViaje → `RequisitoVisa[]` y excepciones según las visas del perfil.
+### Fase 4: visas y requisitos para cualquier destino y cada escala
+Para **cualquier destino** y **cada país de escala o stopover**: qué pide, qué formas hay de cumplirlo y cuál conviene (visa normal, visa de tránsito, eVisa o autorización en línea que sale el mismo día o en una semana, visa a la llegada), con tiempo, costo y si alcanza antes de la salida. El agente **prepara**; tú revisas y envías.
 
-**Terminado cuando:** `viajes visa JP --escalas MEX,LAX` muestra el destino y cada tránsito con su enlace oficial y el aviso "información no oficial, verifica en la embajada".
-**Cómo probarlo:** fixtures JSON de Travel Buddy (normal, error de pareja, 429) y tests del evaluador con el YAML.
+Hecho antes (Fase 1b): `visas/reglas.toml` (40 países para pasaporte CO, con `transito`, `entrada`, `tramite`, `tiempo`, `costo`, `exime_con`, `fuente`, `verificado_en`), `visas/evaluador.py` (`categoria`, `listas`, `viajes visas`) y el filtro de escalas en las búsquedas.
+
+- [ ] **Entrada a todos los países:** base automática del dataset de Passport Index (MIT, 199 países; `ilyankou/passport-index-dataset` archivado en ene-2025, sucesor `imorte/passport-index-data` por verificar) para la nacionalidad del perfil: sin visa (días), ETA, eVisa, visa a la llegada, visa. `reglas.toml` curado manda sobre la base. `viajes visas actualizar` la baja (gratis) y guarda la fecha.
+- [ ] **Tránsito en cada hub:** no hay dataset abierto; se curan a mano los países de `datos/hubs.txt` (y la lista de la UE de visa de tránsito aeroportuario). Un test exige que todo país con hub tenga regla de tránsito para la nacionalidad del perfil.
+- [ ] **Opciones por país:** cada regla puede tener varias `opciones` (tipo: turismo | transito | evisa | eta | visa_llegada; dónde: en línea / consulado / llegada; tiempo mínimo y típico en días; costo; validez; documentos; enlace oficial; `exime`: países que además te abre, p. ej. visa de EE. UU. → MX, PA, CR, eTA de Canadá).
+- [ ] **Análisis por ruta:** `viajes visa DESTINO [--escalas MEX,IST] [--stopover IST] [--salida 2027-10-26] [--json]`. Para el destino y cada escala: qué pide (mismo tiquete → `transito`; stopover o tiquetes separados → `entrada`), las opciones y la recomendada (la más rápida y barata que cubre todo; una sola visa que cubre varios países gana), "tramítalo antes del X", si no alcanza el tiempo, costo total, enlace oficial y el aviso "información no oficial, verifica en la embajada".
+- [ ] **Sumar los trámites al precio:** en `mejor` y `estrategias`, cada opción muestra precio + trámites (costo y días) y se marca si el trámite no alcanza antes de la salida. Comparación "¿vale la pena sacar la visa X?": lo mejor de la lista que exige esa visa + su costo frente a lo mejor sin ella.
+- [ ] **Documentos del destino:** checklist por país (documentos, tiempos, costos, enlace oficial), curado para los destinos que se buscan; si no hay, el enlace oficial. Borradores prellenados con los datos del perfil (cifrados) y del itinerario elegido.
+- [ ] `almacen/cifrado.py` (Fernet + keyring) y `viajes perfil configurar` (pasaporte cifrado, visas vigentes como la de EE. UU. o Schengen, que cambian las exenciones).
+- [ ] Opcional: `visas/travelbuddy.py` (RapidAPI, gratis 120/mes, pide cuenta y key): confirma un par nacionalidad–país con enlace oficial y excepciones; caché de 30 días. No trae tránsito ni tiempos de trámite.
+- [ ] La CLI avisa cuando una regla tiene más de 6 meses sin verificar.
+
+**Terminado cuando:** `viajes visa` responde para cualquier destino y cualquier lista de escalas con la opción recomendada, el tiempo y el costo; todo hub tiene regla de tránsito; `mejor` y `estrategias` muestran precio + trámites.
+**Cómo probarlo:** tests del evaluador con reglas y opciones sintéticas (marcadas), test de cobertura de hubs, fixture del CSV de Passport Index y, si se usa, fixtures JSON de Travel Buddy (normal, error de pareja, 429).
 
 ### Fase 5: agente conversacional (Ollama, intercambiable por Claude)
 - [ ] Instalar Ollama y probar 2–3 modelos con tools de ≤4B (qwen3:4b u otros pequeños que la página de Ollama marque con "tools" en ese momento). El modelo se define en `config`.
