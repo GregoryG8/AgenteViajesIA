@@ -256,15 +256,10 @@ verificado_en = 2026-12-21
 
 [CO.KR]
 transito = "libre"
-entrada = "tramite"
-tramite = "autorizacion"
-tiempo = "hasta 72 h"
-dias = 3  # para calcular la fecha límite; ver `tiempo`
-costo = "10.000 KRW"
+entrada = "libre"
 exime_con = []
-costo_fuente = "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1596082"
-nota = "K-ETA en línea para entrar; una conexión sin salir del aeropuerto no la exige. La exención temporal de K-ETA (hasta el 31-dic-2027) es para 22 países y regiones; no vi a Colombia entre ellos, pero no pude leer la lista completa (Travel Buddy dice que no la pide): confírmalo en k-eta.go.kr."
-fuente = "https://www.ana.co.jp/en/jp/guide/prepare/information/kr-k-eta/"
+nota = "Sin visa y sin K-ETA para colombianos (Colombia está exenta); solo piden llenar la tarjeta de llegada electrónica (e-Arrival card) antes de llegar. Conexión sin salir del aeropuerto: nada. Verificado por el usuario en k-eta.go.kr."
+fuente = "https://www.k-eta.go.kr/"
 verificado_en = 2027-01-01
 
 [CO.ET]
