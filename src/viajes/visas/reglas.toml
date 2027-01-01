@@ -267,7 +267,7 @@ tiempo = "1-5 días hábiles"
 dias = 7  # para calcular la fecha límite; ver `tiempo`
 costo = "~52 USD"
 exime_con = []
-nota = "eVisa en evisa.gov.et (no hay visa a la llegada). Tránsito sin salir del aeropuerto: sin fuente oficial, confirma con Ethiopian."
+nota = "eVisa en evisa.gov.et (no hay visa a la llegada). Tránsito sin salir del aeropuerto: sin fuente oficial; Ethiopian lleva a los pasajeros en conexión a la salida de tránsito y, en escalas de 8 a 24 h, su oficina ayuda a sacar visa de tránsito (ethiopianairlines.com). Confirma con Ethiopian."
 fuente = "https://www.evisa.gov.et"
 verificado_en = 2026-12-22
 
@@ -386,7 +386,7 @@ tiempo = "al comprar el tiquete o en unas 4 h"
 dias = 1  # para calcular la fecha límite; ver `tiempo`
 costo = "gratis con Saudia; con flynas ~40 SAR + seguro"
 exime_con = []
-nota = "Visa de stopover de hasta 96 h solo volando Saudia o flynas, emitida al reservar. La lista de nacionalidades elegibles cambió en 2025-2026: confirma en la reserva."
+nota = "Visa de stopover de hasta 96 h solo volando Saudia o flynas, emitida al reservar. La lista de nacionalidades elegibles cambió en 2025-2026: confirma en la reserva. Tránsito sin salir: sin fuente oficial; fuentes secundarias dicen que no pide visa si la escala dura menos de 12 h y no sales de la zona de tránsito (en Riad, cambiar de terminal puede obligar a pasar migración)."
 fuente = "https://visitsaudi.com/en/saudi-stopover"
 verificado_en = 2026-12-22
 
