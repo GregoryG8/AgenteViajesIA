@@ -78,9 +78,10 @@ tramite = "autorizacion"
 tiempo = "inmediato: el QR sale al terminar el formulario"
 dias = 0  # para calcular la fecha límite; ver `tiempo`
 exime_con = []
-nota = "Sin visa, con prerregistro electrónico obligatorio del INM antes de volar (también en tránsito, confírmalo con la aerolínea)."
+acepta_base = "libre"  # Passport Index y Travel Buddy no cuentan el prerregistro
+nota = "Sin visa, con prerregistro electrónico obligatorio del INM antes de volar (también en tránsito, confírmalo con la aerolínea). El prerregistro sigue vigente: Verificado por el usuario el 1-ene-2027."
 fuente = "https://www.cancilleria.gov.co/sala-de-prensa/noticias/antes-de-viajar-mexico-diligencie-el-pre-registro"
-verificado_en = 2026-12-22
+verificado_en = 2027-01-01
 
 [CO.TR]
 transito = "libre"
@@ -263,16 +264,16 @@ fuente = "https://www.k-eta.go.kr/"
 verificado_en = 2027-01-01
 
 [CO.ET]
-transito = "sin_dato"
+transito = "libre"
 entrada = "tramite"
 tramite = "evisa"
 tiempo = "1-5 días hábiles"
 dias = 7  # para calcular la fecha límite; ver `tiempo`
 costo = "~52 USD"
 exime_con = []
-nota = "eVisa en evisa.gov.et (no hay visa a la llegada). Tránsito sin salir del aeropuerto: sin fuente oficial; Ethiopian lleva a los pasajeros en conexión a la salida de tránsito y, en escalas de 8 a 24 h, su oficina ayuda a sacar visa de tránsito (ethiopianairlines.com). Confirma con Ethiopian."
+nota = "eVisa en evisa.gov.et (no hay visa a la llegada). Tránsito sin salir de la zona internacional: sin visa (Verificado por el usuario el 1-ene-2027.). En escalas largas confirma el límite de horas con Ethiopian (fuentes secundarias dicen de 8 a 24 h; de 8 a 24 h su oficina ayuda a sacar visa de tránsito)."
 fuente = "https://www.evisa.gov.et"
-verificado_en = 2026-12-22
+verificado_en = 2027-01-01
 
 [CO.CN]
 transito = "libre"
@@ -364,16 +365,16 @@ fuente = "https://www.vietnam-briefing.com/news/vietnam-visa-application.html"
 verificado_en = 2026-12-22
 
 [CO.KH]
-transito = "sin_dato"
+transito = "libre"
 entrada = "tramite"
 tramite = "evisa"
 tiempo = "3 días hábiles"
 dias = 5  # para calcular la fecha límite; ver `tiempo`
 costo = "~36 USD"
 exime_con = []
-nota = "eVisa en evisa.gov.kh (también hay visa a la llegada)."
+nota = "eVisa en evisa.gov.kh (también hay visa a la llegada). Tránsito sin salir de la zona internacional: sin visa (Verificado por el usuario el 1-ene-2027.). Si la conexión es con tiquetes separados o hay que recoger maletas, hay que entrar."
 fuente = "https://kpmg.com/kh/en/insights/2025/01/technical-update.html"
-verificado_en = 2026-12-22
+verificado_en = 2027-01-01
 
 [CO.IN]
 transito = "libre"
@@ -402,16 +403,16 @@ fuente = "https://klia2.com.my/visa/transit_policy.htm"
 verificado_en = 2026-12-22
 
 [CO.SA]
-transito = "sin_dato"
+transito = "requiere_visa"
 entrada = "tramite"
 tramite = "autorizacion"
 tiempo = "al comprar el tiquete o en unas 4 h"
 dias = 1  # para calcular la fecha límite; ver `tiempo`
 costo = "gratis con Saudia; con flynas ~40 SAR + seguro"
 exime_con = []
-nota = "Visa de stopover de hasta 96 h solo volando Saudia o flynas, emitida al reservar. La lista de nacionalidades elegibles cambió en 2025-2026: confirma en la reserva. Tránsito sin salir: sin fuente oficial; fuentes secundarias dicen que no pide visa si la escala dura menos de 12 h y no sales de la zona de tránsito (en Riad, cambiar de terminal puede obligar a pasar migración)."
+nota = "Visa de stopover de hasta 96 h solo volando Saudia o flynas, emitida al reservar. La lista de nacionalidades elegibles cambió en 2025-2026: confirma en la reserva. Tránsito: a colombianos les piden visa aun sin salir de la zona internacional (Verificado por el usuario el 1-ene-2027.); con Saudia o flynas sería la misma visa de stopover, si hay cupo para tu nacionalidad."
 fuente = "https://visitsaudi.com/en/saudi-stopover"
-verificado_en = 2026-12-22
+verificado_en = 2027-01-01
 
 [CO.OM]
 transito = "libre"
