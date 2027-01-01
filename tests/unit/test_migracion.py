@@ -150,3 +150,11 @@ def test_categoria_de_una_opcion_segun_escalas_y_stopover():
     assert ev.categoria("BOG", "NRT", ["MIA"]) == "con_visa"
     assert ev.categoria("BOG", "NRT", [], stopover="LHR") == "con_visa"
     assert ev.categoria("BOG", "NRT", ["DOH"]) == "sin_dato"
+
+
+def test_dias_y_opciones_de_las_reglas_tienen_el_formato_que_usa_el_analisis():
+    for nacionalidad, paises in cargar_reglas().items():
+        for pais, r in paises.items():
+            assert isinstance(r.get("dias", 0), int) and r.get("dias", 0) >= 0, (nacionalidad, pais)
+            for o in r.get("opciones", []):
+                assert o["nombre"] and set(o["cubre"]) <= {"transito", "entrada"}, (nacionalidad, pais, o)

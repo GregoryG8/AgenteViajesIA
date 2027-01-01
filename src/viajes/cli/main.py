@@ -1,6 +1,7 @@
 import json
 import os
 import sys
+from dataclasses import asdict
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Annotated
@@ -30,6 +31,7 @@ from viajes.servicios.programa import buscar_programa
 from viajes.visas.base import descargar as descargar_base
 from viajes.visas.base import leer as leer_base
 from viajes.visas.evaluador import GRAVEDAD, Evaluador, aeropuertos_de, cargar_hubs
+from viajes.visas.tramites import TRAMITES, analizar, recomendaciones
 
 app = typer.Typer(
     help="Agente de viajes personal. Nunca compra ni reserva: solo busca.", no_args_is_help=True
@@ -1152,6 +1154,68 @@ def historial(
         "[dim]Mínimo de cada búsqueda hecha, sin evaluar visas: si buscaste con --incluir-con-visa puede "
         "ser una ruta que exige visa.[/]"
     )
+
+
+AVISO_VISAS = (
+    "Información no oficial (reglas curadas y Passport Index): verifica en la embajada o el sitio oficial "
+    "antes de comprar o pagar un trámite."
+)
+DONDE = {"destino": "Destino", "stopover": "Stopover (sales)", "escala": "Escala (sin salir)"}
+
+
+def _que_pide(q) -> str:
+    if q.estado == "libre":
+        return "nada" + (f" · para salir: {q.salir.replace('_', ' ')}" if q.salir else "")
+    if q.estado == "sin_dato":
+        return "sin dato"
+    return TRAMITES.get(q.tramite, q.estado.replace("_", " "))
+
+
+@app.command()
+def visa(
+    destino: Annotated[str, typer.Argument(help="País (ISO: JP) o aeropuerto/ciudad (IATA: NRT, TYO)")],
+    escalas: Annotated[str, typer.Option(help="Escalas sin salir del aeropuerto, ej. MEX,LHR")] = "",
+    stopover: Annotated[str, typer.Option(help="Donde sales del aeropuerto unos días, ej. IST")] = "",
+    salida: Annotated[
+        datetime | None, typer.Option(formats=["%Y-%m-%d"], help="Tu fecha de salida, para las fechas límite")
+    ] = None,
+    como_json: Annotated[bool, typer.Option("--json", help="Salida JSON estable")] = False,
+) -> None:
+    """Qué pide el destino y cada escala o stopover, cuánto tarda, hasta cuándo tramitarlo y qué conviene."""
+    reqs = analizar(
+        _evaluador(),
+        destino.upper(),
+        _codigos(escalas),
+        _codigos(stopover),
+        salida.date() if salida else None,
+        _hoy(),
+    )
+    frases = recomendaciones(reqs)
+    if como_json:
+        datos = {"requisitos": [asdict(q) for q in reqs], "recomendaciones": frases, "aviso": AVISO_VISAS}
+        typer.echo(json.dumps(datos, ensure_ascii=False, default=str))
+        return
+    consola = Console()
+    t = Table(title=f"Visas y trámites para pasaporte {_cargar_perfil().nacionalidad}", title_justify="left")
+    for col in ("País", "Dónde", "Qué pide", "Tiempo", "Costo", "Empieza antes del"):
+        t.add_column(col)
+    for q in reqs:
+        tiempo = q.tiempo or (f"~{q.dias} días (estimado)" if q.dias_estimado else "-")
+        t.add_row(
+            q.pais,
+            DONDE[q.rol],
+            _que_pide(q),
+            tiempo,
+            q.costo or "-",
+            str(q.antes_de) if q.antes_de else "-",
+        )
+    consola.print(t)
+    for f in frases:
+        consola.print(f"• {f}", soft_wrap=True)
+    for q in reqs:
+        if q.fuente:
+            consola.print(f"[dim]{q.pais}: {q.fuente} (verificado {q.verificado_en})[/]", soft_wrap=True)
+    consola.print(f"[yellow]{AVISO_VISAS}[/]")
 
 
 @app.command()

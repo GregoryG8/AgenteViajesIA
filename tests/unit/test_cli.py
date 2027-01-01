@@ -663,3 +663,22 @@ def test_visas_actualizar_baja_la_base_de_todos_los_paises(entorno, monkeypatch)
     assert "KE" in {x["pais"] for x in d["en_linea"]} and "MA" in {x["pais"] for x in d["sin_visa"]}
     assert "JP" in {x["pais"] for x in d["con_visa"]}  # las curadas siguen
     assert "KE" in paises(entorno.invoke(cli.app, ["visas", "--json"]))  # queda guardada
+
+
+def test_visa_dice_que_pide_el_destino_y_cada_escala_y_que_conviene(entorno):
+    args = ["visa", "NRT", "--escalas", "MEX,LHR", "--stopover", "IST", "--salida", "2027-10-26"]
+    r = entorno.invoke(cli.app, [*args, "--json"])
+    assert r.exit_code == 0, r.output
+    d = json.loads(r.output)
+    por = {q["pais"]: q for q in d["requisitos"]}
+    assert [q["pais"] for q in d["requisitos"]] == ["JP", "TR", "MX", "GB"]
+    assert (por["JP"]["rol"], por["JP"]["estado"], por["JP"]["antes_de"]) == (
+        "destino",
+        "requiere_visa",
+        "2027-10-12",
+    )
+    assert (por["GB"]["estado"], por["GB"]["salir"]) == ("libre", "requiere_visa")
+    assert por["MX"]["estado"] == "tramite" and por["TR"]["estado"] == "libre"
+    assert any("no salgas del aeropuerto" in f for f in d["recomendaciones"]) and "oficial" in d["aviso"]
+    r = entorno.invoke(cli.app, args)
+    assert r.exit_code == 0 and "2027-10-12" in r.output and "no oficial" in r.output
