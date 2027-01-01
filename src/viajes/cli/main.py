@@ -3,6 +3,7 @@ import os
 import sys
 from dataclasses import asdict
 from datetime import date, datetime, timedelta
+from decimal import Decimal
 from pathlib import Path
 from typing import Annotated
 
@@ -15,6 +16,7 @@ from viajes.almacen.sqlite_repo import RepoSQLite
 from viajes.dominio.modelos import ConsultaVuelo, Perfil, SolicitudEscalas, SolicitudMatriz, Vuelo
 from viajes.fuentes.google_flights import GoogleFlights
 from viajes.fuentes.serpapi import SerpApi
+from viajes.fuentes.tasas import tasas as tasas_de_cambio
 from viajes.fuentes.travelpayouts import Travelpayouts
 from viajes.programas import programas_en
 from viajes.servicios.busqueda import (
@@ -31,7 +33,7 @@ from viajes.servicios.programa import buscar_programa
 from viajes.visas.base import descargar as descargar_base
 from viajes.visas.base import leer as leer_base
 from viajes.visas.evaluador import GRAVEDAD, Evaluador, aeropuertos_de, cargar_hubs
-from viajes.visas.tramites import TRAMITES, analizar, recomendaciones
+from viajes.visas.tramites import TRAMITES, analizar, costo_numerico, en_moneda, recomendaciones
 
 app = typer.Typer(
     help="Agente de viajes personal. Nunca compra ni reserva: solo busca.", no_args_is_help=True
@@ -465,6 +467,7 @@ def _stopover_a_dict(c, entrada) -> dict:
         "tipo": "stopover",
         "hub": c.hub,
         "precio": int(c.precio),
+        "moneda": c.tiquete1.moneda,
         "dias_ida": c.dias_ida,
         "dias_regreso": c.dias_regreso,
         "horas_en_hub_ida": c.horas_en_hub_ida,
@@ -547,6 +550,8 @@ def estrategias(
     iv = next((o for o in r.opciones if o.estrategia == "ida_vuelta"), None)
     base = iv.precio if iv else None
     opciones = [_estrategia_a_dict(o, s, evaluador, base) for o in r.opciones]
+    tasas = _poner_costos(opciones, s.adultos)
+    vale = _vale_la_pena(opciones, tasas, s.adultos)
     if como_json:
         typer.echo(
             json.dumps(
@@ -559,14 +564,14 @@ def estrategias(
                     "descartados_por_visa": b.descartados_por_visa,
                     "detenido_por": r.detenido_por,
                     "motivo": r.motivo,
-                    "vale_la_pena": _vale_la_pena(opciones),
+                    "vale_la_pena": vale,
                 },
                 ensure_ascii=False,
             )
         )
     else:
         _imprimir_estrategias(s, opciones, b)
-        _imprimir_vale_la_pena(_vale_la_pena(opciones), Console())
+        _imprimir_vale_la_pena(vale, Console())
     if r.detenido_por == "bloqueo":
         raise typer.Exit(EXIT_BLOQUEO)
 
@@ -745,7 +750,8 @@ def mejor(
         else:
             t1, t2 = o["tiquete1"], o["tiquete2"]
             o["tramites"] = _tramites(evaluador, t2["destino"], t1["via"] + t2["via"], [o["hub"]], t1["ida"])
-    vale = _vale_la_pena(opciones)
+    tasas = _poner_costos(opciones, s.adultos)
+    vale = _vale_la_pena(opciones, tasas, s.adultos)
     if como_json:
         typer.echo(
             json.dumps(
@@ -1058,9 +1064,43 @@ def _tramite_corto(t: dict) -> str:
     return texto + (f", antes del {t['antes_de']}" if t["antes_de"] else ", sin tiempo confirmado")
 
 
-def _vale_la_pena(opciones: list[dict]) -> list[str]:
-    """Lo más barato de cada lista frente a lo más barato sin visa, y qué trámites pide a cambio."""
-    # shortcut: no suma el costo de los trámites al precio (vienen en KRW, USD...), falta una tasa de cambio
+def _tasas() -> dict[str, float] | None:
+    return tasas_de_cambio(_ruta_db().parent / "tasas.json", _hoy())
+
+
+def _costo(
+    tramites: list[dict], moneda: str, tasas: dict | None, personas: int
+) -> tuple[int | None, list[str]]:
+    """Costo de los trámites en la moneda del tiquete para todos los viajeros, y países sin costo conocido."""
+    total, sin_dato = Decimal(0), []
+    for t in tramites:
+        if t["estado"] not in ("tramite", "requiere_visa"):
+            continue
+        c = costo_numerico(t["costo"])
+        valor = en_moneda(c, moneda, tasas) if c else None
+        if valor is None:
+            sin_dato.append(t["pais"])
+        else:
+            total += valor * personas
+    return (None if sin_dato else round(total)), sin_dato
+
+
+def _poner_costos(opciones: list[dict], personas: int) -> dict | None:
+    """Pone `costo_tramites` en cada opción; baja tasas de cambio solo si algún costo está en otra moneda."""
+    otras = {
+        c[1]
+        for o in opciones
+        for t in o["tramites"]
+        if (c := costo_numerico(t["costo"])) and c[0] and c[1] != o["moneda"]
+    }
+    tasas = _tasas() if otras else None
+    for o in opciones:
+        o["costo_tramites"] = _costo(o["tramites"], o["moneda"], tasas, personas)[0]
+    return tasas
+
+
+def _vale_la_pena(opciones: list[dict], tasas: dict | None = None, personas: int = 1) -> list[str]:
+    """Lo más barato de cada lista frente a lo más barato sin visa, menos lo que cuestan sus trámites."""
     mejores: dict[str, dict] = {}
     for o in sorted(opciones, key=lambda o: o["precio"]):
         mejores.setdefault(o["lista"], o)
@@ -1069,16 +1109,28 @@ def _vale_la_pena(opciones: list[dict]) -> list[str]:
     frases = []
     for lista, o in mejores.items():
         pide = "; ".join(_tramite_corto(t) for t in o["tramites"] if t["rol"] != "destino") or "nada más"
-        ahorro, nombre = sin["precio"] - o["precio"], CORTOS_LISTAS[lista]
-        if ahorro > 0:
-            frases.append(f"{nombre}: ahorras {_monto(ahorro, o['moneda'])} frente a sin visa; pide: {pide}.")
-        else:
+        ahorro, nombre, m = sin["precio"] - o["precio"], CORTOS_LISTAS[lista], o["moneda"]
+        if ahorro <= 0:
             frases.append(f"{nombre}: no ahorra frente a sin visa, no vale la pena ({pide}).")
+            continue
+        extra = [t for t in o["tramites"] if t["rol"] != "destino"]
+        costo, sin_dato = _costo(extra, m, tasas, personas)
+        if sin_dato:
+            cuanto = f"costo sin dato de {', '.join(sin_dato)}: réstalo tú"
+        elif costo < ahorro:
+            neto = _monto(ahorro - costo, m)
+            cuanto = f"los trámites cuestan ~{_monto(costo, m)}: te quedan ~{neto}, vale la pena"
+        else:
+            cuanto = f"los trámites cuestan ~{_monto(costo, m)}, más que el ahorro: no vale la pena"
+        frases.append(f"{nombre}: ahorras {_monto(ahorro, m)} frente a sin visa; {cuanto}; pide: {pide}.")
     return frases
 
 
 def _imprimir_tramites(o: dict, consola: Console) -> None:
-    consola.print(f"   Trámites: {' · '.join(_tramite_corto(t) for t in o['tramites'])}", soft_wrap=True)
+    total = "" if o["costo_tramites"] is None else f" · total ~{_monto(o['costo_tramites'], o['moneda'])}"
+    consola.print(
+        f"   Trámites: {' · '.join(_tramite_corto(t) for t in o['tramites'])}{total}", soft_wrap=True
+    )
 
 
 def _imprimir_vale_la_pena(frases: list[str], consola: Console) -> None:
@@ -1286,6 +1338,8 @@ def visa(
     for q in reqs:
         if q.fuente:
             consola.print(f"[dim]{q.pais}: {q.fuente} (verificado {q.verificado_en})[/]", soft_wrap=True)
+        if q.costo_fuente:
+            consola.print(f"[dim]{q.pais}, costo: {q.costo_fuente}[/]", soft_wrap=True)
     consola.print(f"[yellow]{AVISO_VISAS}[/]")
 
 

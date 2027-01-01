@@ -4,8 +4,10 @@ Una escala con el mismo tiquete usa `transito` (sin salir del aeropuerto); desti
 `entrada`. Nada de esto es oficial: cada requisito lleva su fuente y la fecha en que se verificó.
 """
 
+import re
 from dataclasses import dataclass, field
 from datetime import date, timedelta
+from decimal import Decimal
 
 from viajes.visas.evaluador import Evaluador
 
@@ -26,6 +28,28 @@ TRAMITES = {
 }
 
 
+MONTO = re.compile(r"(\d[\d.]*(?:,\d+)?)\s*([A-Z]{3})\b")
+
+
+def costo_numerico(texto: str | None) -> tuple[Decimal, str] | None:
+    """Primer «monto MONEDA» del texto de la regla (10.000,5 KRW); «gratis» sin monto es 0."""
+    if not texto:
+        return None
+    if m := MONTO.search(texto):
+        return Decimal(m[1].replace(".", "").replace(",", ".")), m[2]
+    return (Decimal(0), "") if texto.lower().startswith("gratis") else None
+
+
+def en_moneda(costo: tuple[Decimal, str], moneda: str, tasas: dict[str, float] | None) -> Decimal | None:
+    """El costo en `moneda` con tasas por USD; None si falta la tasa (no se inventa)."""
+    monto, de = costo
+    if monto == 0 or de == moneda:
+        return monto
+    if tasas and de in tasas and moneda in tasas:
+        return monto / Decimal(str(tasas[de])) * Decimal(str(tasas[moneda]))
+    return None
+
+
 @dataclass
 class Requisito:
     pais: str
@@ -38,6 +62,7 @@ class Requisito:
     costo: str | None = None
     nota: str = ""
     fuente: str | None = None
+    costo_fuente: str | None = None
     verificado_en: date | None = None
     exime_con: list[str] = field(default_factory=list)
     opciones: list[dict] = field(default_factory=list)
@@ -78,9 +103,10 @@ def analizar(
                 tiempo=r.get("tiempo"),
                 costo=r.get("costo"),
                 nota=r.get("nota", f"Sin regla para pasaporte {ev.perfil.nacionalidad}."),
-                fuente=r.get("fuente"),
+                fuente=r.get("transito_fuente" if rol == "escala" else "fuente", r.get("fuente")),
+                costo_fuente=r.get("costo_fuente"),
                 verificado_en=r.get("verificado_en"),
-                exime_con=r.get("exime_con", []),
+                exime_con=ev.exime(r, "transito" if rol == "escala" else "entrada") if r else [],
                 opciones=r.get("opciones", []),
             )
             if estado in ("tramite", "requiere_visa"):
@@ -99,6 +125,7 @@ def analizar(
 
 def recomendaciones(reqs: list[Requisito]) -> list[str]:
     """Qué hacer, país por país, en frases cortas."""
+    necesarias = {q.pais for q in reqs if q.estado == "requiere_visa"}  # visas que el viaje ya obliga a sacar
     frases = []
     for q in reqs:
         lugar = {
@@ -125,7 +152,9 @@ def recomendaciones(reqs: list[Requisito]) -> list[str]:
             elif q.antes_de:
                 aprox = " (estimado)" if q.dias_estimado else ""
                 frases.append(f"{lugar}: {que}, ~{q.dias} días{aprox}; empieza antes del {q.antes_de}.")
-            if otras := [v for v in q.exime_con if v != q.pais]:
+            if ya := [v for v in q.exime_con if v in necesarias and v != q.pais]:
+                frases.append(f"{lugar}: la visa de {ya[0]} que ya necesitas en este viaje te exime aquí.")
+            elif otras := [v for v in q.exime_con if v != q.pais]:
                 frases.append(f"{lugar}: con visa vigente de {', '.join(otras)} no la necesitarías.")
             necesita = "transito" if q.rol == "escala" else "entrada"
             utiles = [o for o in q.opciones if necesita in o["cubre"]]

@@ -1,8 +1,9 @@
 from datetime import date
+from decimal import Decimal
 
 from viajes.dominio.modelos import Perfil
 from viajes.visas.evaluador import Evaluador
-from viajes.visas.tramites import analizar, recomendaciones
+from viajes.visas.tramites import analizar, costo_numerico, en_moneda, recomendaciones
 
 # reglas sintéticas (no son las de reglas.toml): cubren cada caso del análisis
 BASE = {"exime_con": [], "nota": "n", "fuente": "https://x.test", "verificado_en": date(2026, 12, 1)}
@@ -92,3 +93,22 @@ def test_avisa_las_reglas_con_mas_de_6_meses_sin_verificar():
     pe = analizar(ev(), "LIM", hoy=HOY)[0]
     assert pe.vieja and "2026-01-01" in " ".join(recomendaciones([pe]))
     assert not analizar(ev(), "NRT", hoy=HOY)[0].vieja
+
+
+def test_el_costo_se_lee_del_texto_de_la_regla_y_se_convierte_con_las_tasas():
+    assert costo_numerico("10.000 KRW") == (Decimal(10000), "KRW")
+    assert costo_numerico("~52 USD") == (Decimal(52), "USD")
+    assert costo_numerico("185 USD (más 250 USD si ya se cobra)") == (Decimal(185), "USD")
+    assert costo_numerico("gratis con Saudia; con flynas ~40 SAR + seguro") == (Decimal(40), "SAR")
+    assert costo_numerico("gratis para colombianos") == (Decimal(0), "")
+    assert costo_numerico("según el consulado") is None and costo_numerico(None) is None
+    tasas = {"USD": 1.0, "COP": 4000.0, "KRW": 1250.0}
+    assert en_moneda((Decimal(10000), "KRW"), "COP", tasas) == Decimal(32000)
+    assert en_moneda((Decimal(0), ""), "COP", None) == 0 and en_moneda((Decimal(5), "COP"), "COP", None) == 5
+    assert en_moneda((Decimal(40), "SAR"), "COP", tasas) is None  # sin tasa: no se inventa
+
+
+def test_si_el_viaje_ya_pide_una_visa_que_exime_a_otro_pais_lo_dice():
+    reqs = analizar(ev(), "SJO", escalas=["MIA"], hoy=HOY)  # Costa Rica se exime con la visa de EE. UU.
+    assert "la visa de US que ya necesitas" in " ".join(recomendaciones(reqs))
+    assert "ya necesitas" not in " ".join(recomendaciones(analizar(ev(), "SJO", hoy=HOY)))

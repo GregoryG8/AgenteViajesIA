@@ -2,7 +2,7 @@ from datetime import date, datetime
 from decimal import Decimal
 
 from viajes.dominio.modelos import Perfil, Tramo, Vuelo
-from viajes.visas.evaluador import Evaluador, cargar_reglas
+from viajes.visas.evaluador import Evaluador, cargar_hubs, cargar_paises, cargar_reglas
 
 T = datetime(2027, 11, 5, 8, 0)
 ESTADOS = {"libre", "tramite", "sin_dato", "requiere_visa"}
@@ -73,12 +73,20 @@ def test_toda_regla_tiene_fuente_y_fecha_de_verificacion():
 def test_hubs_permitidos_excluyen_paises_que_exigen_visa():
     hubs = Evaluador(SIN_VISAS).hubs("CLO", "NRT")
     assert {"MAD", "IST", "BOG", "HND"} <= set(hubs)
-    assert {"PTY", "DOH", "LHR", "PEK"} <= set(hubs)  # libres o sin_dato: se buscan y se marcan
-    assert not {"MIA", "JFK", "YYZ"} & set(hubs)
+    assert {"PTY", "DOH", "PEK"} <= set(hubs)  # libres o sin_dato: se buscan y se marcan
+    assert not {"MIA", "JFK", "YYZ", "LHR"} & set(hubs)  # el Reino Unido pide visa aun sin salir
 
 
 def test_hubs_incluyen_eeuu_si_el_perfil_tiene_visa():
     assert "MIA" in Evaluador(Perfil(nacionalidad="CO", visas=["US"])).hubs("CLO", "NRT")
+
+
+def test_una_visa_que_solo_exime_el_transito_no_abre_la_entrada():
+    con_us = Evaluador(Perfil(nacionalidad="CO", visas=["US"]))
+    assert con_us._regla("GB", "transito").estado == "libre"  # con visa de EE. UU. la escala no pide DATV
+    assert con_us._regla("GB", "entrada").estado == "requiere_visa"
+    assert "LHR" in con_us.hubs("CLO", "NRT")
+    assert Evaluador(SIN_VISAS)._regla("GB", "transito").estado == "requiere_visa"
 
 
 TRAMITES = {"autorizacion", "evisa", "visa_llegada", "consular"}
@@ -158,3 +166,23 @@ def test_dias_y_opciones_de_las_reglas_tienen_el_formato_que_usa_el_analisis():
             assert isinstance(r.get("dias", 0), int) and r.get("dias", 0) >= 0, (nacionalidad, pais)
             for o in r.get("opciones", []):
                 assert o["nombre"] and set(o["cubre"]) <= {"transito", "entrada"}, (nacionalidad, pais, o)
+
+
+def test_la_lista_de_escalas_aplica_las_exenciones_de_transito():
+    escala = dict(Evaluador(Perfil(nacionalidad="CO", visas=["US"])).listas()["escala"])
+    assert escala["GB"] == "libre" and dict(Evaluador(SIN_VISAS).listas()["escala"])["GB"] == "requiere_visa"
+
+
+def test_todo_pais_con_hub_tiene_regla_curada_de_transito():
+    paises = cargar_paises()
+    hubs = {paises[h] for h in cargar_hubs()}
+    for nacionalidad, reglas in cargar_reglas().items():
+        faltan = sorted(p for p in hubs - {nacionalidad} if "transito" not in reglas.get(p, {}))
+        assert not faltan, (nacionalidad, faltan)
+
+
+def test_las_fuentes_extra_de_costo_y_transito_son_enlaces():
+    for nacionalidad, paises in cargar_reglas().items():
+        for pais, r in paises.items():
+            for k in ("costo_fuente", "transito_fuente"):
+                assert r.get(k, "https://").startswith("https://"), (nacionalidad, pais, k)

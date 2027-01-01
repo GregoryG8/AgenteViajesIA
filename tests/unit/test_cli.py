@@ -88,6 +88,7 @@ def entorno(tmp_path, monkeypatch):
     FuenteFalsa.precio_ruta = {}
     monkeypatch.setattr(cli, "GoogleFlights", FuenteFalsa)
     monkeypatch.setattr(cli, "_hoy", lambda: date(2026, 12, 29))  # se vende hasta el 2027-11-24
+    monkeypatch.setattr(cli, "_tasas", lambda: None)  # sin tasas de cambio salvo que el test las ponga
     return CliRunner()
 
 
@@ -341,13 +342,13 @@ def test_comando_visas_lista_por_categorias(entorno):
     listas = json.loads(r.output)
     assert "ES" in [x["pais"] for x in listas["sin_visa"]]
     assert "JP" in [x["pais"] for x in listas["con_visa"]]
-    assert {"pais": "GB", "transito": "libre"} in [
+    assert {"pais": "CN", "transito": "libre"} in [
         {k: x[k] for k in ("pais", "transito")} for x in listas["escala"]
     ]
 
 
 def test_mejor_agrupa_opciones_por_lista_de_visa(entorno):
-    FuenteFalsa.via = "LHR"  # Londres: conexión sin salir, entrar exige visa
+    FuenteFalsa.via = "PEK"  # Pekín: conexión sin salir hasta 24 h, entrar exige visa
     r = entorno.invoke(cli.app, MEJOR)
     assert r.exit_code == 0, r.output
     listas = {o["lista"] for o in json.loads(r.output)["opciones"]}
@@ -667,26 +668,32 @@ def test_visas_actualizar_baja_la_base_de_todos_los_paises(entorno, monkeypatch)
 
 
 def test_visa_dice_que_pide_el_destino_y_cada_escala_y_que_conviene(entorno):
-    args = ["visa", "NRT", "--escalas", "MEX,LHR", "--stopover", "IST", "--salida", "2027-10-26"]
+    args = ["visa", "NRT", "--escalas", "MEX,PEK,LHR", "--stopover", "IST", "--salida", "2027-10-26"]
     r = entorno.invoke(cli.app, [*args, "--json"])
     assert r.exit_code == 0, r.output
     d = json.loads(r.output)
     por = {q["pais"]: q for q in d["requisitos"]}
-    assert [q["pais"] for q in d["requisitos"]] == ["JP", "TR", "MX", "GB"]
+    assert [q["pais"] for q in d["requisitos"]] == ["JP", "TR", "MX", "CN", "GB"]
     assert (por["JP"]["rol"], por["JP"]["estado"], por["JP"]["antes_de"]) == (
         "destino",
         "requiere_visa",
         "2027-10-12",
     )
-    assert (por["GB"]["estado"], por["GB"]["salir"]) == ("libre", "requiere_visa")
+    assert (por["CN"]["estado"], por["CN"]["salir"]) == ("libre", "requiere_visa")
+    assert por["GB"]["estado"] == "requiere_visa"  # Reino Unido: visa aun sin salir del aeropuerto
+    assert por["JP"]["costo"] == "gratis para colombianos" and "emb-japan" in por["JP"]["costo_fuente"]
+    assert any("con visa vigente de US" in f for f in d["recomendaciones"])  # la de EE. UU. la exime
     assert por["MX"]["estado"] == "tramite" and por["TR"]["estado"] == "libre"
     assert any("no salgas del aeropuerto" in f for f in d["recomendaciones"]) and "oficial" in d["aviso"]
     r = entorno.invoke(cli.app, args)
     assert r.exit_code == 0 and "2027-10-12" in r.output and "no oficial" in r.output
 
 
-def test_mejor_dice_los_tramites_de_cada_opcion_y_si_vale_la_pena_la_visa(entorno):
-    FuenteFalsa.vias = ["MIA", "MAD", "LHR"]  # EE. UU. es la más barata (100.000 menos que Madrid)
+def test_mejor_dice_los_tramites_de_cada_opcion_y_si_vale_la_pena_la_visa(entorno, monkeypatch):
+    FuenteFalsa.vias = ["MIA", "MAD", "PEK"]  # EE. UU. es la más barata (100.000 menos que Madrid)
+    r = entorno.invoke(cli.app, [*MEJOR, "--incluir-con-visa"])
+    assert "costo sin dato" in " ".join(json.loads(r.output)["vale_la_pena"])  # sin tasas no se suma
+    monkeypatch.setattr(cli, "_tasas", lambda: {"USD": 1.0, "COP": 4000.0})  # sintéticas
     r = entorno.invoke(cli.app, [*MEJOR, "--incluir-con-visa"])
     assert r.exit_code == 0, r.output
     d = json.loads(r.output)
@@ -695,9 +702,11 @@ def test_mejor_dice_los_tramites_de_cada_opcion_y_si_vale_la_pena_la_visa(entorn
     assert paises["JP"]["rol"] == "destino" and paises["JP"]["antes_de"]  # el destino va en todas
     assert (paises["US"]["rol"], paises["US"]["estado"]) == ("escala", "requiere_visa")
     assert [t["pais"] for t in por_lista["sin_visa"]["tramites"]] == ["JP"]
-    assert por_lista["escala"]["tramites"][1]["salir"] == "requiere_visa"  # Londres: no salir
+    assert por_lista["escala"]["tramites"][1]["salir"] == "requiere_visa"  # Pekín: no salir
     vale = " ".join(d["vale_la_pena"])
     assert "ahorras 100.000 COP" in vale and "US" in vale
-    assert "no salgas del aeropuerto" in vale  # la de Londres cuesta más, pero se dice qué pide
+    assert "740.000 COP" in vale and "no vale la pena" in vale  # visa de EE. UU.: 185 USD x 4000
+    assert por_lista["con_visa"]["costo_tramites"] == 740_000  # Japón no cobra a colombianos
+    assert "no salgas del aeropuerto" in vale  # la de Pekín cuesta más, pero se dice qué pide
     r = entorno.invoke(cli.app, [*MEJOR[:-1], "--incluir-con-visa"])
     assert "¿Vale la pena?" in r.output and "Trámites:" in r.output

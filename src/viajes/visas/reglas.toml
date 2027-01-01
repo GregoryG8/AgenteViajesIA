@@ -15,6 +15,8 @@ entrada = "requiere_visa"
 tramite = "consular"
 exime_con = ["US"]
 nota = "EE. UU. no tiene tránsito sin visa: hace falta visa C-1 o B1/B2 con entrevista consular."
+costo = "185 USD (más 250 USD de «visa integrity fee» si ya se cobra)"
+costo_fuente = "https://www.visa-requirements.io/blog/us-visa-fees-2026/"
 opciones = [
   { nombre = "B1/B2 (turismo)", cubre = ["transito", "entrada"] },
   { nombre = "C-1 (tránsito)", cubre = ["transito"] },
@@ -36,13 +38,16 @@ fuente = "https://www.canada.ca/en/immigration-refugees-citizenship/services/vis
 verificado_en = 2026-12-22
 
 [CO.JP]
-transito = "sin_dato"
+transito = "libre"
 entrada = "requiere_visa"
 tramite = "consular"
 tiempo = "mínimo 10 días hábiles (sin trámite urgente)"
 dias = 14  # para calcular la fecha límite; ver `tiempo`
+costo = "gratis para colombianos"
+costo_fuente = "https://www.colombia.emb-japan.go.jp/itpr_es/rtaFAQ.html"
 exime_con = []
-nota = "Visa de turismo en la Embajada de Japón en Bogotá; Colombia no está en la lista de eVisa de Japón."
+nota = "Visa de turismo en la Embajada de Japón en Bogotá; Colombia no está en la lista de eVisa de Japón. Escala sin pasar migración: sin visa (embajada de Japón en Australia, 1-jul-2026, leído del índice del buscador porque los sitios de las embajadas bloquean lectores automáticos); cambiar de aeropuerto (NRT↔HND) es pasar migración."
+transito_fuente = "https://www.au.emb-japan.go.jp/itpr_en/visa_transit_en.html"
 fuente = "https://www.colombia.emb-japan.go.jp/files/100407421.pdf"
 verificado_en = 2026-12-22
 
@@ -280,13 +285,14 @@ fuente = "https://www.roc-taiwan.org/nzakl_en/post/6877.html"
 verificado_en = 2026-12-22
 
 [CO.GB]
-transito = "libre"
+transito = "requiere_visa"
 entrada = "requiere_visa"
 tramite = "consular"
 exime_con = []
-nota = "Tránsito sin salir del aeropuerto sin visa (DATV) desde el 3-jul-2025; entrar o cambiar de aeropuerto exige visa."
-fuente = "https://www.gov.uk/government/news/no-airside-transit-visa-requiered-for-colombians-travelling-through-the-uk"
-verificado_en = 2026-12-22
+exime_transito_con = ["US", "CA", "AU", "NZ"]
+nota = "Colombia está en la lista que pide visa para entrar o transitar: aun sin salir del aeropuerto hace falta la de tránsito (DATV), salvo con visa o residencia vigente de EE. UU., Canadá, Australia o Nueva Zelanda (o residencia del EEE/Suiza; ver la lista completa). La noticia de 2014 que la quitaba ya no aplica."
+fuente = "https://www.gov.uk/government/publications/uk-visa-requirements-list-for-carriers/uk-visa-requirements-for-international-carriers"
+verificado_en = 2027-01-01
 
 # Asia (posibles stopovers camino a Japón). Cancillería mayo 2026 salvo que se indique otra fuente.
 

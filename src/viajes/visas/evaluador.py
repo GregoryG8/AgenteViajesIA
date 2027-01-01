@@ -75,10 +75,15 @@ class Evaluador:
             return Migracion(
                 "sin_dato", [f"{pais}: sin regla para pasaporte {self.perfil.nacionalidad}; verifica."]
             )
-        if set(r["exime_con"]) & set(self.perfil.visas):
+        if set(self.exime(r, tipo)) & set(self.perfil.visas):
             return Migracion("libre")
         estado = r[tipo]
         return Migracion(estado, [] if estado == "libre" else [f"{pais}: {r['nota']} ({r['fuente']})"])
+
+    @staticmethod
+    def exime(regla: dict, tipo: str) -> list[str]:
+        """Visas que eximen de esta regla; `exime_transito_con` solo sirve para la escala sin salir."""
+        return regla["exime_con"] + (regla.get("exime_transito_con", []) if tipo == "transito" else [])
 
     def transito(self, v: Vuelo) -> Migracion:
         extremos = {self.paises.get(v.origen), self.paises.get(v.destino)}
@@ -151,10 +156,10 @@ class Evaluador:
                 listas["sin_visa"].append((pais, r))
             elif entrada == "tramite" and r.get("tramite") in ("autorizacion", "evisa", "visa_llegada"):
                 listas["en_linea"].append((pais, r))
-                listas["escala"].append((pais, r["transito"]))
+                listas["escala"].append((pais, self._regla(pais, "transito").estado))
             elif entrada in ("tramite", "requiere_visa"):
                 listas["con_visa"].append((pais, r))
-                listas["escala"].append((pais, r["transito"]))
+                listas["escala"].append((pais, self._regla(pais, "transito").estado))
             else:
                 listas["sin_dato"].append((pais, r))
         return listas
