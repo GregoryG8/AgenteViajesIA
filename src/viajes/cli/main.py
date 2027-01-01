@@ -559,12 +559,14 @@ def estrategias(
                     "descartados_por_visa": b.descartados_por_visa,
                     "detenido_por": r.detenido_por,
                     "motivo": r.motivo,
+                    "vale_la_pena": _vale_la_pena(opciones),
                 },
                 ensure_ascii=False,
             )
         )
     else:
         _imprimir_estrategias(s, opciones, b)
+        _imprimir_vale_la_pena(_vale_la_pena(opciones), Console())
     if r.detenido_por == "bloqueo":
         raise typer.Exit(EXIT_BLOQUEO)
 
@@ -582,6 +584,7 @@ def _estrategia_a_dict(o, s: SolicitudEscalas, evaluador: Evaluador, base) -> di
         "hub": o.hub,
         "regreso_desde": o.regreso_desde,
         "lista": evaluador.categoria(s.origen, s.destino, conexiones, stopover=o.hub or otro_pais),
+        "tramites": _tramites(evaluador, s.destino, conexiones, [x for x in (o.hub, otro_pais) if x], s.ida),
         "advertencias": o.advertencias,
         "tiquetes": [_a_dict(v) for v in o.vuelos],
     }
@@ -627,6 +630,7 @@ def _imprimir_estrategias(s: SolicitudEscalas, opciones: list[dict], b) -> None:
         for i, o in enumerate(opciones, 1):
             for v in o["tiquetes"]:
                 consola.print(f"{i}. {v['url']}", soft_wrap=True)
+            _imprimir_tramites(o, consola)
             for a in o["advertencias"]:
                 consola.print(f"   [yellow]⚠ {a}[/]", soft_wrap=True)
     if b.hubs_con_visa:
@@ -735,6 +739,13 @@ def mejor(
             elegidas.append(o)
     flexibles = _flexibles(opciones)  # con todas las opciones, no solo el top
     opciones = elegidas
+    for o in opciones:
+        if o["tipo"] == "directo":
+            o["tramites"] = _tramites(evaluador, o["destino"], o["via"], [], o["ida"])
+        else:
+            t1, t2 = o["tiquete1"], o["tiquete2"]
+            o["tramites"] = _tramites(evaluador, t2["destino"], t1["via"] + t2["via"], [o["hub"]], t1["ida"])
+    vale = _vale_la_pena(opciones)
     if como_json:
         typer.echo(
             json.dumps(
@@ -749,12 +760,14 @@ def mejor(
                     "motivo": b.motivo,
                     "prefiltro": b.prefiltro,
                     "flexibles": flexibles,
+                    "vale_la_pena": vale,
                 },
                 ensure_ascii=False,
             )
         )
     else:
         _imprimir_mejor(opciones, b, evaluador.destino(destino.upper()))
+        _imprimir_vale_la_pena(vale, Console())
         _imprimir_flexibles(flexibles)
     if b.detenido_por == "bloqueo":
         raise typer.Exit(EXIT_BLOQUEO)
@@ -1021,6 +1034,63 @@ LISTAS_VUELO = {
 }
 
 
+def _tramites(
+    ev: Evaluador, destino: str, escalas: list[str], stopovers: list[str], salida: str
+) -> list[dict]:
+    """Lo que pide cada país de una opción (el destino siempre; escalas y stopover si piden algo)."""
+    reqs = analizar(ev, destino, escalas, stopovers, date.fromisoformat(str(salida)), _hoy())
+    campos = ("pais", "rol", "estado", "tramite", "dias", "tiempo", "costo", "salir", "alcanza")
+    return [
+        {**{k: getattr(q, k) for k in campos}, "antes_de": str(q.antes_de) if q.antes_de else None}
+        for q in reqs
+        if q.rol == "destino" or q.estado != "libre" or q.salir
+    ]
+
+
+def _tramite_corto(t: dict) -> str:
+    if t["estado"] == "libre":
+        return f"{t['pais']}: no salgas del aeropuerto"
+    if t["estado"] == "sin_dato":
+        return f"{t['pais']}: sin dato, verifica"
+    texto = f"{t['pais']} {TRAMITES.get(t['tramite'], 'trámite')}" + (f" {t['costo']}" if t["costo"] else "")
+    if t["alcanza"] is False:
+        return texto + f" (no alcanza: ~{t['dias']} días)"
+    return texto + (f", antes del {t['antes_de']}" if t["antes_de"] else ", sin tiempo confirmado")
+
+
+def _vale_la_pena(opciones: list[dict]) -> list[str]:
+    """Lo más barato de cada lista frente a lo más barato sin visa, y qué trámites pide a cambio."""
+    # shortcut: no suma el costo de los trámites al precio (vienen en KRW, USD...), falta una tasa de cambio
+    mejores: dict[str, dict] = {}
+    for o in sorted(opciones, key=lambda o: o["precio"]):
+        mejores.setdefault(o["lista"], o)
+    if (sin := mejores.pop("sin_visa", None)) is None:
+        return []
+    frases = []
+    for lista, o in mejores.items():
+        pide = "; ".join(_tramite_corto(t) for t in o["tramites"] if t["rol"] != "destino") or "nada más"
+        ahorro, nombre = sin["precio"] - o["precio"], CORTOS_LISTAS[lista]
+        if ahorro > 0:
+            frases.append(f"{nombre}: ahorras {_monto(ahorro, o['moneda'])} frente a sin visa; pide: {pide}.")
+        else:
+            frases.append(f"{nombre}: no ahorra frente a sin visa, no vale la pena ({pide}).")
+    return frases
+
+
+def _imprimir_tramites(o: dict, consola: Console) -> None:
+    consola.print(f"   Trámites: {' · '.join(_tramite_corto(t) for t in o['tramites'])}", soft_wrap=True)
+
+
+def _imprimir_vale_la_pena(frases: list[str], consola: Console) -> None:
+    if frases:
+        consola.print("[bold]¿Vale la pena?[/] (lo más barato de cada lista frente a lo más barato sin visa)")
+        for f in frases:
+            consola.print(f"• {f}", soft_wrap=True)
+        consola.print(
+            f"[dim]{AVISO_VISAS} Detalle por país: viajes visa DESTINO --escalas ... --salida ...[/]"
+        )
+
+
 def _imprimir_mejor(opciones: list[dict], b, destino) -> None:
     consola = Console()
     if destino.estado != "libre":
@@ -1066,6 +1136,7 @@ def _imprimir_mejor(opciones: list[dict], b, destino) -> None:
     for i, o in enumerate(opciones, 1):
         urls = [o["url"]] if o["tipo"] == "directo" else [o["tiquete1"]["url"], o["tiquete2"]["url"]]
         consola.print(f"{i}. " + "\n   ".join(urls), soft_wrap=True)
+        _imprimir_tramites(o, consola)
         for nota in _visa_de(o)[1]:
             consola.print(f"   [yellow]⚠ {nota}[/]", soft_wrap=True)
         for p in programas_en(o.get("via", []), o.get("programas", [])):

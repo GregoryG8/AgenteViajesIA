@@ -626,6 +626,7 @@ def test_estrategias_compara_todo_contra_la_ida_y_vuelta_con_advertencias(entorn
     assert por[("stopover", "MAD")]["advertencias"] and por[("open_jaw", "KIX")]["advertencias"]
     assert [t["origen"] for t in por[("stopover", "MAD")]["tiquetes"]] == ["BOG", "MAD"]
     assert {o["lista"] for o in d["opciones"]} == {"sin_visa"}
+    assert all(o["tramites"][0]["pais"] == "JP" for o in d["opciones"]) and d["vale_la_pena"] == []
     r = entorno.invoke(cli.app, ESTRATEGIAS)  # sin open-jaw, también la tabla
     assert r.exit_code == 0, r.output
     assert "Stopover en MAD" in r.output and "⚠" in r.output
@@ -682,3 +683,21 @@ def test_visa_dice_que_pide_el_destino_y_cada_escala_y_que_conviene(entorno):
     assert any("no salgas del aeropuerto" in f for f in d["recomendaciones"]) and "oficial" in d["aviso"]
     r = entorno.invoke(cli.app, args)
     assert r.exit_code == 0 and "2027-10-12" in r.output and "no oficial" in r.output
+
+
+def test_mejor_dice_los_tramites_de_cada_opcion_y_si_vale_la_pena_la_visa(entorno):
+    FuenteFalsa.vias = ["MIA", "MAD", "LHR"]  # EE. UU. es la más barata (100.000 menos que Madrid)
+    r = entorno.invoke(cli.app, [*MEJOR, "--incluir-con-visa"])
+    assert r.exit_code == 0, r.output
+    d = json.loads(r.output)
+    por_lista = {o["lista"]: o for o in d["opciones"] if o["tipo"] == "directo"}
+    paises = {t["pais"]: t for t in por_lista["con_visa"]["tramites"]}
+    assert paises["JP"]["rol"] == "destino" and paises["JP"]["antes_de"]  # el destino va en todas
+    assert (paises["US"]["rol"], paises["US"]["estado"]) == ("escala", "requiere_visa")
+    assert [t["pais"] for t in por_lista["sin_visa"]["tramites"]] == ["JP"]
+    assert por_lista["escala"]["tramites"][1]["salir"] == "requiere_visa"  # Londres: no salir
+    vale = " ".join(d["vale_la_pena"])
+    assert "ahorras 100.000 COP" in vale and "US" in vale
+    assert "no salgas del aeropuerto" in vale  # la de Londres cuesta más, pero se dice qué pide
+    r = entorno.invoke(cli.app, [*MEJOR[:-1], "--incluir-con-visa"])
+    assert "¿Vale la pena?" in r.output and "Trámites:" in r.output
