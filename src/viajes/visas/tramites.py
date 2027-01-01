@@ -11,10 +11,11 @@ from decimal import Decimal
 
 from viajes.dominio.modelos import Pasaporte
 from viajes.visas.evaluador import Evaluador
+from viajes.visas.vigencia import AL_DIA
 
 # días que suele tardar cada tipo si la regla no trae `dias`; la consular no se estima (puede ser meses)
 DIAS_POR_TIPO = {"visa_llegada": 0, "autorizacion": 3, "evisa": 7}
-VIEJA = timedelta(days=183)
+VIEJA = AL_DIA  # el mismo umbral que viajes revisar
 CUBRE = {"transito": "la escala", "entrada": "la entrada al país"}
 PARA_SALIR = {
     "tramite": "pide un trámite",
@@ -70,7 +71,7 @@ class Requisito:
     salir: str | None = None  # en una escala: qué pide `entrada` si sales del aeropuerto
     antes_de: date | None = None  # empieza el trámite a más tardar este día
     alcanza: bool | None = None  # None: no se sabe cuánto tarda
-    vieja: bool = False  # la regla lleva más de 6 meses sin verificar
+    vieja: bool = False  # la regla lleva más de 90 días sin verificar
 
 
 def _pais(ev: Evaluador, codigo: str) -> str:

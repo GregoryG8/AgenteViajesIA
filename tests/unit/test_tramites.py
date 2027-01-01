@@ -104,7 +104,7 @@ def test_una_visa_vigente_del_perfil_quita_el_requisito_y_dice_cual_otra_serviri
     assert "US" in " ".join(recomendaciones([cr]))  # con visa de EE. UU. no la necesitarías
 
 
-def test_avisa_las_reglas_con_mas_de_6_meses_sin_verificar():
+def test_avisa_las_reglas_con_mas_de_90_dias_sin_verificar():
     pe = analizar(ev(), "LIM", hoy=HOY)[0]
     assert pe.vieja and "2026-01-01" in " ".join(recomendaciones([pe]))
     assert not analizar(ev(), "NRT", hoy=HOY)[0].vieja

@@ -1,4 +1,5 @@
 import json
+import os
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 
@@ -90,6 +91,7 @@ def entorno(tmp_path, monkeypatch):
     monkeypatch.setattr(cli, "GoogleFlights", FuenteFalsa)
     monkeypatch.setattr(cli, "_hoy", lambda: date(2026, 12, 29))  # se vende hasta el 2027-11-24
     monkeypatch.setattr(cli, "_tasas", lambda: None)  # sin tasas de cambio salvo que el test las ponga
+    monkeypatch.setattr(cli, "PAUSA_PAGINAS", (0.0, 0.0))
     return CliRunner()
 
 
@@ -650,22 +652,36 @@ def test_la_matriz_advierte_el_autotransbordo(entorno, monkeypatch):
     assert "Autotransbordo" in entorno.invoke(cli.app, [*ARGS, "--incluir-con-visa"]).output
 
 
-def test_visas_actualizar_baja_la_base_de_todos_los_paises(entorno, monkeypatch):
+def test_la_base_de_passport_index_se_renueva_sola_si_tiene_mas_de_7_dias(entorno, monkeypatch, tmp_path):
+    bajadas = []
+
     def bajar(ruta):  # sintético, formato de passport-index-tidy-iso2.csv
-        ruta.write_text(
-            "Passport,Destination,Requirement\nCO,KE,eta\nCO,MA,90\nUS,KE,eta\n", encoding="utf-8"
-        )
+        bajadas.append(ruta)
+        filas = ["Passport,Destination,Requirement", "CO,KE,eta", "CO,MA,90", "US,KE,eta"]
+        ruta.write_text("\n".join(filas) + "\n", encoding="utf-8")
         return 3
 
     monkeypatch.setattr(cli, "descargar_base", bajar)
-    paises = lambda r: {x["pais"] for lista in json.loads(r.output).values() for x in lista}  # noqa: E731
-    assert "KE" not in paises(entorno.invoke(cli.app, ["visas", "--json"]))
-    r = entorno.invoke(cli.app, ["visas", "--actualizar", "--json"])
-    assert r.exit_code == 0, r.output
-    d = json.loads(r.stdout)  # el aviso de la descarga va por stderr
+    r = entorno.invoke(cli.app, ["visas", "--json"])  # no hay base: la baja sola
+    d = json.loads(r.stdout)
     assert "KE" in {x["pais"] for x in d["en_linea"]} and "MA" in {x["pais"] for x in d["sin_visa"]}
     assert "JP" in {x["pais"] for x in d["con_visa"]}  # las curadas siguen
-    assert "KE" in paises(entorno.invoke(cli.app, ["visas", "--json"]))  # queda guardada
+    entorno.invoke(cli.app, ["visas", "--json"])
+    assert len(bajadas) == 1  # al día: no la vuelve a bajar
+    hace_10 = datetime.combine(cli._hoy() - timedelta(days=10), datetime.min.time()).timestamp()
+    os.utime(tmp_path / "passport_index.csv", (hace_10, hace_10))
+    r = entorno.invoke(cli.app, ["visas", "--json"])
+    assert len(bajadas) == 2 and "tenía 10 días" in r.stderr
+    os.utime(tmp_path / "passport_index.csv", (hace_10, hace_10))
+
+    def sin_red(ruta):
+        raise OSError("sin red")
+
+    monkeypatch.setattr(cli, "descargar_base", sin_red)
+    r = entorno.invoke(cli.app, ["visas", "--json"])
+    assert r.exit_code == 0 and "KE" in r.stdout and "No pude actualizar" in r.stderr  # usa la vieja
+    monkeypatch.setattr(cli, "descargar_base", bajar)
+    assert entorno.invoke(cli.app, ["visas", "--actualizar", "--json"]).exit_code == 0 and len(bajadas) == 3
 
 
 def test_visa_dice_que_pide_el_destino_y_cada_escala_y_que_conviene(entorno):
@@ -731,3 +747,21 @@ def test_pasaporte_se_guarda_cifrado_y_llena_el_borrador_de_documentos(entorno, 
     r = entorno.invoke(cli.app, ["visa", "NRT", "--salida", "2027-10-26", "--regreso", "2027-11-15"])
     assert "6 meses" in r.output
     assert entorno.invoke(cli.app, ["pasaporte", "--borrar"]).exit_code == 0 and not archivo.exists()
+
+
+def test_revisar_dice_si_las_reglas_y_paginas_del_viaje_estan_al_dia(entorno, monkeypatch):
+    paginas = {}
+    monkeypatch.setattr(cli, "huella_pagina", lambda url: paginas.setdefault(url, "v1"))  # sin red
+    args = ["revisar", "NRT", "--escalas", "PEK", "--stopover", "IST"]
+    d = json.loads(entorno.invoke(cli.app, [*args, "--json"]).output)
+    por = {x["nombre"]: x for x in d["revisiones"]}
+    assert [x["rol"] for x in d["revisiones"]][:3] == ["destino", "stopover", "escala"]
+    assert por["JP"]["estado"] == "al_dia" and por["Turkish Airlines"]["rol"] == "programa"
+    assert d["al_dia"] is True
+    for url in por["JP"]["fuentes"]:
+        paginas[url] = "v2"  # la página oficial de Japón cambió
+    d = json.loads(entorno.invoke(cli.app, [*args, "--json"]).output)
+    assert d["al_dia"] is False and "cambió" in " ".join(d["revisiones"][0]["motivos"])
+    monkeypatch.setattr(cli, "_hoy", lambda: date(2027, 6, 1))  # cinco meses después
+    r = entorno.invoke(cli.app, [*args, "--sin-red"])
+    assert r.exit_code == 0 and "verificada hace" in r.output and "actualizar-viaje" in r.output

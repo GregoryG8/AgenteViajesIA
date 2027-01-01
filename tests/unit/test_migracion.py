@@ -193,3 +193,9 @@ def test_toda_lista_de_documentos_dice_de_donde_sale():
         for pais, r in paises.items():
             if "documentos" in r:
                 assert r["documentos"] and r["documentos_fuente"].startswith("https://"), (nacionalidad, pais)
+
+
+def test_acepta_base_usa_el_vocabulario_de_entrada():
+    for nacionalidad, paises in cargar_reglas().items():
+        for pais, r in paises.items():
+            assert r.get("acepta_base", "libre") in ESTADOS, (nacionalidad, pais)

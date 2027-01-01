@@ -18,6 +18,7 @@ from viajes.almacen.cifrado import obtener_clave
 from viajes.almacen.sqlite_repo import RepoSQLite
 from viajes.dominio.modelos import ConsultaVuelo, Pasaporte, Perfil, SolicitudEscalas, SolicitudMatriz, Vuelo
 from viajes.fuentes.google_flights import GoogleFlights
+from viajes.fuentes.paginas import huella as huella_pagina
 from viajes.fuentes.serpapi import SerpApi
 from viajes.fuentes.tasas import tasas as tasas_de_cambio
 from viajes.fuentes.travelpayouts import Travelpayouts
@@ -33,6 +34,7 @@ from viajes.servicios.busqueda import (
 from viajes.servicios.grafo import armar_grafo
 from viajes.servicios.historial import historial_precios
 from viajes.servicios.programa import buscar_programa
+from viajes.servicios.vigencia import revisar_paginas
 from viajes.visas.base import descargar as descargar_base
 from viajes.visas.base import leer as leer_base
 from viajes.visas.evaluador import GRAVEDAD, Evaluador, aeropuertos_de, cargar_hubs
@@ -46,6 +48,8 @@ from viajes.visas.tramites import (
     recomendaciones,
 )
 from viajes.visas.tramites import documentos as preparar_documentos
+from viajes.visas.vigencia import fuentes_de
+from viajes.visas.vigencia import revisar as revisar_vigencia
 
 app = typer.Typer(
     help="Agente de viajes personal. Nunca compra ni reserva: solo busca.", no_args_is_help=True
@@ -110,10 +114,28 @@ def _ruta_base() -> Path:
     return _ruta_db().parent / "passport_index.csv"
 
 
+DIAS_BASE = 7  # Passport Index cambia poco; una semana basta para estar al día sin bajarlo a cada rato
+
+
+def _base_al_dia() -> Path:
+    """Baja Passport Index si falta o tiene más de DIAS_BASE días; sin red sigue con el que hay."""
+    ruta = _ruta_base()
+    edad = (_hoy() - date.fromtimestamp(ruta.stat().st_mtime)).days if ruta.exists() else None
+    if edad is None or edad > DIAS_BASE:
+        try:
+            descargar_base(ruta)
+            if edad is not None:
+                typer.echo(f"Passport Index actualizado (tenía {edad} días).", err=True)
+        except (OSError, RuntimeError) as e:  # RuntimeError: respuesta que no es el CSV
+            if edad is not None:
+                typer.echo(f"No pude actualizar Passport Index ({e}); uso el de hace {edad} días.", err=True)
+    return ruta
+
+
 def _evaluador(perfil: Perfil | None = None) -> Evaluador:
-    """Reglas curadas + la entrada a todos los países de Passport Index, si ya se bajó."""
+    """Reglas curadas + la entrada a todos los países de Passport Index, renovada si está vieja."""
     perfil = perfil or _cargar_perfil()
-    return Evaluador(perfil, base=leer_base(_ruta_base(), perfil.nacionalidad))
+    return Evaluador(perfil, base=leer_base(_base_al_dia(), perfil.nacionalidad))
 
 
 def _cargar_perfil() -> Perfil:
@@ -1453,6 +1475,64 @@ def visa(
             consola.print(f"[dim]{q.pais}: {q.fuente} (verificado {q.verificado_en})[/]", soft_wrap=True)
         if q.costo_fuente:
             consola.print(f"[dim]{q.pais}, costo: {q.costo_fuente}[/]", soft_wrap=True)
+    consola.print("Antes de pagar: viajes revisar con el mismo destino y escalas (¿cambió alguna fuente?).")
+    consola.print(f"[yellow]{AVISO_VISAS}[/]")
+
+
+PAUSA_PAGINAS = (1.0, 2.5)  # segundos entre páginas oficiales: bajo volumen
+ROL_REVISION = {**DONDE, "programa": "Programa de stopover"}
+
+
+@app.command()
+def revisar(
+    destino: Annotated[str, typer.Argument(help="País (ISO: JP) o aeropuerto/ciudad (IATA: NRT, TYO)")],
+    escalas: Annotated[str, typer.Option(help="Escalas sin salir del aeropuerto, ej. MEX,LHR")] = "",
+    stopover: Annotated[str, typer.Option(help="Donde sales del aeropuerto unos días, ej. IST")] = "",
+    sin_red: Annotated[
+        bool, typer.Option("--sin-red", help="Solo edades y choques, sin bajar páginas")
+    ] = False,
+    como_json: Annotated[bool, typer.Option("--json", help="Salida JSON estable")] = False,
+) -> None:
+    """¿Está al día lo que usa este viaje? Reglas viejas, choques con Passport Index y páginas cambiadas."""
+    ev = _evaluador()
+    curadas = {p: r for p, r in ev.reglas.items() if not r.get("base")}
+    base = leer_base(_ruta_base(), ev.perfil.nacionalidad)
+    vias, paradas = _codigos(escalas), _codigos(stopover)
+    items = [(q.pais, q.rol, curadas.get(q.pais)) for q in analizar(ev, destino.upper(), vias, paradas)]
+    items += [(p["aerolinea"], "programa", p) for p in programas_en(vias + paradas)]
+    verificadas = {u: r["verificado_en"] for _, _, r in items if r for u in fuentes_de(r)}
+    paginas = (
+        {}
+        if sin_red
+        else revisar_paginas(
+            verificadas, _ruta_db().parent / "huellas.json", _hoy(), huella_pagina, PAUSA_PAGINAS
+        )
+    )
+    revisiones = revisar_vigencia(items, base, _hoy(), paginas)
+    al_dia = all(x.estado == "al_dia" for x in revisiones)
+    if como_json:
+        datos = {"al_dia": al_dia, "revisiones": [asdict(x) for x in revisiones], "paginas": paginas}
+        typer.echo(json.dumps(datos, ensure_ascii=False))
+        return
+    consola = Console()
+    t = Table(title="¿Está al día lo que usa este viaje?", title_justify="left")
+    for col in ("Qué", "Dónde", "Estado"):
+        t.add_column(col, no_wrap=True)
+    t.add_column("Por qué")
+    for x in revisiones:
+        estado = "[green]al día[/]" if x.estado == "al_dia" else "[yellow]revisar[/]"
+        t.add_row(x.nombre, ROL_REVISION[x.rol], estado, "\n".join(x.motivos) or "-")
+    consola.print(t)
+    if sin_red:
+        consola.print("[dim]Sin red: no revisé si cambiaron las páginas oficiales.[/]")
+    if al_dia:
+        consola.print("Todo al día: reglas de menos de 90 días y páginas sin cambios.")
+    else:
+        consola.print(
+            "Para ponerlo al día: en Claude Code pide «actualiza las reglas de este viaje» (skill "
+            "actualizar-viaje), o abre las fuentes marcadas y verifica tú.",
+            soft_wrap=True,
+        )
     consola.print(f"[yellow]{AVISO_VISAS}[/]")
 
 

@@ -228,8 +228,9 @@ transito = "libre"
 entrada = "libre"
 exime_con = []
 nota = "Sin visa hasta 30 días, prorrogables por 30 (Cancillería, mayo 2026)."
+acepta_base = "tramite"  # Passport Index lo llama «visa on arrival»: es la misma exención, gratis al llegar
 fuente = "https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf"
-verificado_en = 2026-12-21
+verificado_en = 2027-01-01
 
 [CO.AE]
 transito = "libre"
