@@ -32,8 +32,19 @@ REGLAS = {
             "tramite": "consular",
             "exime_con": ["US"],
             "opciones": [
-                {"nombre": "B1/B2", "cubre": ["transito", "entrada"]},
-                {"nombre": "C-1", "cubre": ["transito"]},
+                {"nombre": "B1/B2", "cubre": ["transito", "entrada"], "validez": "10 años"},
+                {"nombre": "C-1", "cubre": ["transito"], "no_exime": ["CR"]},
+            ],
+        },
+        "CA": {
+            **BASE,
+            "transito": "requiere_visa",
+            "entrada": "requiere_visa",
+            "tramite": "consular",
+            "costo": "100 CAD",
+            "opciones": [
+                {"nombre": "visitante", "cubre": ["transito", "entrada"], "costo": "100 CAD", "dias": 30},
+                {"nombre": "tránsito", "cubre": ["transito"], "costo": "gratis", "dias": 20},
             ],
         },
         "GB": {**BASE, "transito": "libre", "entrada": "requiere_visa", "tramite": "consular"},
@@ -59,6 +70,7 @@ PAISES = {
     "CUN": "MX",
     "SJO": "CR",
     "LIM": "PE",
+    "YYZ": "CA",
 }
 HOY = date(2027, 1, 1)
 
@@ -127,6 +139,39 @@ def test_si_el_viaje_ya_pide_una_visa_que_exime_a_otro_pais_lo_dice():
     reqs = analizar(ev(), "SJO", escalas=["MIA"], hoy=HOY)  # Costa Rica se exime con la visa de EE. UU.
     assert "la visa de US que ya necesitas" in " ".join(recomendaciones(reqs))
     assert "ya necesitas" not in " ".join(recomendaciones(analizar(ev(), "SJO", hoy=HOY)))
+
+
+def test_elige_la_opcion_mas_barata_que_cubre_lo_que_pide_el_viaje_y_con_ella_el_costo_y_el_plazo():
+    escala = analizar(ev(), "NRT", escalas=["YYZ"], salida=date(2027, 10, 26), hoy=HOY)[1]
+    assert (escala.opcion, escala.costo, escala.dias, escala.antes_de) == (
+        "tránsito",
+        "gratis",
+        20,
+        date(2027, 10, 6),
+    )
+    texto = " ".join(recomendaciones([escala]))
+    assert "conviene tránsito (gratis)" in texto and "visitante (100 CAD) cubre también la entrada" in texto
+    destino = analizar(ev(), "YYZ", salida=date(2027, 10, 26), hoy=HOY)[0]
+    assert (destino.opcion, destino.costo, destino.dias) == (
+        "visitante",
+        "100 CAD",
+        30,
+    )  # la de tránsito no sirve
+
+
+def test_a_igual_costo_prefiere_la_opcion_que_tambien_resuelve_otro_pais_del_viaje():
+    reqs = analizar(ev(), "SJO", escalas=["MIA"], salida=date(2027, 10, 26), hoy=HOY)
+    assert reqs[1].opcion == "B1/B2"  # la C-1 no exime en Costa Rica
+    texto = " ".join(recomendaciones(reqs))
+    assert "también te sirve en CR" in texto and "C-1" in texto and "no sirve en CR" in texto
+    assert "te exime aquí si sacas la B1/B2" in texto
+
+
+def test_un_pais_que_exime_una_visa_que_el_viaje_ya_pide_no_suma_costo_ni_plazo():
+    cr, us = analizar(ev(), "SJO", escalas=["MIA"], salida=date(2027, 10, 26), hoy=HOY)
+    assert (cr.cubierta_por, cr.antes_de) == ("US", None) and us.cubierta_por is None
+    texto = " ".join(recomendaciones([cr, us]))
+    assert "CR (destino): visa en consulado" not in texto  # no se pide la de Costa Rica
 
 
 PASAPORTE = Pasaporte(  # sintético

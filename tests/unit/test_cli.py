@@ -705,6 +705,15 @@ def test_visa_dice_que_pide_el_destino_y_cada_escala_y_que_conviene(entorno):
     assert any("no salgas del aeropuerto" in f for f in d["recomendaciones"]) and "oficial" in d["aviso"]
     r = entorno.invoke(cli.app, args)
     assert r.exit_code == 0 and "2027-10-12" in r.output and "no oficial" in r.output
+    assert d["costo_total"] is None and "MX" in d["costo_sin_dato"]  # total solo si se conoce todo
+
+
+def test_visa_suma_el_costo_de_todos_los_tramites_en_la_moneda_pedida(entorno, monkeypatch):
+    monkeypatch.setattr(cli, "_tasas", lambda: {"USD": 1.0, "COP": 4000.0, "KRW": 1250.0})  # sintéticas
+    args = ["visa", "NRT", "--stopover", "ICN", "--moneda", "COP"]
+    d = json.loads(entorno.invoke(cli.app, [*args, "--json"]).output)
+    assert (d["costo_total"], d["moneda"]) == (32_000, "COP")  # K-ETA 10.000 KRW; Japón gratis
+    assert "32.000 COP" in entorno.invoke(cli.app, args).output
 
 
 def test_mejor_dice_los_tramites_de_cada_opcion_y_si_vale_la_pena_la_visa(entorno, monkeypatch):

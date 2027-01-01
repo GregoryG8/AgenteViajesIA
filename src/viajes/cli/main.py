@@ -1082,7 +1082,19 @@ def _tramites(
 ) -> list[dict]:
     """Lo que pide cada país de una opción (el destino siempre; escalas y stopover si piden algo)."""
     reqs = analizar(ev, destino, escalas, stopovers, date.fromisoformat(str(salida)), _hoy())
-    campos = ("pais", "rol", "estado", "tramite", "dias", "tiempo", "costo", "salir", "alcanza")
+    campos = (
+        "pais",
+        "rol",
+        "estado",
+        "tramite",
+        "opcion",
+        "cubierta_por",
+        "dias",
+        "tiempo",
+        "costo",
+        "salir",
+    )
+    campos += ("alcanza",)
     return [
         {**{k: getattr(q, k) for k in campos}, "antes_de": str(q.antes_de) if q.antes_de else None}
         for q in reqs
@@ -1091,11 +1103,14 @@ def _tramites(
 
 
 def _tramite_corto(t: dict) -> str:
+    if t.get("cubierta_por"):
+        return f"{t['pais']}: te exime la visa de {t['cubierta_por']}"
     if t["estado"] == "libre":
         return f"{t['pais']}: no salgas del aeropuerto"
     if t["estado"] == "sin_dato":
         return f"{t['pais']}: sin dato, verifica"
-    texto = f"{t['pais']} {TRAMITES.get(t['tramite'], 'trámite')}" + (f" {t['costo']}" if t["costo"] else "")
+    que = t.get("opcion") or TRAMITES.get(t["tramite"], "trámite")
+    texto = f"{t['pais']} {que}" + (f" {t['costo']}" if t["costo"] else "")
     if t["alcanza"] is False:
         return texto + f" (no alcanza: ~{t['dias']} días)"
     return texto + (f", antes del {t['antes_de']}" if t["antes_de"] else ", sin tiempo confirmado")
@@ -1111,7 +1126,7 @@ def _costo(
     """Costo de los trámites en la moneda del tiquete para todos los viajeros, y países sin costo conocido."""
     total, sin_dato = Decimal(0), []
     for t in tramites:
-        if t["estado"] not in ("tramite", "requiere_visa"):
+        if t["estado"] not in ("tramite", "requiere_visa") or t.get("cubierta_por"):
             continue
         c = costo_numerico(t["costo"])
         valor = en_moneda(c, moneda, tasas) if c else None
@@ -1422,7 +1437,10 @@ def _que_pide(q) -> str:
         return "nada" + (f" · para salir: {q.salir.replace('_', ' ')}" if q.salir else "")
     if q.estado == "sin_dato":
         return "sin dato"
-    return TRAMITES.get(q.tramite, q.estado.replace("_", " "))
+    if q.cubierta_por:
+        return f"nada: te exime la visa de {q.cubierta_por}"
+    que = TRAMITES.get(q.tramite, q.estado.replace("_", " "))
+    return f"{que}: {q.opcion}" if q.opcion else que
 
 
 @app.command()
@@ -1437,6 +1455,7 @@ def visa(
         datetime | None,
         typer.Option(formats=["%Y-%m-%d"], help="Tu regreso, para revisar la vigencia del pasaporte"),
     ] = None,
+    moneda: Annotated[str, typer.Option(help="Moneda del costo total de los trámites")] = "COP",
     como_json: Annotated[bool, typer.Option("--json", help="Salida JSON estable")] = False,
 ) -> None:
     """Qué pide el destino y cada escala o stopover, cuánto tarda, hasta cuándo tramitarlo y qué conviene."""
@@ -1452,8 +1471,18 @@ def visa(
     fin = regreso or salida
     if fin and (p := _pasaporte()) and (aviso := aviso_pasaporte(p.vencimiento, fin.date())):
         frases.insert(0, aviso)
+    filas, moneda = [asdict(q) for q in reqs], moneda.upper()
+    otras = {c[1] for f in filas if (c := costo_numerico(f["costo"])) and c[0] and c[1] != moneda}
+    total, sin_costo = _costo(filas, moneda, _tasas() if otras else None, 1)
     if como_json:
-        datos = {"requisitos": [asdict(q) for q in reqs], "recomendaciones": frases, "aviso": AVISO_VISAS}
+        datos = {
+            "requisitos": filas,
+            "recomendaciones": frases,
+            "costo_total": total,
+            "moneda": moneda,
+            "costo_sin_dato": sin_costo,
+            "aviso": AVISO_VISAS,
+        }
         typer.echo(json.dumps(datos, ensure_ascii=False, default=str))
         return
     consola = Console()
@@ -1466,11 +1495,17 @@ def visa(
             q.pais,
             DONDE[q.rol],
             _que_pide(q),
-            tiempo,
-            q.costo or "-",
+            "-" if q.cubierta_por else tiempo,
+            "-" if q.cubierta_por else q.costo or "-",
             str(q.antes_de) if q.antes_de else "-",
         )
     consola.print(t)
+    if total is not None:
+        consola.print(f"Costo de los trámites: ~{_monto(total, moneda)} por persona.")
+    else:
+        consola.print(
+            f"Costo total sin dato: falta el costo (o la tasa de cambio) de {', '.join(sin_costo)}."
+        )
     for f in frases:
         consola.print(f"• {f}", soft_wrap=True)
     for q in reqs:

@@ -13,29 +13,35 @@
 transito = "requiere_visa"
 entrada = "requiere_visa"
 tramite = "consular"
+tiempo = "cita en Bogotá: la próxima a ~7 meses, promedio 8,5 (Departamento de Estado, sep-2026)"
+dias = 255  # para calcular la fecha límite; ver `tiempo`
 exime_con = ["US"]
-nota = "EE. UU. no tiene tránsito sin visa: hace falta visa C-1 o B1/B2 con entrevista consular."
+nota = "EE. UU. no tiene tránsito sin visa: hace falta visa C-1 o B1/B2 con entrevista consular. La espera de la cita cambia cada mes: mírala en travel.state.gov (Global Visa Wait Times, Bogotá). Validez de cada visa según la tabla de reciprocidad (leída en el buscador: la página bloquea la lectura automática)."
 costo = "185 USD (más 250 USD de «visa integrity fee» si ya se cobra)"
 costo_fuente = "https://www.visa-requirements.io/blog/us-visa-fees-2026/"
 opciones = [
-  { nombre = "B1/B2 (turismo)", cubre = ["transito", "entrada"] },
-  { nombre = "C-1 (tránsito)", cubre = ["transito"] },
+  { nombre = "B1/B2 (turismo)", cubre = ["transito", "entrada"], validez = "hasta 10 años, entradas múltiples", fuente = "https://travel.state.gov/content/travel/en/us-visas/Visa-Reciprocity-and-Civil-Documents-by-Country/Colombia.html" },
+  { nombre = "C-1 (tránsito)", cubre = ["transito"], validez = "hasta 5 años, entradas múltiples", no_exime = ["CR"], fuente = "https://travel.state.gov/content/travel/en/us-visas/Visa-Reciprocity-and-Civil-Documents-by-Country/Colombia.html" },
 ]
 fuente = "https://travel.state.gov/content/travel/en/us-visas/other-visa-categories/transit.html"
-verificado_en = 2026-12-22
+verificado_en = 2027-01-01
 
 [CO.CA]
 transito = "requiere_visa"
 entrada = "requiere_visa"
 tramite = "consular"
+tiempo = "~4 semanas más la cita de biometría (27 días en la herramienta de IRCC, may-2026, según fuente secundaria)"
+dias = 35  # para calcular la fecha límite; ver `tiempo`
+costo = "185 CAD: 100 de visa + 85 de biometría"
+costo_fuente = "https://ircc.canada.ca/ENGLISH/information/fees/result.asp?lob=trv"
 exime_con = ["CA"]
-nota = "Canadá exige visa de tránsito a colombianos; se tramita como visa, con aprobación."
+nota = "Canadá exige visa de tránsito a colombianos; se tramita como visa, con aprobación. Si solo haces escala, la de tránsito es gratis (ni la biometría se cobra)."
 opciones = [
-  { nombre = "visa de visitante", cubre = ["transito", "entrada"] },
-  { nombre = "visa de tránsito", cubre = ["transito"] },
+  { nombre = "visa de visitante", cubre = ["transito", "entrada"], costo = "185 CAD: 100 de visa + 85 de biometría" },
+  { nombre = "visa de tránsito", cubre = ["transito"], costo = "gratis", tiempo = "la mayoría en pocas semanas o menos", dias = 21, no_exime = ["CR"], fuente = "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/transit/transit-visa.html" },
 ]
 fuente = "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/transit.html"
-verificado_en = 2026-12-22
+verificado_en = 2027-01-01
 
 [CO.JP]
 transito = "libre"
@@ -256,9 +262,10 @@ tiempo = "hasta 72 h"
 dias = 3  # para calcular la fecha límite; ver `tiempo`
 costo = "10.000 KRW"
 exime_con = []
-nota = "K-ETA en línea para entrar; una conexión sin salir del aeropuerto no la exige. Colombia podría estar exenta en 2026-2027 (fuentes secundarias): confirma en k-eta.go.kr."
+costo_fuente = "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1596082"
+nota = "K-ETA en línea para entrar; una conexión sin salir del aeropuerto no la exige. La exención temporal de K-ETA (hasta el 31-dic-2027) es para 22 países y regiones; no vi a Colombia entre ellos, pero no pude leer la lista completa (Travel Buddy dice que no la pide): confírmalo en k-eta.go.kr."
 fuente = "https://www.ana.co.jp/en/jp/guide/prepare/information/kr-k-eta/"
-verificado_en = 2026-12-22
+verificado_en = 2027-01-01
 
 [CO.ET]
 transito = "sin_dato"
@@ -276,6 +283,10 @@ verificado_en = 2026-12-22
 transito = "libre"
 entrada = "requiere_visa"
 tramite = "consular"
+tiempo = "~4-5 días hábiles (fuentes secundarias; confírmalo en la embajada)"
+dias = 7  # para calcular la fecha límite; ver `tiempo`
+costo = "311.000 COP (una entrada; tarifa reducida hasta el 31-dic-2027)"
+costo_fuente = "https://infobae.com/colombia/2026/12/22/china-extendio-hasta-2027-las-tarifas-reducidas-de-visa-para-colombianos-precios-y-requisitos"
 exime_con = []
 nota = "China continental exige visa en consulado. Tránsito de hasta 24 h sin visa para todas las nacionalidades con tiquete a un tercer país, sin salir de la zona del puerto. Colombia NO está en el tránsito sin visa de 240 h (57 países, página del 20-ago-2026)."
 fuente = "https://www.nia.gov.cn/n741440/n741577/c1731205/content.html"
@@ -295,9 +306,11 @@ transito = "libre"
 entrada = "requiere_visa"
 tramite = "consular"
 exime_con = []
-nota = "Taiwán exige visa para entrar (eVisa especial solo con visa o residencia de EE. UU. o Schengen). Conexión sin pasar migración ni recoger maletas: sin visa."
-fuente = "https://www.roc-taiwan.org/nzakl_en/post/6877.html"
-verificado_en = 2026-12-22
+acepta_base = "tramite"  # la base cuenta el eVisa, que a colombianos solo se da con condición
+nota = "Taiwán exige visa para entrar. Con visa o residencia Schengen vigente, o visa o residencia de EE. UU. de más de 180 días, se puede pedir eVisa en línea (BOCA, 18-ago-2026); por eso Passport Index y Travel Buddy la ponen como trámite. Conexión sin pasar migración ni recoger maletas: sin visa."
+fuente = "https://www.boca.gov.tw/cp-181-8051-69fbd-2.html"
+transito_fuente = "https://www.roc-taiwan.org/nzakl_en/post/6877.html"
+verificado_en = 2027-01-01
 
 [CO.GB]
 transito = "requiere_visa"
@@ -305,7 +318,15 @@ entrada = "requiere_visa"
 tramite = "consular"
 exime_con = []
 exime_transito_con = ["US", "CA", "AU", "NZ"]
-nota = "Colombia está en la lista que pide visa para entrar o transitar: aun sin salir del aeropuerto hace falta la de tránsito (DATV), salvo con visa o residencia vigente de EE. UU., Canadá, Australia o Nueva Zelanda (o residencia del EEE/Suiza; ver la lista completa). La noticia de 2014 que la quitaba ya no aplica."
+tiempo = "normalmente 3 semanas (visa de visitante; para la de tránsito gov.uk no publica plazo)"
+dias = 21  # para calcular la fecha límite; ver `tiempo`
+costo = "41,50 GBP la de tránsito (DATV); 135 GBP la de visitante"
+costo_fuente = "https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026"
+opciones = [
+  { nombre = "visa de tránsito aeroportuario (DATV)", cubre = ["transito"], costo = "41,50 GBP", fuente = "https://www.gov.uk/transit-visa/direct-airside-transit-visa" },
+  { nombre = "visa de visitante (6 meses)", cubre = ["transito", "entrada"], costo = "135 GBP", tiempo = "normalmente 3 semanas", fuente = "https://www.gov.uk/standard-visitor/apply-standard-visitor-visa" },
+]
+nota = "Colombia está en la lista que pide visa para entrar o transitar: aun sin salir del aeropuerto hace falta la de tránsito (DATV), salvo con visa o residencia vigente de EE. UU., Canadá, Australia o Nueva Zelanda (o residencia del EEE/Suiza; ver la lista completa). La visa de visitante también sirve para la escala. La noticia de 2014 que la quitaba ya no aplica."
 fuente = "https://www.gov.uk/government/publications/uk-visa-requirements-list-for-carriers/uk-visa-requirements-for-international-carriers"
 verificado_en = 2027-01-01
 
@@ -365,6 +386,8 @@ entrada = "tramite"
 tramite = "evisa"
 tiempo = "hasta 72 h"
 dias = 3  # para calcular la fecha límite; ver `tiempo`
+costo = "25 USD (30 días, de julio a marzo; 10 USD de abril a junio), más comisión bancaria"
+costo_fuente = "https://www.eoibogota.gov.in/page/e-visa/"
 exime_con = []
 nota = "e-Tourist visa en indianvisaonline.gov.in (hasta 72 h, no reembolsable). Conexión de hasta 24 h sin salir del aeropuerto sin visa, con maletas facturadas al destino final."
 fuente = "https://www.eoiparis.gov.in/page/transit-visa/"
@@ -374,8 +397,12 @@ verificado_en = 2026-12-22
 transito = "libre"
 entrada = "tramite"
 tramite = "evisa"
+tiempo = "2 días hábiles"
+dias = 3  # para calcular la fecha límite; ver `tiempo`
+costo = "125 MYR (20 de visa + 105 de trámite)"
+costo_fuente = "https://www.visa-requirements.io/visa-requirements/malaysia/from/colombian-passport-holders/"
 exime_con = []
-nota = "Requiere eVisa para entrar (no verifiqué el tiempo de aprobación). Conexión sin salir de la zona de tránsito sin visa, pero KLIA y klia2 no se conectan por dentro: cambiar de terminal exige entrar."
+nota = "Requiere eVisa para entrar (malaysiavisa.imi.gov.my); tarifa y tiempo de fuente secundaria, confírmalos ahí. Al llegar piden la tarjeta digital MDAC. Conexión sin salir de la zona de tránsito sin visa, pero KLIA y klia2 no se conectan por dentro: cambiar de terminal exige entrar."
 fuente = "https://klia2.com.my/visa/transit_policy.htm"
 verificado_en = 2026-12-22
 

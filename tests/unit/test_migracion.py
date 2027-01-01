@@ -160,12 +160,18 @@ def test_categoria_de_una_opcion_segun_escalas_y_stopover():
     assert ev.categoria("BOG", "NRT", ["DOH"]) == "sin_dato"
 
 
+CAMPOS_OPCION = {"nombre", "cubre", "costo", "tiempo", "dias", "validez", "fuente", "no_exime"}
+
+
 def test_dias_y_opciones_de_las_reglas_tienen_el_formato_que_usa_el_analisis():
     for nacionalidad, paises in cargar_reglas().items():
         for pais, r in paises.items():
             assert isinstance(r.get("dias", 0), int) and r.get("dias", 0) >= 0, (nacionalidad, pais)
             for o in r.get("opciones", []):
                 assert o["nombre"] and set(o["cubre"]) <= {"transito", "entrada"}, (nacionalidad, pais, o)
+                assert set(o) <= CAMPOS_OPCION and isinstance(o.get("dias", 0), int), (nacionalidad, pais, o)
+                assert o.get("fuente", "https://").startswith("https://"), (nacionalidad, pais, o)
+                assert all(len(x) == 2 for x in o.get("no_exime", [])), (nacionalidad, pais, o)
 
 
 def test_la_lista_de_escalas_aplica_las_exenciones_de_transito():
